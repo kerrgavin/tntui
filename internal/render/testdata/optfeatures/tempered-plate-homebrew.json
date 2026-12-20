@@ -1,0 +1,13 @@
+{
+ "body": {
+  "name": "Tempered Plate",
+  "source": "Brew",
+  "page": 21,
+  "prerequisite": "Prerequisite: A suit of armor or a shield",
+  "entries": [
+   "The armor rings like a bell when struck, and its wearer has a +1 bonus to Armor Class.",
+   "From 10th level, the bonus is +2 and the note is lower."
+  ],
+  "type": "Artificer Infusion"
+ }
+}

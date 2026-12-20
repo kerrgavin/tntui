@@ -1,0 +1,248 @@
+# Version-group overrides (PLAN D14). Reviewed by hand.
+#
+# The builder groups entities that are "the same thing" from explicit links
+# in the data (reprintedAs, a _copy of a same-named entity, same-named
+# variants of linked parents, legendary groups of linked monsters). This
+# file settles the rest. The build reports any same-named entities that end
+# up in different groups and are not mentioned here, so new books get
+# reviewed instead of being silently mis-grouped.
+#
+#   unlink:    two refs whose link in the data is wrong; the link is dropped.
+#              If the second ref doesn't exist, this drops a dangling
+#              reprintedAs that names it.
+#   reprints:  same-named entities of `kind` in a `from` book and the `to`
+#              book are the same thing (a book-level reprint the data
+#              doesn't link entity by entity).
+#   group:     these refs are the same thing.
+#   separate:  these refs were reviewed and are different things (or, for a
+#              single ref, are deliberately left on their own).
+#
+# Refs are kind:Name|Source. Every entry says why.
+
+unlink:
+  - refs: [monster:Shadow Mastiff|VGM, monster:Shadow Mastiff Alpha|MPMM]
+    why: >-
+      5etools links VGM's Shadow Mastiff to MPMM's Shadow Mastiff Alpha
+      because VGM printed the alpha as a variant box. That box is now its own
+      variant ("Shadow Mastiff Alpha|VGM", grouped with MPMM's below), so the
+      parent should link to MPMM's Shadow Mastiff instead.
+
+  - refs: [item:Spell Scroll|DMG, item:Spell Scroll|XPHB]
+    why: >-
+      DMG's Spell Scroll group lists two reprints, XPHB and XDMG. Only the
+      XDMG one exists (the 2024 PHB has no Spell Scroll group), so the XPHB
+      link dangles.
+
+reprints:
+  - kind: magicvariant
+    from: [DMG, XGE, PHB]
+    to: XDMG
+    why: >-
+      Generic magic variants (+1 Weapon, Flame Tongue, Armor of Resistance,
+      the XGE common items, PHB's Silvered Weapon) were reprinted in the 2024
+      DMG under the same names. 5etools links the specific items but not the
+      generic variants. Covers 49 variants.
+  - kind: loottable
+    from: [DMG]
+    to: XDMG
+    why: >-
+      The 2024 DMG's individual treasure and treasure hoards by challenge
+      (T94) replace the 2014 ones, under the same names; loot.json doesn't
+      link them. Covers 8 tables. The gem and art object tables are linked
+      in the data.
+
+group:
+  # --- Same creature reprinted in a later book (same CR and HP, or near) ---
+  - refs: [monster:Adult Sapphire Dragon|FTD, monster:Adult Sapphire Dragon|SADS]
+    why: Same dragon. The SADS printing has slightly different HP (207 vs 225).
+  - refs: [legendarygroup:Sphinx|MM, legendarygroup:Sphinx|XMM]
+    why: >-
+      The sphinx lair in both Monster Manuals. Its monsters were renamed
+      (Androsphinx → Sphinx of Valor), so they link forward instead of
+      grouping (T57) and no longer tie the lairs together.
+  - refs: [legendarygroup:Sapphire Dragon|FTD, legendarygroup:Sapphire Dragon|SADS]
+    why: The sapphire dragon's lair, printed in both books.
+  - refs: [legendarygroup:Shadow Dragon (Sapphire Dragon)|FTD, legendarygroup:Shadow Dragon (Sapphire Dragon)|SADS]
+    why: The shadow-dragon lair variant of the sapphire dragon, printed in both books.
+  - refs: [legendarygroup:Shadow Dragon|FTD, legendarygroup:Shadow Dragon|XMM]
+    why: The shadow dragon lair, reprinted in the 2024 Monster Manual.
+  - refs: [monster:Baalzebul|CoA, monster:Baalzebul|MaBJoV]
+    why: Same archdevil, identical CR 26 / 540 HP stat block.
+  - refs: [monster:Bel|BGDIA, monster:Bel|CoA]
+    why: Same archdevil, identical CR 25 / 364 HP stat block.
+  - refs: [monster:Mephistopheles|CoA, monster:Mephistopheles|MaBJoV]
+    why: Same archdevil, identical CR 27 / 460 HP stat block.
+  - refs: [legendarygroup:Baalzebul|CoA, legendarygroup:Baalzebul|MaBJoV]
+    why: >-
+      Baalzebul's lair. MaBJoV's monster doesn't reference its lair, so the
+      legendary-group rule can't link these.
+  - refs: [legendarygroup:Mephistopheles|CoA, legendarygroup:Mephistopheles|MaBJoV]
+    why: Mephistopheles' lair; as for Baalzebul.
+  - refs: [monster:Zariel|MTF, monster:Zariel|MPMM, monster:Zariel|CoA, monster:Archduke Zariel of Avernus|BGDIA]
+    why: >-
+      Same archdevil. MTF is already linked to MPMM; CoA reprints the MPMM
+      stat block (CR 26, 420 HP). BGDIA's Archduke Zariel is her stat block
+      as Avernus's ruler (CR 26, 580 HP); grouped as a version by request.
+  - refs: [monster:Vecna the Archlich|VD, monster:Vecna the Archlich|VEoR]
+    why: Same villain, identical CR 26 / 272 HP stat block.
+  - refs: [monster:Evil Mage|HftT, monster:Evil Mage|LMoP]
+    why: Same NPC stat block (CR 1, 22 HP) reused by a later adventure.
+  - refs: [monster:Pech|DitLCoT, monster:Pech|QftIS]
+    why: QftIS reprints the adventure; identical CR 4 / 82 HP stat block.
+  - refs: [monster:Rothé|VGM, monster:Rothé|CoA]
+    why: Same beast, identical CR 1/4 / 15 HP stat block.
+  - refs: [monster:Yeti Tyke|IDRotF, monster:Yeti Tyke|MGELFT]
+    why: Same creature, identical CR 1/8 / 9 HP stat block.
+  - refs: [monster:Shadow Mastiff|VGM, monster:Shadow Mastiff|MPMM]
+    why: Same creature, identical CR 2 / 33 HP (see unlink above).
+  - refs: [monster:Shadow Mastiff Alpha|VGM, monster:Shadow Mastiff Alpha|MPMM]
+    why: VGM's alpha variant box, printed as its own stat block in MPMM.
+  - refs: [monster:Large Mimic|WDMM, monster:Large Mimic|RMBRE]
+    why: Both are the same enlarged Mimic (copies of Mimic|MM, 75 HP).
+  - refs: [monster:Felidar|GGR, monster:Felidar|PSZ]
+    why: >-
+      The same Magic: The Gathering creature. GGR is the official printing of
+      the Plane Shift: Zendikar stat block (both CR 5).
+  - refs: [monster:Piranha|PSX, monster:Piranha|XMM]
+    why: >-
+      PSX's Piranha is a reskinned Quipper; the 2024 Monster Manual renamed
+      the Quipper to Piranha. Same creature.
+  - refs: [monster:Swarm of Piranhas|PSX, monster:Swarm of Piranhas|XMM]
+    why: Same as Piranha, for the swarm (Swarm of Quippers → Swarm of Piranhas).
+
+  # --- Same character, restatted in another book ---
+  - refs: [monster:Darathra Shendrel|PotA, monster:Darathra Shendrel|SKT]
+    why: Same NPC (Lord Protector of Triboar); PotA uses a Knight, SKT gives her own block.
+  - refs: [monster:Gar Shatterkeel|PotA, monster:Gar Shatterkeel|LR]
+    why: Same villain; LR upscales him (CR 9 → 15). Their lairs follow via the legendary-group rule.
+  - refs: [monster:Shoalar Quanderil|PotA, monster:Shoalar Quanderil|LR]
+    why: Same villain, restatted in LR (60 → 75 HP).
+  - refs: [monster:Sarevok|CoA, monster:Sarevok|MaBJoV]
+    why: Same character (Baldur's Gate's Sarevok); CR 17 vs 15.
+
+  # --- Plane Shift reskins of the same base creature ---
+  - refs: [monster:Angel|PSK, monster:Angel|PSZ]
+    why: Both Plane Shift books reskin the Deva as "Angel".
+  - refs: [monster:Drake (Large)|PSK, monster:Drake (Large)|PSZ]
+    why: Both Plane Shift books reskin the Giant Eagle the same way.
+  - refs: [monster:Drake (Small)|PSK, monster:Drake (Small)|PSZ]
+    why: Both Plane Shift books reskin the same base creature the same way.
+  - refs: [monster:Wurm|PSK, monster:Wurm|PSZ]
+    why: Both Plane Shift books reskin the Purple Worm as "Wurm". (GGR's Wurm is separate, below.)
+
+  # --- Items, feats, spells, rules ---
+  - refs: [item:Trinket|PHB, item:Trinket|XPHB]
+    why: The PHB trinket table, reprinted in the 2024 PHB (91% identical text).
+  - refs: [item:Warhorse|PHB, item:Warhorse|XPHB]
+    why: The mount on the equipment list, reprinted unchanged.
+  - refs: [feat:Weapon Master|PHB, feat:Weapon Master|XPHB]
+    why: >-
+      The 2024 redesign of the same feat (it now grants a Mastery property).
+      Treated like the other redesigned 2024 feats, which 5etools links.
+  - refs: [spell:Mass Polymorph|XGE, spell:Mass Polymorph|WoW]
+    why: WoW prints an updated, 2024-style version of the XGE spell.
+  - refs: [variantrule:Familiars|MM, variantrule:Familiars|VGM]
+    why: Same optional rule, reprinted almost word for word (95%).
+  - refs: ["variantrule:Downtime Activity: Training|PHB", "variantrule:Downtime Activity: Training|XGE"]
+    why: XGE's downtime activities explicitly replace the PHB versions.
+  - refs: [variantrule:Sidekicks|ESK, variantrule:Sidekicks|TCE]
+    why: TCE presents its sidekick rules as the expanded version of the Essentials Kit rules.
+  - refs: [variantrule:Milestones|DMG, variantrule:Milestones|XDMG]
+    why: >-
+      The milestone XP rule, reprinted in the 2024 DMG (69% identical). The
+      data already links DMG's "Level Advancement without XP" to XDMG's
+      Milestones, so that joins this group too.
+  - refs: [variantrule:Multiclassing|PHB, variantrule:Multiclassing|XPHB]
+    why: The multiclassing rules, rewritten for the 2024 PHB.
+
+separate:
+  - refs: [monster:Demogorgon|HftT, monster:Demogorgon|MTF]
+    why: HftT's Demogorgon is a CR 4 monstrosity, not the CR 26 demon prince.
+  - refs: [monster:Kraken|PSZ, monster:Kraken|MM]
+    why: Plane Shift Zendikar's Kraken is a smaller CR 13 creature, not the CR 23 kraken.
+  - refs: [monster:Wurm|GGR, monster:Wurm|PSK]
+    why: GGR's Wurm is its own CR 14 creature; the Plane Shift Wurms are reskinned Purple Worms.
+  - refs: [monster:Demon|PSK, monster:Demon|PSX]
+    why: Different reskins (an Erinyes vs a Vrock).
+  - refs: [monster:Altisaur|BGG, monster:Altisaur|PSX]
+    why: BGG's is its own CR 13 creature; PSX's is a reskinned Brontosaurus.
+  - refs: [monster:Ceratops|BGG, monster:Ceratops|PSX]
+    why: BGG's is its own CR 9 creature; PSX's is a reskinned Triceratops.
+  - refs: [monster:Hippopotamus|PSA, monster:Hippopotamus|XMM]
+    why: PSA's is a reskinned Elephant; XMM's is its own CR 4 beast.
+  - refs: [monster:Space Hamster|BAM, monster:Space Hamster|WDMM]
+    why: WDMM's is a reskinned Rat (a joke creature); BAM's is a real stat block.
+  - refs: [monster:Amphisbaena|GoS, monster:Amphisbaena|TftYP]
+    why: GoS's is a CR 1/2 creature; TftYP's is a reskinned Giant Constrictor Snake.
+  - refs: [monster:Ice Troll|IDRotF, monster:Ice Troll|RoT]
+    why: IDRotF's is its own CR 8 giant; RoT's is a reskinned Troll.
+  - refs: [monster:Gibberling|MaBJoV, monster:Gibberling|QftIS]
+    why: Different creatures (an aberration vs a fiend) that share a name.
+  - refs: [monster:Chimeric Fox|IDRotF, monster:Chimeric Fox|NRH-AVitW]
+    why: Unrelated adventures; IDRotF's is a reskinned Fox, NRH's its own block.
+  - refs: [monster:Brain in a Jar|LLK, monster:Brain in a Jar|VRGR]
+    why: LLK's is a CR 6 creature; VRGR's (reprinted in RHW) is a different CR 3 design.
+  - refs: [monster:Sergeant|ERLW, monster:Sergeant|WDH]
+    why: Unrelated adventures, each tweaking the Guard differently.
+  - refs: [monster:Expert|DC, monster:Expert|ESK, monster:Expert|SDW, monster:Expert|SLW]
+    why: Essentials Kit sidekick templates; each adventure's version differs (PLAN D14 rule 4).
+  - refs: [monster:Warrior|DC, monster:Warrior|ESK, monster:Warrior|SDW, monster:Warrior|SLW]
+    why: Essentials Kit sidekick templates (PLAN D14 rule 4).
+  - refs: [monster:Spellcaster (Healer)|DC, monster:Spellcaster (Healer)|SDW, monster:Spellcaster (Healer)|SLW]
+    why: Essentials Kit sidekick templates (PLAN D14 rule 4).
+  - refs: [monster:Spellcaster (Mage)|DC, monster:Spellcaster (Mage)|SDW, monster:Spellcaster (Mage)|SLW]
+    why: Essentials Kit sidekick templates (PLAN D14 rule 4).
+  - refs: [monster:Animated Object (Huge)|PHB, monster:Animated Object (Huge)|XPHB]
+    why: >-
+      5etools links PHB's per-size blocks to the single XPHB "Animated Object"
+      block; the XPHB size entries are that block's variants (D18).
+  - refs: [monster:Animated Object (Large)|PHB, monster:Animated Object (Large)|XPHB]
+    why: As for Animated Object (Huge).
+  - refs: [item:Powered Armor|LLK, item:Powered Armor|QftIS]
+    why: Different items (4% text overlap).
+  - refs: [item:Trinket|PHB, item:Trinket|AI, item:Trinket|CoS, item:Trinket|EET]
+    why: Each book has its own trinket table.
+  - refs: [item:Musical Instrument|FRHoF, item:Musical Instrument|XPHB]
+    why: >-
+      FRHoF's group lists three Faerûnian instruments of its own; the PHB/SCAG/XPHB
+      groups list the standard instruments.
+  - refs: [itemproperty:Ammunition|PHB, itemproperty:Ammunition|DMG]
+    why: >-
+      Two properties that share a name: the PHB's (A) is for bows and slings;
+      the DMG's (AF) is for firearms ("futuristic" ammunition).
+  - refs: [item:Warhorse|PHB, item:Warhorse|WoW]
+    why: WoW's Warhorse is a renown reward that points at the creature, not the equipment entry.
+  - refs: [variantrule:Healing|DMG, variantrule:Healing|XPHB]
+    why: DMG's optional healing rules vs the 2024 rules-glossary entry.
+  - refs: [variantrule:Inspiration|DMG, variantrule:Inspiration|PHB]
+    why: DMG's DM-facing optional rule vs the PHB's player-facing rule.
+
+  # --- Species (T46) ---
+  # The DMG's "monstrous characters" are short sketches (ability scores and
+  # a few traits), not the full races Volo's and Monsters of the Multiverse
+  # give the same names. Plane Shift races belong to their plane.
+  - refs: [species:Aarakocra|DMG, species:Aarakocra|MPMM]
+    why: DMG's is a monstrous-character sketch; EEPC's full race is reprinted in MPMM.
+  - refs: [species:Goblin|DMG, species:Goblin|VGM, species:Goblin|PSZ, species:Goblin|WoW]
+    why: >-
+      DMG's is a monstrous-character sketch; VGM's (reprinted in MPMM, copied
+      by ERLW and GGR) is the full race; Zendikar's and World of Warcraft's
+      goblins are their settings' own races.
+  - refs: [species:Hobgoblin|DMG, species:Hobgoblin|VGM]
+    why: DMG's is a monstrous-character sketch; VGM's (reprinted in MPMM) is the full race.
+  - refs: [species:Kenku|DMG, species:Kenku|VGM]
+    why: DMG's is a monstrous-character sketch; VGM's (reprinted in MPMM) is the full race.
+  - refs: [species:Kobold|DMG, species:Kobold|VGM]
+    why: DMG's is a monstrous-character sketch; VGM's (reprinted in MPMM) is the full race.
+  - refs: [species:Lizardfolk|DMG, species:Lizardfolk|VGM]
+    why: DMG's is a monstrous-character sketch; VGM's (reprinted in MPMM) is the full race.
+  - refs: [species:Merfolk|DMG, species:Merfolk|PSZ]
+    why: DMG's is a monstrous-character sketch; Zendikar's merfolk is its own race.
+  - refs: [species:Elf (Eladrin)|DMG, species:Elf (Eladrin)|MTF]
+    why: DMG's eladrin subrace and MTF's (reprinted as MPMM's Eladrin) are different designs.
+  - refs: [species:Gnome (Deep)|DMG, species:Gnome (Deep)|MTF]
+    why: DMG's is a monstrous-character sketch; MTF's subrace is reprinted as MPMM's Deep Gnome.
+  - refs: [species:Aven|PSA, species:Aven|PSD]
+    why: Each Plane Shift book's aven is its own plane's race (Amonkhet, Dominaria), with different traits.
+  - refs: [species:Vedalken|GGR, species:Vedalken|PSK]
+    why: Ravnica's and Kaladesh's vedalken are different designs.

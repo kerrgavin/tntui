@@ -1,0 +1,83 @@
+{
+	"_meta": {
+		"sources": [
+			{
+				"json": "BogBrew",
+				"abbreviation": "BOG",
+				"full": "Creatures of the Bog",
+				"authors": ["Test Author"],
+				"convertedBy": ["Test Author"],
+				"version": "1.0.0",
+				"dateReleased": "2023-05-01"
+			}
+		],
+		"dateAdded": 1683000000,
+		"dateLastModified": 1683000000
+	},
+	"monster": [
+		{
+			"name": "Bog Lurker",
+			"source": "BogBrew",
+			"page": 3,
+			"size": ["M"],
+			"type": "monstrosity",
+			"alignment": ["U"],
+			"ac": [13],
+			"hp": {"average": 27, "formula": "5d8 + 5"},
+			"speed": {"walk": 30, "swim": 30},
+			"str": 14, "dex": 12, "con": 12, "int": 3, "wis": 12, "cha": 5,
+			"skill": {"stealth": "+5"},
+			"senses": ["darkvision 60 ft."],
+			"passive": 11,
+			"cr": "1",
+			"trait": [{"name": "Hold Breath", "entries": ["The lurker can hold its breath for 30 minutes."]}],
+			"action": [{"name": "Bite", "entries": ["{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 1d10 + 2}) piercing damage, and the target is {@condition grappled} (escape {@dc 12})."]}],
+			"environment": ["swamp"]
+		},
+		{
+			"name": "Bog Frog",
+			"source": "BogBrew",
+			"page": 4,
+			"_copy": {
+				"name": "Giant Frog",
+				"source": "MM",
+				"_mod": {
+					"trait": {"mode": "appendArr", "items": {"name": "Bog Born", "entries": ["The frog ignores difficult terrain made of mud."]}}
+				}
+			}
+		}
+	],
+	"spell": [
+		{
+			"name": "Swamp Gas",
+			"source": "BogBrew",
+			"page": 7,
+			"level": 1,
+			"school": "C",
+			"time": [{"number": 1, "unit": "action"}],
+			"range": {"type": "point", "distance": {"type": "feet", "amount": 60}},
+			"components": {"v": true, "s": true, "m": "a pinch of peat"},
+			"duration": [{"type": "timed", "duration": {"type": "minute", "amount": 1}, "concentration": true}],
+			"entries": ["A 10-foot-radius cloud of foul gas fills a point you choose within range. Each creature in it must succeed on a Constitution saving throw or be {@condition poisoned} until the end of its next turn, taking {@damage 2d6} poison damage."],
+			"damageInflict": ["poison"],
+			"savingThrow": ["constitution"],
+			"classes": {"fromClassList": [{"name": "Druid", "source": "PHB"}, {"name": "Wizard", "source": "PHB"}]}
+		}
+	],
+	"encounter": [
+		{
+			"name": "Bog",
+			"source": "BogBrew",
+			"page": 9,
+			"tables": [
+				{"minlvl": 1, "maxlvl": 4, "diceExpression": "d100", "table": [
+					{"min": 1, "max": 60, "result": "{@dice 2d4} {@creature Bog Frog|BogBrew|bog frogs}"},
+					{"min": 61, "max": 0, "result": "A sunken cart."}
+				]},
+				{"minlvl": 5, "maxlvl": 10, "diceExpression": "d100", "table": [
+					{"min": 1, "max": 0, "result": "1 {@creature Giant Frog}"}
+				]}
+			]
+		}
+	]
+}

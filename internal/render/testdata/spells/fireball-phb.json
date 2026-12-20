@@ -1,0 +1,173 @@
+{
+ "edition": "classic",
+ "body": {
+  "name": "Fireball",
+  "source": "PHB",
+  "page": 241,
+  "level": 3,
+  "school": "V",
+  "time": [
+   {
+    "number": 1,
+    "unit": "action"
+   }
+  ],
+  "range": {
+   "type": "point",
+   "distance": "feet",
+   "amount": 150
+  },
+  "components": {
+   "v": true,
+   "s": true,
+   "m": "a tiny ball of bat guano and sulfur"
+  },
+  "duration": [
+   {
+    "type": "instant"
+   }
+  ],
+  "entries": [
+   "A bright streak flashes from your pointing finger to a point you choose within range and then blossoms with a low roar into an explosion of flame. Each creature in a 20-foot-radius sphere centered on that point must make a Dexterity saving throw. A target takes {@damage 8d6} fire damage on a failed save, or half as much damage on a successful one.",
+   "The fire spreads around corners. It ignites flammable objects in the area that aren't being worn or carried."
+  ],
+  "higherLevel": [
+   {
+    "t": "entries",
+    "name": "At Higher Levels",
+    "children": [
+     "When you cast this spell using a spell slot of 4th level or higher, the damage increases by {@scaledamage 8d6|3-9|1d6} for each slot level above 3rd."
+    ]
+   }
+  ],
+  "damageInflict": [
+   "fire"
+  ],
+  "savingThrow": [
+   "dexterity"
+  ],
+  "classes": [
+   {
+    "name": "Sorcerer",
+    "source": "PHB"
+   },
+   {
+    "name": "Wizard",
+    "source": "PHB"
+   }
+  ],
+  "subclasses": [
+   {
+    "class": "Cleric",
+    "classSource": "PHB",
+    "name": "Light Domain",
+    "shortName": "Light",
+    "source": "PHB"
+   },
+   {
+    "class": "Cleric",
+    "classSource": "PHB",
+    "name": "Zeal Domain (PSA)",
+    "shortName": "Zeal (PSA)",
+    "source": "PSA"
+   },
+   {
+    "class": "Fighter",
+    "classSource": "PHB",
+    "name": "Eldritch Knight",
+    "shortName": "Eldritch Knight",
+    "source": "PHB"
+   },
+   {
+    "class": "Rogue",
+    "classSource": "PHB",
+    "name": "Arcane Trickster",
+    "shortName": "Arcane Trickster",
+    "source": "PHB"
+   },
+   {
+    "class": "Warlock",
+    "classSource": "PHB",
+    "name": "The Fiend",
+    "shortName": "Fiend",
+    "source": "PHB"
+   },
+   {
+    "class": "Warlock",
+    "classSource": "PHB",
+    "name": "The Genie",
+    "shortName": "Genie",
+    "source": "TCE",
+    "subSubclasses": [
+     "Efreeti"
+    ]
+   },
+   {
+    "class": "Artificer",
+    "classSource": "TCE",
+    "name": "Artillerist",
+    "shortName": "Artillerist",
+    "source": "TCE"
+   },
+   {
+    "class": "Mage",
+    "classSource": "WoW",
+    "name": "Evoker",
+    "shortName": "Evoker",
+    "source": "WoW"
+   },
+   {
+    "class": "Bard",
+    "classSource": "XPHB",
+    "name": "College of Lore",
+    "shortName": "Lore",
+    "source": "XPHB"
+   },
+   {
+    "class": "Cleric",
+    "classSource": "XPHB",
+    "name": "Zeal Domain (PSA)",
+    "shortName": "Zeal (PSA)",
+    "source": "PSA"
+   },
+   {
+    "class": "Fighter",
+    "classSource": "XPHB",
+    "name": "Eldritch Knight",
+    "shortName": "Eldritch Knight",
+    "source": "XPHB"
+   },
+   {
+    "class": "Monk",
+    "classSource": "XPHB",
+    "name": "Warrior of the Mystic Arts",
+    "shortName": "Mystic Arts",
+    "source": "AU"
+   },
+   {
+    "class": "Rogue",
+    "classSource": "XPHB",
+    "name": "Arcane Trickster",
+    "shortName": "Arcane Trickster",
+    "source": "XPHB"
+   },
+   {
+    "class": "Warlock",
+    "classSource": "XPHB",
+    "name": "The Genie",
+    "shortName": "Genie",
+    "source": "TCE",
+    "subSubclasses": [
+     "Efreeti"
+    ]
+   },
+   {
+    "class": "Wizard",
+    "classSource": "XPHB",
+    "name": "Evoker",
+    "shortName": "Evoker",
+    "source": "XPHB"
+   }
+  ]
+ }
+}

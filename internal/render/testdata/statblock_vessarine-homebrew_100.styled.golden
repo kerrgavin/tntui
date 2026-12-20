@@ -1,0 +1,57 @@
+<b,accent>Vessarine, Warden of Cinders</>
+<i>Large Fiend (Devil), Lawful Evil</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Armor Class</> 19 (natural armor)
+<accent>Hit Points</> 450 (<dice>36d10 + 252</>)
+<accent>Speed</> 40 ft., fly 120 ft.
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+  <accent>STR</>      <accent>DEX</>      <accent>CON</>      <accent>INT</>      <accent>WIS</>      <accent>CHA</>
+ <dice>25 (+7)</>  <dice>20 (+5)</>  <dice>25 (+7)</>  <dice>22 (+6)</>  <dice>21 (+5)</>  <dice>26 (+8)</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Saving Throws</> Int <dice,check>+13</>, Wis <dice,check>+12</>, Cha <dice,check>+15</>
+<accent>Skills</> <link>[Intimidation]</> <dice,check>+15</>, <link>[Perception]</> <dice,check>+12</>
+<accent>Damage Resistances</> <fire>fire</>, <radiant>radiant</>; <bludgeoning>bludgeoning</>, <piercing>piercing</>, and <slashing>slashing</> from nonmagical attacks that
+  aren't silvered
+<accent>Damage Immunities</> <cold>cold</>, <necrotic>necrotic</>, <poison>poison</>
+<accent>Condition Immunities</> <link,condition>[charmed]</>, <link,condition>[exhaustion]</>, <link,condition>[frightened]</>, <link,condition>[poisoned]</>
+<accent>Senses</> darkvision 120 ft., passive Perception 22
+<accent>Languages</> all, telepathy 120 ft.
+<accent>Challenge</> 23 (50,000 XP)
+<accent>Proficiency Bonus</> +7
+
+<name>Banked Fire.</> Vessarine's weapons smoulder. Each hit with one deals an extra <fire>18 (</><dice,fire>4d8</><fire>) fire damage</>
+  (included in the attacks below).
+<name>Ember Sight.</> No smoke or darkness, magical or otherwise, hides anything from Vessarine.
+<name>Innate Spellcasting.</> Vessarine's spellcasting ability is Charisma (spell save <dice,check>DC 23</>). It needs no
+  material components for these spells:
+    <i>At will:</> <link,spell>[alter self]</> (Medium shapes only), <link,spell>[detect evil and good]</>, <link,spell>[fireball]</>, <link,spell>[invisibility]</>
+      (self only), <link,spell>[wall of fire]</>
+    <i,action>3/day each</><i>:</> <link,spell>[blade barrier]</>, <link,spell>[dispel evil and good]</>, <link,spell>[finger of death]</>
+<name>Legendary Resistance (</><name,action>3/Day</><name>).</> If Vessarine fails a saving throw, it can choose to succeed instead.
+<name>Magic Resistance.</> Vessarine has advantage on saving throws against spells and other magical
+  effects.
+<name>Rekindle.</> At the start of its turn Vessarine regains 15 hit points, unless it was doused with holy
+  water or took <cold>cold damage</> since the last one.
+
+<b,accent>Actions</><border> ────────────────────────────────────────────────────────────────────────────────────────────</>
+<name>Multiattack.</> Vessarine makes two attacks with its chain and one with its tongs, or swaps the tongs
+  for Smother.
+<name>Chain.</> <mech>Melee Weapon Attack:</> <dice,check>+14</><check> to hit</>, reach 10 ft., one target. <mech>Hit: </><piercing>16 (</><dice,piercing>2d8 + 7</><piercing>) piercing</>
+  <piercing>damage</> plus <fire>18 (</><dice,fire>4d8</><fire>) fire damage</>.
+<name>Tongs (Warhammer).</> <mech>Melee Weapon Attack:</> <dice,check>+14</><check> to hit</>, reach 10 ft., one target. <mech>Hit: </>16 (<dice>2d8 + 7</>)
+  bludgeoning, or <bludgeoning>18 (</><dice,bludgeoning>2d10 + 7</><bludgeoning>) bludgeoning damage</> in two hands, plus <fire>18 (</><dice,fire>4d8</><fire>) fire damage</>. A ring
+  of frost spreads from the blow: anyone else within 10 feet takes <cold>7 (</><dice,cold>2d6</><cold>) cold damage</>.
+<name>Smother </><dice,name,check>(Recharge 5–6)</><name>.</> Ash closes over one creature within 10 feet of Vessarine. It must succeed
+  on a <dice,check>DC 23</><check> Constitution saving throw</> or take <necrotic>33 (</><dice,necrotic>6d10</><necrotic>) necrotic damage</> and be <link,condition>[poisoned]</> for 1
+  minute. Until then it is <link,condition>[blinded]</> and <link,condition>[deafened]</> as well. Each of its turns ends with another try
+  at the save.
+<name>Flue Step.</> Vessarine vanishes up one chimney and out of another, anywhere within 120 feet that it
+  can see.
+
+<b,accent>Legendary Actions</><border> ──────────────────────────────────────────────────────────────────────────────────</>
+Vessarine can take 3 <action>legendary actions</>, choosing from the options below. Only one <action>legendary action</>
+can be used at a time and only at the end of another creature's turn. Vessarine regains spent
+<action>legendary actions</> at the start of their turn.
+<name>Kindling Glance (</><name,action>Costs 2 Actions</><name>).</> One creature Vessarine can see within 120 feet makes a <dice,check>DC 23</>
+  <check>Wisdom saving throw</>, and takes <fire>16 (</><dice,fire>3d10</><fire>) fire damage</> if it fails.
+<name>Flue Step.</> Vessarine uses Flue Step.

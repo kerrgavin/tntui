@@ -1,0 +1,31 @@
+{
+ "body": {
+  "name": "Gift of the Tide",
+  "source": "Brew",
+  "page": 17,
+  "header": "Prerequisite: Elf or half-elf",
+  "entries": [
+   "The sea has taken a liking to you, and shows it in two ways:",
+   {
+    "t": "list",
+    "style": "list-hang-notitle",
+    "items": [
+     {
+      "t": "item",
+      "name": "Ability Score Increase.",
+      "children": [
+       "Increase your Intelligence, Wisdom, or Charisma by 1, to a maximum of 20."
+      ]
+     },
+     {
+      "t": "item",
+      "name": "Undertow",
+      "children": [
+       "When a creature within 10 feet of you hurts you, you can use your reaction to drag at its feet with a cold current. It makes a Strength saving throw (DC equals 8 + your proficiency bonus + your Wisdom modifier). If it fails, it takes {@damage 2d6} cold damage and slides 10 feet in a direction you choose; if it succeeds, it only gets wet. After two uses the tide is out until you finish a long rest."
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

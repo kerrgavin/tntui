@@ -1,0 +1,7 @@
+<b,accent>Agonizing Blast</>
+<i>Prerequisite: </><i,link,spell>[eldritch blast]</><i> cantrip</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+When you cast <link,spell>[eldritch blast]</>, add your Charisma modifier to the damage it
+deals on a hit.
+
+<dim>Type: Eldritch Invocation</>

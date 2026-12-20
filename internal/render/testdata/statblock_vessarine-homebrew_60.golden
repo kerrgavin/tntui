@@ -1,0 +1,73 @@
+Vessarine, Warden of Cinders
+Large Fiend (Devil), Lawful Evil
+────────────────────────────────────────────────────────────
+Armor Class 19 (natural armor)
+Hit Points 450 (36d10 + 252)
+Speed 40 ft., fly 120 ft.
+────────────────────────────────────────────────────────────
+  STR      DEX      CON      INT      WIS      CHA
+ 25 (+7)  20 (+5)  25 (+7)  22 (+6)  21 (+5)  26 (+8)
+────────────────────────────────────────────────────────────
+Saving Throws Int +13, Wis +12, Cha +15
+Skills [Intimidation] +15, [Perception] +12
+Damage Resistances fire, radiant; bludgeoning, piercing,
+  and slashing from nonmagical attacks that aren't silvered
+Damage Immunities cold, necrotic, poison
+Condition Immunities [charmed], [exhaustion],
+  [frightened], [poisoned]
+Senses darkvision 120 ft., passive Perception 22
+Languages all, telepathy 120 ft.
+Challenge 23 (50,000 XP)
+Proficiency Bonus +7
+
+Banked Fire. Vessarine's weapons smoulder. Each hit with
+  one deals an extra 18 (4d8) fire damage (included in the
+  attacks below).
+Ember Sight. No smoke or darkness, magical or otherwise,
+  hides anything from Vessarine.
+Innate Spellcasting. Vessarine's spellcasting ability is
+  Charisma (spell save DC 23). It needs no material
+  components for these spells:
+    At will: [alter self] (Medium shapes only), [detect
+      evil and good], [fireball], [invisibility] (self
+      only), [wall of fire]
+    3/day each: [blade barrier], [dispel evil and good],
+      [finger of death]
+Legendary Resistance (3/Day). If Vessarine fails a saving
+  throw, it can choose to succeed instead.
+Magic Resistance. Vessarine has advantage on saving throws
+  against spells and other magical effects.
+Rekindle. At the start of its turn Vessarine regains 15
+  hit points, unless it was doused with holy water or took
+  cold damage since the last one.
+
+Actions ────────────────────────────────────────────────────
+Multiattack. Vessarine makes two attacks with its chain
+  and one with its tongs, or swaps the tongs for Smother.
+Chain. Melee Weapon Attack: +14 to hit, reach 10 ft., one
+  target. Hit: 16 (2d8 + 7) piercing damage plus 18 (4d8)
+  fire damage.
+Tongs (Warhammer). Melee Weapon Attack: +14 to hit, reach
+  10 ft., one target. Hit: 16 (2d8 + 7) bludgeoning, or 18
+  (2d10 + 7) bludgeoning damage in two hands, plus 18 (4d8)
+  fire damage. A ring of frost spreads from the blow: anyone
+  else within 10 feet takes 7 (2d6) cold damage.
+Smother (Recharge 5–6). Ash closes over one creature
+  within 10 feet of Vessarine. It must succeed on a DC 23
+  Constitution saving throw or take 33 (6d10) necrotic
+  damage and be [poisoned] for 1 minute. Until then it is
+  [blinded] and [deafened] as well. Each of its turns ends
+  with another try at the save.
+Flue Step. Vessarine vanishes up one chimney and out of
+  another, anywhere within 120 feet that it can see.
+
+Legendary Actions ──────────────────────────────────────────
+Vessarine can take 3 legendary actions, choosing from the
+options below. Only one legendary action can be used at a
+time and only at the end of another creature's turn.
+Vessarine regains spent legendary actions at the start of
+their turn.
+Kindling Glance (Costs 2 Actions). One creature Vessarine
+  can see within 120 feet makes a DC 23 Wisdom saving throw,
+  and takes 16 (3d10) fire damage if it fails.
+Flue Step. Vessarine uses Flue Step.

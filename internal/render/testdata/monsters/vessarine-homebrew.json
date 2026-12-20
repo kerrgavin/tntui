@@ -1,0 +1,273 @@
+{
+ "edition": "classic",
+ "body": {
+  "name": "Vessarine, Warden of Cinders",
+  "source": "Brew",
+  "page": 12,
+  "short": "Vessarine",
+  "shortTitle": "Vessarine",
+  "size": [
+   "L"
+  ],
+  "type": {
+   "type": "fiend",
+   "tags": [
+    {
+     "tag": "devil"
+    }
+   ]
+  },
+  "align": [
+   {
+    "codes": [
+     "L",
+     "E"
+    ]
+   }
+  ],
+  "ac": [
+   {
+    "ac": 19,
+    "from": [
+     "natural armor"
+    ]
+   }
+  ],
+  "hp": {
+   "avg": 450,
+   "formula": "36d10 + 252"
+  },
+  "speed": [
+   {
+    "mode": "walk",
+    "n": 40
+   },
+   {
+    "mode": "fly",
+    "n": 120
+   }
+  ],
+  "abilities": [
+   {
+    "score": 25
+   },
+   {
+    "score": 20
+   },
+   {
+    "score": 25
+   },
+   {
+    "score": 22
+   },
+   {
+    "score": 21
+   },
+   {
+    "score": 26
+   }
+  ],
+  "saves": [
+   {
+    "name": "int",
+    "value": "+13"
+   },
+   {
+    "name": "wis",
+    "value": "+12"
+   },
+   {
+    "name": "cha",
+    "value": "+15"
+   }
+  ],
+  "skills": [
+   {
+    "name": "intimidation",
+    "value": "+15"
+   },
+   {
+    "name": "perception",
+    "value": "+12"
+   }
+  ],
+  "senses": [
+   "darkvision 120 ft."
+  ],
+  "passive": "22",
+  "resist": [
+   {
+    "type": "fire"
+   },
+   {
+    "type": "radiant"
+   },
+   {
+    "note": "from nonmagical attacks that aren't silvered",
+    "cond": true,
+    "list": [
+     {
+      "type": "bludgeoning"
+     },
+     {
+      "type": "piercing"
+     },
+     {
+      "type": "slashing"
+     }
+    ]
+   }
+  ],
+  "immune": [
+   {
+    "type": "cold"
+   },
+   {
+    "type": "necrotic"
+   },
+   {
+    "type": "poison"
+   }
+  ],
+  "condImmune": [
+   {
+    "type": "charmed"
+   },
+   {
+    "type": "exhaustion"
+   },
+   {
+    "type": "frightened"
+   },
+   {
+    "type": "poisoned"
+   }
+  ],
+  "langs": [
+   "all",
+   "telepathy 120 ft."
+  ],
+  "cr": {
+   "cr": "23"
+  },
+  "traits": [
+   {
+    "t": "entries",
+    "name": "Ember Sight",
+    "children": [
+     "No smoke or darkness, magical or otherwise, hides anything from Vessarine."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Banked Fire",
+    "children": [
+     "Vessarine's weapons smoulder. Each hit with one deals an extra 18 ({@damage 4d8}) fire damage (included in the attacks below)."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Legendary Resistance (3/Day)",
+    "children": [
+     "If Vessarine fails a saving throw, it can choose to succeed instead."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Magic Resistance",
+    "children": [
+     "Vessarine has advantage on saving throws against spells and other magical effects."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Rekindle",
+    "children": [
+     "At the start of its turn Vessarine regains 15 hit points, unless it was doused with holy water or took cold damage since the last one."
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "t": "entries",
+    "name": "Multiattack",
+    "children": [
+     "Vessarine makes two attacks with its chain and one with its tongs, or swaps the tongs for Smother."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Chain",
+    "children": [
+     "{@atk mw} {@hit 14} to hit, reach 10 ft., one target. {@h}16 ({@damage 2d8 + 7}) piercing damage plus 18 ({@damage 4d8}) fire damage."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Tongs (Warhammer)",
+    "children": [
+     "{@atk mw} {@hit 14} to hit, reach 10 ft., one target. {@h}16 ({@damage 2d8 + 7}) bludgeoning, or 18 ({@damage 2d10 + 7}) bludgeoning damage in two hands, plus 18 ({@damage 4d8}) fire damage. A ring of frost spreads from the blow: anyone else within 10 feet takes 7 ({@damage 2d6}) cold damage."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Smother {@recharge 5}",
+    "children": [
+     "Ash closes over one creature within 10 feet of Vessarine. It must succeed on a {@dc 23} Constitution saving throw or take 33 ({@damage 6d10}) necrotic damage and be {@condition poisoned} for 1 minute. Until then it is {@condition blinded} and {@condition deafened} as well. Each of its turns ends with another try at the save."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Flue Step",
+    "children": [
+     "Vessarine vanishes up one chimney and out of another, anywhere within 120 feet that it can see."
+    ]
+   }
+  ],
+  "legendary": [
+   {
+    "t": "entries",
+    "name": "Kindling Glance (Costs 2 Actions)",
+    "children": [
+     "One creature Vessarine can see within 120 feet makes a {@dc 23} Wisdom saving throw, and takes 16 ({@damage 3d10}) fire damage if it fails."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Flue Step",
+    "children": [
+     "Vessarine uses Flue Step."
+    ]
+   }
+  ],
+  "spellcasting": [
+   {
+    "name": "Innate Spellcasting",
+    "header": [
+     "Vessarine's spellcasting ability is Charisma (spell save {@dc 23}). It needs no material components for these spells:"
+    ],
+    "ability": "cha",
+    "will": [
+     "{@spell alter self} (Medium shapes only)",
+     "{@spell detect evil and good}",
+     "{@spell fireball}",
+     "{@spell invisibility} (self only)",
+     "{@spell wall of fire}"
+    ],
+    "uses": [
+     {
+      "freq": "daily",
+      "key": "3e",
+      "spells": [
+       "{@spell blade barrier}",
+       "{@spell dispel evil and good}",
+       "{@spell finger of death}"
+      ]
+     }
+    ]
+   }
+  ],
+  "npc": true,
+  "named": true
+ }
+}

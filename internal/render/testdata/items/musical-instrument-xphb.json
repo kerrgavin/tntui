@@ -1,0 +1,49 @@
+{
+ "body": {
+  "name": "Musical Instrument",
+  "source": "XPHB",
+  "page": 221,
+  "typeLine": "Instrument",
+  "entries": [
+   {
+    "t": "entries",
+    "name": "Tool (Musical Instrument)",
+    "children": [
+     "If you have proficiency with a tool, add your {@variantrule Proficiency|XPHB|Proficiency Bonus} to any ability check you make that uses the tool. If you have proficiency in a skill that's used with that check, you have {@variantrule Advantage|XPHB} on the check too."
+    ]
+   },
+   "Multiple variations of this item exist, as listed below:",
+   {
+    "t": "list",
+    "items": [
+     "{@item Bagpipes|XPHB}",
+     "{@item Drum|XPHB}",
+     "{@item Dulcimer|XPHB}",
+     "{@item Flute|XPHB}",
+     "{@item Horn|XPHB}",
+     "{@item Lute|XPHB}",
+     "{@item Lyre|XPHB}",
+     "{@item Pan Flute|XPHB}",
+     "{@item Shawm|XPHB}",
+     "{@item Viol|XPHB}"
+    ]
+   }
+  ],
+  "group": [
+   "Bagpipes|XPHB",
+   "Drum|XPHB",
+   "Dulcimer|XPHB",
+   "Flute|XPHB",
+   "Horn|XPHB",
+   "Lute|XPHB",
+   "Lyre|XPHB",
+   "Pan Flute|XPHB",
+   "Shawm|XPHB",
+   "Viol|XPHB"
+  ],
+  "rarity": "none",
+  "types": [
+   "instrument"
+  ]
+ }
+}

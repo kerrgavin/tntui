@@ -1,0 +1,87 @@
+{
+ "body": {
+  "name": "Drillmaster",
+  "shortName": "Drillmaster",
+  "source": "Brew",
+  "page": 93,
+  "className": "Fighter",
+  "classSource": "XPHB",
+  "features": [
+   {
+    "name": "Drill Training",
+    "level": 3,
+    "ref": {
+     "Kind": "subclassfeature",
+     "Name": "Drill Training|Fighter|XPHB|Drillmaster|Brew|3",
+     "Source": "Brew"
+    }
+   },
+   {
+    "name": "Read the Line",
+    "level": 7,
+    "ref": {
+     "Kind": "subclassfeature",
+     "Name": "Read the Line|Fighter|XPHB|Drillmaster|Brew|7",
+     "Source": "Brew"
+    }
+   },
+   {
+    "name": "Hardened Drills",
+    "level": 10,
+    "ref": {
+     "Kind": "subclassfeature",
+     "Name": "Hardened Drills|Fighter|XPHB|Drillmaster|Brew|10",
+     "Source": "Brew"
+    }
+   },
+   {
+    "name": "Second Breath",
+    "level": 15,
+    "ref": {
+     "Kind": "subclassfeature",
+     "Name": "Second Breath|Fighter|XPHB|Drillmaster|Brew|15",
+     "Source": "Brew"
+    }
+   },
+   {
+    "name": "Perfect Drills",
+    "level": 18,
+    "ref": {
+     "Kind": "subclassfeature",
+     "Name": "Perfect Drills|Fighter|XPHB|Drillmaster|Brew|18",
+     "Source": "Brew"
+    }
+   }
+  ],
+  "options": [
+   {
+    "name": "Drills",
+    "types": [
+     "MV:B"
+    ],
+    "known": [
+     0,
+     0,
+     3,
+     3,
+     3,
+     3,
+     5,
+     5,
+     5,
+     7,
+     7,
+     7,
+     7,
+     7,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "body": {
+  "name": "Longsword",
+  "source": "XPHB",
+  "page": 215,
+  "typeLine": "Weapon",
+  "subType": "Martial Weapon, Melee Weapon",
+  "value": "15 GP",
+  "weight": "3 lb.",
+  "damage": "{@damage 1d8} Slashing",
+  "properties": "{@itemProperty V|XPHB|Versatile} ({@damage 1d10})",
+  "mastery": "{@itemMastery Sap|XPHB}",
+  "entries": [
+   {
+    "t": "entries",
+    "name": "Versatile",
+    "children": [
+     "A Versatile weapon can be used with one or two hands. A damage value in parentheses appears with the property. The weapon deals that damage when used with two hands to make a melee attack."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Mastery: Sap",
+    "children": [
+     "If you hit a creature with this weapon, that creature has {@variantrule Disadvantage|XPHB} on its next attack roll before the start of your next turn."
+    ]
+   }
+  ],
+  "rarity": "none",
+  "types": [
+   "martial weapon",
+   "melee weapon"
+  ],
+  "valueCp": 1500,
+  "weightLb": 3
+ }
+}

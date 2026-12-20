@@ -1,0 +1,271 @@
+{
+ "body": {
+  "name": "Fighter",
+  "source": "PHB",
+  "page": 70,
+  "subclassTitle": "Martial Archetype",
+  "sidebar": [
+   {
+    "t": "entries",
+    "name": "Hit Points",
+    "children": [
+     "{@b Hit Dice:} {@dice 1d10||Hit die}",
+     "{@b Hit Points at 1st Level:} 10 + your Constitution modifier",
+     "{@b Hit Points at Higher Levels:} {@dice 1d10||Hit die} (or 6) + your Constitution modifier per Fighter level after 1st"
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Proficiencies",
+    "children": [
+     "{@b Armor:} {@filter light armor|items|type=light armor}, {@filter medium armor|items|type=medium armor}, {@filter heavy armor|items|type=heavy armor}, {@item shield|XPHB|Shields}",
+     "{@b Weapons:} {@filter simple weapons|items|type=simple weapon}, {@filter martial weapons|items|type=martial weapon}",
+     "{@b Tools:} none",
+     "{@b Saving Throws:} Strength, Constitution",
+     "{@b Skills:} Choose 2 from {@skill Acrobatics|PHB}, {@skill Animal Handling|PHB}, {@skill Athletics|PHB}, {@skill History|PHB}, {@skill Insight|PHB}, {@skill Intimidation|PHB}, {@skill Perception|PHB}, and {@skill Survival|PHB}."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Starting Equipment",
+    "children": [
+     "You start with the following items, plus anything provided by your background.",
+     {
+      "t": "list",
+      "items": [
+       "(a) {@item chain mail|phb} or (b) {@item leather armor|phb}, {@item longbow|phb}, and {@item arrows (20)|phb|20 arrows}",
+       "(a) a {@filter martial weapon|items|source=phb|category=basic|type=martial weapon} and a {@item shield|phb} or (b) two {@filter martial weapons|items|source=phb|category=basic|type=martial weapon}",
+       "(a) a {@item light crossbow|phb} and {@item crossbow bolts (20)|phb|20 bolts} or (b) two {@item handaxe|phb|handaxes}",
+       "(a) a {@item dungeoneer's pack|phb} or (b) an {@item explorer's pack|phb}"
+      ]
+     },
+     "Alternatively, you may start with {@dice 5d4 × 10|5d4 × 10|Starting Gold} gp to buy your own equipment."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Multiclassing",
+    "children": [
+     "{@b Ability Score Minimum:} Strength 13 or Dexterity 13",
+     "When you gain a level in a class other than your first, you gain only some of that class's starting proficiencies.",
+     "{@b Armor:} {@filter light armor|items|type=light armor}, {@filter medium armor|items|type=medium armor}, {@item shield|XPHB|Shields}",
+     "{@b Weapons:} {@filter simple weapons|items|type=simple weapon}, {@filter martial weapons|items|type=martial weapon}"
+    ]
+   }
+  ],
+  "features": [
+   {
+    "name": "Fighting Style",
+    "level": 1,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Fighting Style|Fighter|PHB|1",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Second Wind",
+    "level": 1,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Second Wind|Fighter|PHB|1",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Action Surge",
+    "level": 2,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Action Surge|Fighter|PHB|2",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Martial Archetype",
+    "level": 3,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Martial Archetype|Fighter|PHB|3",
+     "Source": "PHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 4,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|PHB|4",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Martial Versatility",
+    "level": 4,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Martial Versatility|Fighter|PHB|4",
+     "Source": "TCE"
+    }
+   },
+   {
+    "name": "Extra Attack",
+    "level": 5,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Extra Attack|Fighter|PHB|5",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 6,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|PHB|6",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Martial Archetype feature",
+    "level": 7,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Martial Archetype feature|Fighter|PHB|7",
+     "Source": "PHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 8,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|PHB|8",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Indomitable",
+    "level": 9,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Indomitable|Fighter|PHB|9",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Martial Archetype feature",
+    "level": 10,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Martial Archetype feature|Fighter|PHB|10",
+     "Source": "PHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Extra Attack (2)",
+    "level": 11,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Extra Attack (2)|Fighter|PHB|11",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 12,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|PHB|12",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Indomitable (two uses)",
+    "level": 13,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Indomitable (two uses)|Fighter|PHB|13",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 14,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|PHB|14",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Martial Archetype feature",
+    "level": 15,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Martial Archetype feature|Fighter|PHB|15",
+     "Source": "PHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 16,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|PHB|16",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Action Surge (two uses)",
+    "level": 17,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Action Surge (two uses)|Fighter|PHB|17",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Indomitable (three uses)",
+    "level": 17,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Indomitable (three uses)|Fighter|PHB|17",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Martial Archetype feature",
+    "level": 18,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Martial Archetype feature|Fighter|PHB|18",
+     "Source": "PHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 19,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|PHB|19",
+     "Source": "PHB"
+    }
+   },
+   {
+    "name": "Extra Attack (3)",
+    "level": 20,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Extra Attack (3)|Fighter|PHB|20",
+     "Source": "PHB"
+    }
+   }
+  ]
+ }
+}

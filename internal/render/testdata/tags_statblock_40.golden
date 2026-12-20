@@ -1,0 +1,22 @@
+<name>Scimitar.</> <mech>Melee Weapon Attack:</> <dice,check>+4</><check> to</>
+<check>hit</>, reach 5 ft., one target. <mech>Hit: </><slashing>5</>
+<slashing>(</><dice,slashing>1d6 + 2</><slashing>) slashing damage</>.
+
+<name>Rend.</> <mech>Melee Attack Roll:</> <dice,check>+14</>, reach 10
+ft. <mech>Hit: </><slashing>13 (</><dice,slashing>1d10 + 8</><slashing>) Slashing damage</>
+plus <fire>5 (</><dice,fire>2d4</><fire>) Fire damage</>.
+
+<name>Fire Breath </><dice,name,check>(Recharge 5–6)</><name>.</> <mech>Dexterity</>
+<mech>Saving Throw:</> <dice,check>DC 21</>, each creature in a
+60-foot <link>[Cone]</>. <mech>Failure:</> <fire>59 (</><dice,fire>17d6</><fire>) Fire</>
+<fire>damage</>. <mech>Success:</> Half damage.
+
+<name>Multiattack.</> The dragon makes three Rend
+attacks. It can replace one attack with
+a use of Spellcasting to cast <link,spell>[Scorching</>
+<link,spell>Ray]</>.
+
+<name>Shortbow.</> <mech>Ranged Attack Roll:</> <dice,check>+4</>, range
+80/320 ft. <mech>Hit: </><piercing>5 (</><dice,piercing>1d6 + 2</><piercing>) Piercing</>
+<piercing>damage</>, plus <piercing>2 (</><dice,piercing>1d4</><piercing>) Piercing damage</> if
+the attack roll had <link>[Advantage]</>.

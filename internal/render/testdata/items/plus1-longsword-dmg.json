@@ -1,0 +1,107 @@
+{
+  "row": {
+    "ID": 42,
+    "Kind": "item",
+    "Name": "+1 Longsword",
+    "Source": "DMG",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 213,
+    "Edition": "classic",
+    "SameAs": [
+      {
+        "Kind": "item",
+        "Name": "+1 Longsword",
+        "Source": "XDMG"
+      }
+    ],
+    "Parents": [
+      {
+        "Kind": "magicvariant",
+        "Name": "+1 Weapon",
+        "Source": "DMG"
+      },
+      {
+        "Kind": "baseitem",
+        "Name": "Longsword",
+        "Source": "PHB"
+      }
+    ],
+    "Facets": [
+      {
+        "Key": "attune",
+        "Values": [
+          "no"
+        ]
+      },
+      {
+        "Key": "damage",
+        "Values": [
+          "slashing"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "magic",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "rarity",
+        "Values": [
+          "uncommon"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "martial weapon",
+          "melee weapon",
+          "weapon"
+        ]
+      },
+      {
+        "Key": "weight",
+        "Values": [
+          "3"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "+1 Longsword",
+    "source": "DMG",
+    "page": 213,
+    "typeLine": "Weapon ({@item longsword|phb}), Uncommon",
+    "subType": "Martial weapon, melee weapon",
+    "tier": "Major tier",
+    "weight": "3 lb.",
+    "damage": "{@damage 1d8} slashing",
+    "properties": "{@itemProperty V|PHB|versatile} ({@damage 1d10})",
+    "entries": [
+      "You have a +1 bonus to attack and damage rolls made with this magic weapon.",
+      {
+        "t": "entries",
+        "name": "Versatile",
+        "children": [
+          "This weapon can be used with one or two hands. A damage value in parentheses appears with the property—the damage when the weapon is used with two hands to make a melee attack."
+        ]
+      }
+    ],
+    "lootTables": [
+      "Magic Item Table F"
+    ],
+    "rarity": "uncommon",
+    "types": [
+      "martial weapon",
+      "melee weapon"
+    ],
+    "weightLb": 3
+  }
+}

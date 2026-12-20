@@ -1,0 +1,27 @@
+# Upstream 5etools repo (input data; has its own history)
+/5etools-src/
+
+# Built packs. Book packs hold copyrighted text and must never be committed;
+# the two SRD packs are CC-BY-4.0 and come with the source.
+/packs/
+/srd-packs/*
+!/srd-packs/SRD51.pack
+!/srd-packs/SRD52.pack
+!/srd-packs/LICENSE.md
+
+# Go build output
+/bin/
+/dnd
+/dndpack
+/tntui
+/tntui-pack
+/dist/
+*.exe
+*.test
+*.out
+
+# Editor / OS
+*.swp
+*~
+.DS_Store
+Thumbs.db

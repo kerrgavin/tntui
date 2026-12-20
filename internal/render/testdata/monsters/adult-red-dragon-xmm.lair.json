@@ -1,0 +1,32 @@
+{
+ "edition": "one",
+ "body": {
+  "name": "Red Dragon",
+  "source": "Brew",
+  "page": 1,
+  "regional": [
+   "The land around the dragon's lair suffers for it, creating the following effects:",
+   {
+    "t": "list",
+    "style": "list-hang-notitle",
+    "items": [
+     {
+      "t": "item",
+      "name": "Cracked Wells",
+      "children": [
+       "Within 1 mile of the lair, open water steams away by noon. A creature that drinks from a well there takes {@damage 1d4} Fire damage and is grateful anyway."
+      ]
+     },
+     {
+      "t": "item",
+      "name": "Red Dusk",
+      "children": [
+       "Within 1 mile of the lair, smoke leaves the evening {@variantrule Lightly Obscured|XPHB}. A traveller who takes a {@variantrule Long Rest|XPHB} in it must make a {@dc 15} Constitution saving throw or wake with the {@condition Poisoned|XPHB} condition, which lasts 1 hour."
+      ]
+     }
+    ]
+   },
+   "When the dragon is gone, the first rain puts an end to all of this."
+  ]
+ }
+}

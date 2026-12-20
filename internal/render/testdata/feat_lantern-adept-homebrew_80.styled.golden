@@ -1,0 +1,19 @@
+<b,accent>Lantern Adept</>
+<i>General Feat (Prerequisites: Level 4+; Proficiency with Glassblower's Tools,</>
+<i>Smith's Tools, or Tinker's Tools)</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+Your lanterns hold more than oil.
+
+<name>Ability Score Increase.</> Increase your Intelligence, Wisdom, or Charisma by 1, to
+a maximum of 20.
+
+<name>Bottled Flame.</> You know the <link,spell>[Light]</> cantrip, and a lantern you carry can be its
+target even while it is shuttered. Once you shed the light this way you can do
+it again after a <link>[Long Rest]</>.
+
+The lantern learns other tricks as you do, listed in the table.
+
+<th>Proficiency</>      <th>Spell</>
+<border>───────────────</>  <border>──────────────</>
+Journeyman (+3)  <link,spell>[Daylight]</>
+Artisan (+5)     <link,spell>[Wall of Fire]</>

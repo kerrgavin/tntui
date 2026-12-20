@@ -1,0 +1,91 @@
+{
+  "row": {
+    "ID": 1639,
+    "Kind": "background",
+    "Name": "Soldier",
+    "Source": "XPHB",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 185,
+    "Edition": "one",
+    "SameAs": null,
+    "Parents": null,
+    "Facets": [
+      {
+        "Key": "ability",
+        "Values": [
+          "str",
+          "dex",
+          "con"
+        ]
+      },
+      {
+        "Key": "feat",
+        "Values": [
+          "savage attacker"
+        ]
+      },
+      {
+        "Key": "skill",
+        "Values": [
+          "athletics",
+          "intimidation"
+        ]
+      },
+      {
+        "Key": "tool",
+        "Values": [
+          "any gaming set"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Soldier",
+    "source": "XPHB",
+    "page": 185,
+    "entries": [
+      {
+        "t": "list",
+        "style": "list-hang-notitle",
+        "items": [
+          {
+            "t": "item",
+            "name": "Ability Scores:",
+            "children": [
+              "Strength, Dexterity, Constitution"
+            ]
+          },
+          {
+            "t": "item",
+            "name": "Feat:",
+            "children": [
+              "{@feat Savage Attacker|XPHB}"
+            ]
+          },
+          {
+            "t": "item",
+            "name": "Skill Proficiencies:",
+            "children": [
+              "{@skill Athletics|XPHB}, {@skill Intimidation|XPHB}"
+            ]
+          },
+          {
+            "t": "item",
+            "name": "Tool Proficiency:",
+            "children": [
+              "Choose one kind of {@item Gaming Set|XPHB}"
+            ]
+          },
+          {
+            "t": "item",
+            "name": "Equipment:",
+            "children": [
+              "Choose A or B: (A) {@item Spear|XPHB}, {@item Shortbow|XPHB}, {@item Arrow|XPHB|20 Arrows}, {@item Gaming Set|XPHB} (same as above), {@item Healer's Kit|XPHB}, {@item Quiver|XPHB}, {@item Traveler's Clothes|XPHB}, 14 GP; or (B) 50 GP"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

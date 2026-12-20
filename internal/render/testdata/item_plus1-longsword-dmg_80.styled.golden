@@ -1,0 +1,15 @@
+<b,accent>+1 Longsword</>
+<i>Weapon (</><i,link,item>[</><i,link,item>longsword</><i,link,item>]</><i>), Uncommon</>                                        <dim>Major tier</>
+Martial weapon, melee weapon
+<border>────────────────────────────────────────────────────────────────────────────────</>
+3 lb.
+<dice>1d8</> slashing
+<link,item>[versatile]</> (<dice>1d10</>)
+<border>────────────────────────────────────────────────────────────────────────────────</>
+You have a +1 bonus to attack and damage rolls made with this magic weapon.
+
+<name>Versatile.</> This weapon can be used with one or two hands. A damage value in
+parentheses appears with the property—the damage when the weapon is used with
+two hands to make a melee attack.
+
+<b>Found On:</> <link>[Magic Item Table F]</>

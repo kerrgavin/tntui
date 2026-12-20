@@ -1,0 +1,134 @@
+{
+ "body": {
+  "name": "Lamplighter",
+  "source": "Brew",
+  "page": 7,
+  "prerequisite": "Prerequisite: Fogbound Campaign",
+  "entries": [
+   {
+    "t": "list",
+    "style": "list-hang-notitle",
+    "items": [
+     {
+      "t": "item",
+      "name": "Skill Proficiencies:",
+      "children": [
+       "Choose two from among {@skill Investigation}, {@skill Perception}, {@skill Religion}, or {@skill Survival}"
+      ]
+     },
+     {
+      "t": "item",
+      "name": "Languages:",
+      "children": [
+       "Choose two, one of which must be {@language Celestial}, {@language Infernal}, or {@language Primordial}"
+      ]
+     },
+     {
+      "t": "item",
+      "name": "Equipment:",
+      "children": [
+       "{@item Burglar's pack|PHB} (swap the bell for a {@item Oil (flask)|PHB|flask of oil}, 3 {@item Torch|PHB|torches} and a {@item tinderbox|PHB}), a long brass pole, a set of {@item common clothes|phb}, and a {@item pouch|PHB} containing 8 gp"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Feature: Rounds of the Quarter",
+    "children": [
+     "{@note This feature works only in a town that lights its streets, unless the DM says otherwise.}",
+     "You know every lamp in the quarter and who lives beneath it. Householders along your old rounds will hide you for a night, and the guild gives you the {@feat Alert|XPHB} feat for your years of watching."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "The Night It Went Out",
+    "children": [
+     "One lamp went dark on your watch, and something came through the gap. Choose what it was, or roll for it.",
+     {
+      "t": "table",
+      "caption": "What Came Through",
+      "colLabels": [
+       "d4",
+       "Event"
+      ],
+      "colStyles": [
+       "col-1 text-center",
+       "col-11"
+      ],
+      "rows": [
+       [
+        "1",
+        "A grey dog that nobody else could see. It still follows you, always one street behind."
+       ],
+       [
+        "2",
+        "A procession of bakers, all of them drowned years ago, asking politely for flour."
+       ],
+       [
+        "3",
+        "Your own voice, calling from the wrong end of the bridge. You were cursed with {@variantrule Player Characters as Lycanthropes|MM|lycanthropy} soon after."
+       ],
+       [
+        "4",
+        "Nothing at all, and that is the part that frightens you."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "t": "entries",
+    "style": 1,
+    "name": "Lamplighter Characteristics",
+    "children": [
+     "Long nights alone leave their mark on a person. These tables suggest how.",
+     {
+      "t": "table",
+      "caption": "Lamplighter Traits",
+      "colLabels": [
+       "d4",
+       "Personality Trait"
+      ],
+      "colStyles": [
+       "col-2 text-center",
+       "col-10"
+      ],
+      "rows": [
+       [
+        "1",
+        "I count doors, steps and strangers without noticing that I do it."
+       ],
+       [
+        "2",
+        "I never sit with my back to a window."
+       ],
+       [
+        "3",
+        "I speak softly after dusk, whatever the hour or the company."
+       ],
+       [
+        "4",
+        "I trust cats."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Building a Lamplighter",
+    "children": [
+     "Most lamplighters learned the work from a parent.",
+     {
+      "t": "entries",
+      "name": "Keepsakes",
+      "children": [
+       "You start with a burnt wick in a glass bottle. It is warm on certain nights."
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

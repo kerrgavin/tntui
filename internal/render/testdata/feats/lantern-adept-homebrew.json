@@ -1,0 +1,47 @@
+{
+ "body": {
+  "name": "Lantern Adept",
+  "source": "Brew",
+  "page": 101,
+  "header": "General Feat (Prerequisites: Level 4+; Proficiency with Glassblower's Tools, Smith's Tools, or Tinker's Tools)",
+  "entries": [
+   "Your lanterns hold more than oil.",
+   {
+    "t": "entries",
+    "name": "Ability Score Increase",
+    "children": [
+     "Increase your Intelligence, Wisdom, or Charisma by 1, to a maximum of 20."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Bottled Flame",
+    "children": [
+     "You know the {@spell Light|XPHB} cantrip, and a lantern you carry can be its target even while it is shuttered. Once you shed the light this way you can do it again after a {@variantrule Long Rest|XPHB}.",
+     "The lantern learns other tricks as you do, listed in the table."
+    ]
+   },
+   {
+    "t": "table",
+    "colLabels": [
+     "Proficiency",
+     "Spell"
+    ],
+    "colStyles": [
+     "col-6",
+     "col-6"
+    ],
+    "rows": [
+     [
+      "Journeyman (+3)",
+      "{@spell Daylight|XPHB}"
+     ],
+     [
+      "Artisan (+5)",
+      "{@spell Wall of Fire|XPHB}"
+     ]
+    ]
+   }
+  ]
+ }
+}

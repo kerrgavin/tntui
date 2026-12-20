@@ -1,0 +1,22 @@
+<b>Lvl</>  <b>PB</> <b>Features</>       <b>Sorcery Points</> <b>Cantrips</> <b>Prepared Spells</>             <b>Slots</>
+        <i>Overview</>
+  1  <dim>+2</> Spellcasting,<dim>…</>              0        4               2                 2
+  2  <dim>+2</> Font of Magic<dim>…</>              2        4               4                 3
+  3  <dim>+2</> Sorcerer Subc<dim>…</>              3        4               6               4 2
+  4  <dim>+2</> Ability Score<dim>…</>              4        5               7               4 3
+  5  <dim>+3</> Sorcerous Res<dim>…</>              5        5               9             4 3 2
+  6  <dim>+3</> Subclass Feat<dim>…</>              6        5              10             4 3 3
+  7  <dim>+3</> Sorcery Incar<dim>…</>              7        5              11           4 3 3 1
+  8  <dim>+3</> Ability Score<dim>…</>              8        5              12           4 3 3 2
+  9  <dim>+4</> <dim>—</>                           9        5              14         4 3 3 3 1
+ 10  <dim>+4</> Metamagic                  10        6              15         4 3 3 3 2
+ 11  <dim>+4</> <dim>—</>                          11        6              16       4 3 3 3 2 1
+ 12  <dim>+4</> Ability Score<dim>…</>             12        6              16       4 3 3 3 2 1
+ 13  <dim>+5</> <dim>—</>                          13        6              17     4 3 3 3 2 1 1
+ 14  <dim>+5</> Subclass Feat<dim>…</>             14        6              17     4 3 3 3 2 1 1
+ 15  <dim>+5</> <dim>—</>                          15        6              18   4 3 3 3 2 1 1 1
+ 16  <dim>+5</> Ability Score<dim>…</>             16        6              18   4 3 3 3 2 1 1 1
+ 17  <dim>+6</> Metamagic                  17        6              19 4 3 3 3 2 1 1 1 1
+ 18  <dim>+6</> Subclass Feat<dim>…</>             18        6              20 4 3 3 3 3 1 1 1 1
+ 19  <dim>+6</> Epic Boon                  19        6              21 4 3 3 3 3 2 1 1 1
+ 20  <dim>+6</> Arcane Apothe<dim>…</>             20        6              22 4 3 3 3 3 2 2 1 1

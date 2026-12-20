@@ -1,0 +1,27 @@
+<b,accent>Goblin Warrior</>
+<i>Small Fey (Goblinoid), Chaotic Neutral</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>AC </>15    <accent>Initiative </><dice>+2</> (12)
+<accent>HP</> 10 (<dice>3d6</>)
+<accent>Speed</> 30 ft.
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+        <note>mod</> <note>save</>             <note>mod</> <note>save</>             <note>mod</> <note>save</>
+<accent>Str</>   8   <dice>-1</>   <dice>-1</>    <accent>Dex</>  15   <dice>+2</>   <dice>+2</>    <accent>Con</>  10   <dice>+0</>   <dice>+0</>
+<accent>Int</>  10   <dice>+0</>   <dice>+0</>    <accent>Wis</>   8   <dice>-1</>   <dice>-1</>    <accent>Cha</>   8   <dice>-1</>   <dice>-1</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Skills</> <link>[Stealth]</> <dice,check>+6</>
+<accent>Gear</> <link,item>[Leather Armor]</>, <link,item>[Scimitar]</>, <link,item>[Shield]</>, <link,item>[Shortbow]</>
+<accent>Senses</> Darkvision 60 ft., Passive Perception 9
+<accent>Languages</> Common, Goblin
+<accent>CR</> 1/4 (XP 50; PB +2)
+
+<b,accent>Actions</><border> ────────────────────────────────────────────────────────────────────────────────────────────</>
+<name>Scimitar.</> <mech>Melee Attack Roll:</> <dice,check>+4</>, reach 5 ft. <mech>Hit: </><slashing>5 (</><dice,slashing>1d6 + 2</><slashing>) Slashing damage</>, plus <slashing>2 (</><dice,slashing>1d4</><slashing>)</>
+  <slashing>Slashing damage</> if the attack roll had <link>[Advantage]</>.
+<name>Shortbow.</> <mech>Ranged Attack Roll:</> <dice,check>+4</>, range 80/320 ft. <mech>Hit: </><piercing>5 (</><dice,piercing>1d6 + 2</><piercing>) Piercing damage</>, plus <piercing>2 (</><dice,piercing>1d4</><piercing>)</>
+  <piercing>Piercing damage</> if the attack roll had <link>[Advantage]</>.
+
+<b,accent>Bonus Actions</><border> ──────────────────────────────────────────────────────────────────────────────────────</>
+<name>Nimble Escape.</> The goblin takes the <link,action>[Disengage]</> or <link,action>[Hide]</> action.
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Treasure</> <link>[Implements]</>, <link>[Individual]</>

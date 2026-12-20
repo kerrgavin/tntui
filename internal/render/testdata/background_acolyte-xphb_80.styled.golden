@@ -1,0 +1,8 @@
+<b,accent>Acolyte</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+  <name>Ability Scores:</> Intelligence, Wisdom, Charisma
+  <name>Feat:</> <link>[Magic Initiate]</> (Cleric)
+  <name>Skill Proficiencies:</> <link>[Insight]</>, <link>[Religion]</>
+  <name>Tool Proficiency:</> <link,item>[Calligrapher's Supplies]</>
+  <name>Equipment:</> Choose A or B: (A) <link,item>[Calligrapher's Supplies]</>, <link,item>[Book (prayers)]</>,
+  <link,item>[Holy Symbol]</>, <link,item>[Parchment]</> (10 sheets), <link,item>[Robe]</>, 8 GP; or (B) 50 GP

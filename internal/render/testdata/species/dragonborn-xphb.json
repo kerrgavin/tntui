@@ -1,0 +1,177 @@
+{
+  "row": {
+    "ID": 1592,
+    "Kind": "species",
+    "Name": "Dragonborn",
+    "Source": "XPHB",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 187,
+    "Edition": "one",
+    "SameAs": null,
+    "Parents": null,
+    "Facets": [
+      {
+        "Key": "darkvision",
+        "Values": [
+          "60"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "darkvision"
+        ]
+      },
+      {
+        "Key": "resist",
+        "Values": [
+          "acid",
+          "lightning",
+          "fire",
+          "poison",
+          "cold"
+        ]
+      },
+      {
+        "Key": "size",
+        "Values": [
+          "medium"
+        ]
+      },
+      {
+        "Key": "speed",
+        "Values": [
+          "30"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "humanoid"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Dragonborn",
+    "source": "XPHB",
+    "page": 187,
+    "attributes": [
+      {
+        "t": "item",
+        "name": "Creature Type:",
+        "children": [
+          "Humanoid"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Size:",
+        "children": [
+          "Medium (about 5-7 feet tall)"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Speed:",
+        "children": [
+          "30 feet"
+        ]
+      }
+    ],
+    "darkvision": 60,
+    "entries": [
+      {
+        "t": "entries",
+        "name": "Draconic Ancestry",
+        "children": [
+          "Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and {@variantrule Damage|XPHB} {@variantrule Resistance|XPHB} traits as well as your appearance.",
+          {
+            "t": "table",
+            "caption": "Draconic Ancestors",
+            "colLabels": [
+              "Dragon",
+              "Damage Type"
+            ],
+            "colStyles": [
+              "col-6",
+              "col-6"
+            ],
+            "rows": [
+              [
+                "Black",
+                "Acid"
+              ],
+              [
+                "Blue",
+                "Lightning"
+              ],
+              [
+                "Brass",
+                "Fire"
+              ],
+              [
+                "Bronze",
+                "Lightning"
+              ],
+              [
+                "Copper",
+                "Acid"
+              ],
+              [
+                "Gold",
+                "Fire"
+              ],
+              [
+                "Green",
+                "Poison"
+              ],
+              [
+                "Red",
+                "Fire"
+              ],
+              [
+                "Silver",
+                "Cold"
+              ],
+              [
+                "White",
+                "Cold"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Breath Weapon",
+        "children": [
+          "When you take the {@action Attack|XPHB} action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot {@variantrule Cone [Area of Effect]|XPHB|Cone} or a 30-foot {@variantrule Line [Area of Effect]|XPHB|Line} that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw ({@dc 8} plus your Constitution modifier and {@variantrule Proficiency|XPHB|Proficiency Bonus}). On a failed save, a creature takes {@damage 1d10} damage of the type determined by your Draconic Ancestry trait. On a successful save, a creature takes half as much damage. This damage increases by {@damage 1d10} when you reach character levels 5 ({@damage 2d10}), 11 ({@damage 3d10}), and 17 ({@damage 4d10}).",
+          "You can use this Breath Weapon a number of times equal to your {@variantrule Proficiency|XPHB|Proficiency Bonus}, and you regain all expended uses when you finish a {@variantrule Long Rest|XPHB}."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Damage Resistance",
+        "children": [
+          "You have {@variantrule Resistance|XPHB} to the damage type determined by your Draconic Ancestry trait."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Darkvision",
+        "children": [
+          "You have {@sense Darkvision|XPHB} with a range of 60 feet."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Draconic Flight",
+        "children": [
+          "When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a {@variantrule Bonus Action|XPHB}, you sprout spectral wings on your back that last for 10 minutes or until you retract the wings (no action required) or have the {@condition Incapacitated|XPHB} condition. During that time, you have a {@variantrule Fly Speed|XPHB} equal to your {@variantrule Speed|XPHB}. Your wings appear to be made of the same energy as your Breath Weapon. Once you use this trait, you can't use it again until you finish a {@variantrule Long Rest|XPHB}."
+        ]
+      }
+    ]
+  }
+}

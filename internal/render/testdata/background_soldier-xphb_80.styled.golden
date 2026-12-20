@@ -1,0 +1,9 @@
+<b,accent>Soldier</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+  <name>Ability Scores:</> Strength, Dexterity, Constitution
+  <name>Feat:</> <link>[Savage Attacker]</>
+  <name>Skill Proficiencies:</> <link>[Athletics]</>, <link>[Intimidation]</>
+  <name>Tool Proficiency:</> Choose one kind of <link,item>[Gaming Set]</>
+  <name>Equipment:</> Choose A or B: (A) <link,item>[Spear]</>, <link,item>[Shortbow]</>, <link,item>[20 Arrows]</>, <link,item>[Gaming Set]</>
+  (same as above), <link,item>[Healer's Kit]</>, <link,item>[Quiver]</>, <link,item>[Traveler's Clothes]</>, 14 GP; or (B)
+  50 GP

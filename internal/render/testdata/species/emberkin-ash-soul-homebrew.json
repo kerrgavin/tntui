@@ -1,0 +1,114 @@
+{
+  "body": {
+    "name": "Emberkin; Ash Soul",
+    "source": "Brew",
+    "page": 7,
+    "attributes": [
+      {
+        "t": "item",
+        "name": "Ability Scores:",
+        "children": [
+          "Choose one of: (a) Choose any +2; choose any other +1 (b) Choose three different +1"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Size:",
+        "children": [
+          "Small or Medium"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Speed:",
+        "children": [
+          "30 feet"
+        ]
+      }
+    ],
+    "darkvision": 60,
+    "resist": [
+      "necrotic",
+      "radiant"
+    ],
+    "entries": [
+      {
+        "t": "entries",
+        "name": "Size",
+        "children": [
+          "You are Medium or Small, as you choose."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Banked Heart",
+        "children": [
+          "You have resistance to necrotic damage and radiant damage."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Darkvision",
+        "children": [
+          "You see in the dark as a cat does, out to 60 feet, though only in greys."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Warm Hands",
+        "children": [
+          "As an action, you lay hands on a creature and roll a number of d4s equal to your proficiency bonus. It regains that many hit points. You need a long rest before your hands are warm again."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Pilot Light",
+        "children": [
+          "You know the {@spell light} cantrip, and cast it with Charisma."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Kindled Form (Ash Soul)",
+        "children": [
+          "From 3rd level, you can use a bonus action to burn from the inside for 1 minute. It tires you, and you can't do it again before a long rest.",
+          "Wings of ash carry you at your walking speed, and one hit each turn does extra radiant damage equal to your proficiency bonus."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Languages",
+        "children": [
+          "You speak Common and one other language your DM agrees to."
+        ]
+      }
+    ],
+    "heightWeight": [
+      "For a random height and weight, roll both modifiers. Add the height roll, in inches, to the base height. Multiply the height roll by the weight roll and add the result, in pounds, to the base weight.",
+      {
+        "t": "table",
+        "caption": "Random Height and Weight",
+        "colLabels": [
+          "Base Height",
+          "Base Weight",
+          "Height Modifier",
+          "Weight Modifier"
+        ],
+        "colStyles": [
+          "col-2-3 text-center",
+          "col-2-3 text-center",
+          "col-2-3 text-center",
+          "col-2 text-center"
+        ],
+        "rows": [
+          [
+            "5'1\"",
+            "130 lb.",
+            "+2d6",
+            "× 1d6 lb."
+          ]
+        ]
+      }
+    ]
+  }
+}

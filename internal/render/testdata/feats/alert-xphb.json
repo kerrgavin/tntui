@@ -1,0 +1,25 @@
+{
+ "body": {
+  "name": "Alert",
+  "source": "XPHB",
+  "page": 200,
+  "header": "Origin Feat",
+  "entries": [
+   "You gain the following benefits.",
+   {
+    "t": "entries",
+    "name": "Initiative Proficiency",
+    "children": [
+     "When you roll {@variantrule Initiative|XPHB}, you can add your {@variantrule Proficiency|XPHB|Proficiency Bonus} to the roll."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Initiative Swap",
+    "children": [
+     "Immediately after you roll {@variantrule Initiative|XPHB}, you can swap your {@variantrule Initiative|XPHB} with the {@variantrule Initiative|XPHB} of one willing ally in the same combat. You can't make this swap if you or the ally has the {@condition Incapacitated|XPHB} condition."
+    ]
+   }
+  ]
+ }
+}

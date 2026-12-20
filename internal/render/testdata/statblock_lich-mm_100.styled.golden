@@ -1,0 +1,72 @@
+<b,accent>Lich</>
+<i>Medium Undead, Any Evil Alignment</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Armor Class</> 17 (natural armor)
+<accent>Hit Points</> 135 (<dice>18d8 + 54</>)
+<accent>Speed</> 30 ft.
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+  <accent>STR</>      <accent>DEX</>      <accent>CON</>      <accent>INT</>      <accent>WIS</>      <accent>CHA</>
+ <dice>11 (+0)</>  <dice>16 (+3)</>  <dice>16 (+3)</>  <dice>20 (+5)</>  <dice>14 (+2)</>  <dice>16 (+3)</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Saving Throws</> Con <dice,check>+10</>, Int <dice,check>+12</>, Wis <dice,check>+9</>
+<accent>Skills</> <link>[Arcana]</> <dice,check>+19</>, <link>[History]</> <dice,check>+12</>, <link>[Insight]</> <dice,check>+9</>, <link>[Perception]</> <dice,check>+9</>
+<accent>Damage Resistances</> <cold>cold</>, <lightning>lightning</>, <necrotic>necrotic</>
+<accent>Damage Immunities</> <poison>poison</>; <bludgeoning>bludgeoning</>, <piercing>piercing</>, and <slashing>slashing</> from nonmagical attacks
+<accent>Condition Immunities</> <link,condition>[charmed]</>, <link,condition>[exhaustion]</>, <link,condition>[frightened]</>, <link,condition>[paralyzed]</>, <link,condition>[poisoned]</>
+<accent>Senses</> truesight 120 ft., passive Perception 19
+<accent>Languages</> Common plus up to five other languages
+<accent>Challenge</> 21 (33,000 XP) or 22 (41,000 XP) when encountered in lair
+<accent>Proficiency Bonus</> +7
+
+<name>Legendary Resistance (</><name,action>3/Day</><name>).</> If the lich fails a saving throw, it can choose to succeed instead.
+<name>Rejuvenation.</> If it has a phylactery, a destroyed lich gains a new body in <dice>1d10</> days, regaining
+  all its hit points and becoming active again. The new body appears within 5 feet of the
+  phylactery.
+<name>Spellcasting.</> The lich is an 18th-level spellcaster. Its spellcasting ability is Intelligence
+  (spell save <dice,check>DC 20</>, <dice,check>+12</><check> to hit</> with spell attacks). The lich has the following wizard spells
+  prepared:
+    <i>Cantrips (at will):</> <link,spell>[mage hand]</>, <link,spell>[prestidigitation]</>, <link,spell>[ray of frost]</>
+    <i>1st level (4 slots):</> <link,spell>[detect magic]</>, <link,spell>[magic missile]</>, <link,spell>[shield]</>, <link,spell>[thunderwave]</>
+    <i>2nd level (3 slots):</> <link,spell>[detect thoughts]</>, <link,spell>[invisibility]</>, <link,spell>[Melf's acid arrow]</>, <link,spell>[mirror image]</>
+    <i>3rd level (3 slots):</> <link,spell>[animate dead]</>, <link,spell>[counterspell]</>, <link,spell>[dispel magic]</>, <link,spell>[fireball]</>
+    <i>4th level (3 slots):</> <link,spell>[blight]</>, <link,spell>[dimension door]</>
+    <i>5th level (3 slots):</> <link,spell>[cloudkill]</>, <link,spell>[scrying]</>
+    <i>6th level (1 slot):</> <link,spell>[disintegrate]</>, <link,spell>[globe of invulnerability]</>
+    <i>7th level (1 slot):</> <link,spell>[finger of death]</>, <link,spell>[plane shift]</>
+    <i>8th level (1 slot):</> <link,spell>[dominate monster]</>, <link,spell>[power word stun]</>
+    <i>9th level (1 slot):</> <link,spell>[power word kill]</>
+<name>Turn Resistance.</> The lich has advantage on saving throws against any effect that turns undead.
+
+<b,accent>Actions</><border> ────────────────────────────────────────────────────────────────────────────────────────────</>
+<name>Paralyzing Touch.</> <mech>Melee Spell Attack:</> <dice,check>+12</><check> to hit</>, reach 5 ft., one creature. <mech>Hit: </><cold>10 (</><dice,cold>3d6</><cold>) cold</>
+  <cold>damage</>. The target must succeed on a <dice,check>DC 18</><check> Constitution saving throw</> or be <link,condition>[paralyzed]</> for 1
+  minute. The target can repeat the saving throw at the end of each of its turns, ending the effect
+  on itself on a success.
+
+<b,accent>Legendary Actions</><border> ──────────────────────────────────────────────────────────────────────────────────</>
+The lich can take 3 <action>legendary actions</>, choosing from the options below. Only one <action>legendary action</>
+can be used at a time and only at the end of another creature's turn. The lich regains spent
+<action>legendary actions</> at the start of its turn.
+<name>Cantrip.</> The lich casts a cantrip.
+<name>Paralyzing Touch (</><name,action>Costs 2 Actions</><name>).</> The lich uses its Paralyzing Touch.
+<name>Frightening Gaze (</><name,action>Costs 2 Actions</><name>).</> The lich fixes its gaze on one creature it can see within 10
+  feet of it. The target must succeed on a <dice,check>DC 18</><check> Wisdom saving throw</> against this magic or become
+  <link,condition>[frightened]</> for 1 minute. The <link,condition>[frightened]</> target can repeat the saving throw at the end of each
+  of its turns, ending the effect on itself on a success. If a target's saving throw is successful
+  or the effect ends for it, the target is immune to the lich's gaze for the next 24 hours.
+<name>Disrupt Life (</><name,action>Costs 3 Actions</><name>).</> Each non-undead creature within 20 feet of the lich must make a
+  <dice,check>DC 18</><check> Constitution saving throw</> against this magic, taking <necrotic>21 (</><dice,necrotic>6d6</><necrotic>) necrotic damage</> on a failed
+  save, or half as much damage on a successful one.
+
+<b,accent>Lair Actions</><border> ───────────────────────────────────────────────────────────────────────────────────────</>
+On initiative count 20 (losing initiative ties), the lich can call on its lair for one of these
+effects, never the same one twice running:
+<border>• </>The shelves rearrange themselves. The lich rolls a <dice>d8</> and finds the notes for a spent spell slot
+  of that level or lower, which it regains.
+<border>• </>Cold chains reach from the floor for one creature the lich can see within 30 feet of it. The
+  creature must succeed on a <dice,check>DC 18</><check> Constitution saving throw</> or share the lich's wounds until
+  initiative count 20 on the next round: whatever damage the lich takes, the creature takes half as
+  much.
+<border>• </>Old servants wake, badly. One creature within 60 feet of the lich must make a <dice,check>DC 18</><check> Constitution</>
+  <check>saving throw</>, taking <necrotic>35 (</><dice,necrotic>10d6</><necrotic>) necrotic damage</> if it fails and half as much if it doesn't. The
+  servants then lie down again.

@@ -1,0 +1,168 @@
+{
+  "row": {
+    "ID": 1497,
+    "Kind": "species",
+    "Name": "Elf (High)",
+    "Source": "PHB",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 23,
+    "Edition": "classic",
+    "SameAs": [
+      {
+        "Kind": "species",
+        "Name": "Elf",
+        "Source": "XPHB"
+      }
+    ],
+    "Parents": [
+      {
+        "Kind": "species",
+        "Name": "Elf",
+        "Source": "PHB"
+      }
+    ],
+    "Facets": [
+      {
+        "Key": "ability",
+        "Values": [
+          "dex",
+          "int"
+        ]
+      },
+      {
+        "Key": "darkvision",
+        "Values": [
+          "60"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "darkvision",
+          "subrace"
+        ]
+      },
+      {
+        "Key": "size",
+        "Values": [
+          "medium"
+        ]
+      },
+      {
+        "Key": "speed",
+        "Values": [
+          "30"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "humanoid"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Elf (High)",
+    "source": "PHB",
+    "page": 23,
+    "attributes": [
+      {
+        "t": "item",
+        "name": "Ability Scores:",
+        "children": [
+          "Dexterity +2; Intelligence +1"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Size:",
+        "children": [
+          "Medium"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Speed:",
+        "children": [
+          "30 feet"
+        ]
+      }
+    ],
+    "darkvision": 60,
+    "entries": [
+      {
+        "t": "entries",
+        "name": "Age",
+        "children": [
+          "Although elves reach physical maturity at about the same age as humans, the elven understanding of adulthood goes beyond physical growth to encompass worldly experience. An elf typically claims adulthood and an adult name around the age of 100 and can live to be 750 years old."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Size",
+        "children": [
+          "Elves range from under 5 to over 6 feet tall and have slender builds. Your size is Medium."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Darkvision",
+        "children": [
+          "Accustomed to twilit forests and the night sky, you have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Keen Senses",
+        "children": [
+          "You have proficiency in the {@skill Perception} skill."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Fey Ancestry",
+        "children": [
+          "You have advantage on saving throws against being {@condition charmed}, and magic can't put you to sleep."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Trance",
+        "children": [
+          "Elves don't need to sleep. Instead, they meditate deeply, remaining semiconscious, for 4 hours a day. (The Common word for such meditation is \"trance.\") While meditating, you can dream after a fashion; such dreams are actually mental exercises that have become reflexive through years of practice. After resting in this way, you gain the same benefit that a human does from 8 hours of sleep.",
+          "{@note If you meditate during a long rest, you finish the rest after only 4 hours. You otherwise obey all the rules for a long rest; only the duration is changed.}"
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Languages",
+        "children": [
+          "You can speak, read, and write Common and Elvish. Elvish is fluid, with subtle intonations and intricate grammar. Elven literature is rich and varied, and their songs and poems are famous among other races. Many bards learn their language so they can add Elvish ballads to their repertoires."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Elf Weapon Training",
+        "children": [
+          "You have proficiency with the {@item longsword|phb}, {@item shortsword|phb}, {@item shortbow|phb}, and {@item longbow|phb}."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Cantrip",
+        "children": [
+          "You know one {@filter cantrip of your choice from the wizard spell list|spells|level=0|class=Wizard}. Intelligence is your spellcasting ability for it."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Extra Language",
+        "children": [
+          "You can speak, read, and write one extra language of your choosing."
+        ]
+      }
+    ]
+  }
+}

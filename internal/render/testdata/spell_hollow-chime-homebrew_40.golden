@@ -1,0 +1,33 @@
+Hollow Chime
+Necromancy Cantrip
+────────────────────────────────────────
+Casting Time: Action
+Range: 60 feet
+Components: V, S
+Duration: Instantaneous
+────────────────────────────────────────
+You ring a bell that isn't there. One
+creature you can see within range makes
+a Wisdom saving throw and takes 1d8
+Necrotic damage if it fails. The bell is
+louder for the wounded: a creature below
+its [Hit Points] maximum takes 1d12
+Necrotic damage in place of that.
+
+Cantrip Upgrade. The bell tolls again at
+levels 5 (2d8 or 2d12), 11 (3d8 or
+3d12), and 17 (4d8 or 4d12).
+
+Cantrip scaling (Necrotic damage): 1d8
+  · 2d8 at 5th · 3d8 at 11th · 4d8 at
+  17th
+
+Cantrip scaling (Necrotic damage to
+  wounded creature): 1d12 · 2d12 at 5th
+  · 3d12 at 11th · 4d12 at 17th
+
+Classes: Cleric, Ringer (Brew),
+  Warlock, Wizard
+Subclasses: Bard: College of Lore;
+  Fighter: Eldritch Knight; Rogue:
+  Arcane Trickster

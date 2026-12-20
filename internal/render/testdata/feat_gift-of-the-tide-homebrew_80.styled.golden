@@ -1,0 +1,13 @@
+<b,accent>Gift of the Tide</>
+<i>Prerequisite: Elf or half-elf</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+The sea has taken a liking to you, and shows it in two ways:
+
+  <name>Ability Score Increase.</> Increase your Intelligence, Wisdom, or Charisma by 1,
+  to a maximum of 20.
+  <name>Undertow.</> When a creature within 10 feet of you hurts you, you can use your
+  <action>reaction</> to drag at its feet with a cold current. It makes a <check>Strength saving</>
+  <check>throw</> (DC equals 8 + your proficiency bonus + your Wisdom modifier). If it
+  fails, it takes <dice,cold>2d6</><cold> cold damage</> and slides 10 feet in a direction you choose;
+  if it succeeds, it only gets wet. After two uses the tide is out until you
+  finish a long rest.

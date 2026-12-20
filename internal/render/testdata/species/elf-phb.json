@@ -1,0 +1,178 @@
+{
+  "row": {
+    "ID": 1495,
+    "Kind": "species",
+    "Name": "Elf",
+    "Source": "PHB",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 21,
+    "Edition": "classic",
+    "SameAs": [
+      {
+        "Kind": "species",
+        "Name": "Elf",
+        "Source": "XPHB"
+      }
+    ],
+    "Parents": null,
+    "Facets": [
+      {
+        "Key": "ability",
+        "Values": [
+          "dex"
+        ]
+      },
+      {
+        "Key": "darkvision",
+        "Values": [
+          "60"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "darkvision",
+          "base"
+        ]
+      },
+      {
+        "Key": "size",
+        "Values": [
+          "medium"
+        ]
+      },
+      {
+        "Key": "speed",
+        "Values": [
+          "30"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "humanoid"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Elf",
+    "source": "PHB",
+    "page": 21,
+    "attributes": [
+      {
+        "t": "item",
+        "name": "Ability Scores:",
+        "children": [
+          "Dexterity +2"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Size:",
+        "children": [
+          "Medium"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Speed:",
+        "children": [
+          "30 feet"
+        ]
+      }
+    ],
+    "darkvision": 60,
+    "entries": [
+      {
+        "t": "entries",
+        "style": 1,
+        "children": [
+          "This race has multiple subraces, as listed below:",
+          {
+            "t": "list",
+            "items": [
+              "{@race Elf (Drow)|PHB}",
+              "{@race Elf (Eladrin)|DMG|Elf (Eladrin) (DMG'14)}",
+              "{@race Elf (Eladrin)|MTF|Elf (Eladrin) (MTF)}",
+              "{@race Elf (High)|PHB}",
+              "{@race Elf (Mark of Shadow)|ERLW}",
+              "{@race Elf (Pallid)|EGW}",
+              "{@race Elf (Sea)|MTF}",
+              "{@race Elf (Shadar-kai)|MTF}",
+              "{@race Elf (Wood)|PHB}"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "entries",
+        "style": 1,
+        "children": [
+          {
+            "t": "entries",
+            "children": [
+              {
+                "t": "entries",
+                "name": "Traits",
+                "children": [
+                  {
+                    "t": "entries",
+                    "name": "Age",
+                    "children": [
+                      "Although elves reach physical maturity at about the same age as humans, the elven understanding of adulthood goes beyond physical growth to encompass worldly experience. An elf typically claims adulthood and an adult name around the age of 100 and can live to be 750 years old."
+                    ]
+                  },
+                  {
+                    "t": "entries",
+                    "name": "Size",
+                    "children": [
+                      "Elves range from under 5 to over 6 feet tall and have slender builds. Your size is Medium."
+                    ]
+                  },
+                  {
+                    "t": "entries",
+                    "name": "Darkvision",
+                    "children": [
+                      "Accustomed to twilit forests and the night sky, you have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray."
+                    ]
+                  },
+                  {
+                    "t": "entries",
+                    "name": "Keen Senses",
+                    "children": [
+                      "You have proficiency in the {@skill Perception} skill."
+                    ]
+                  },
+                  {
+                    "t": "entries",
+                    "name": "Fey Ancestry",
+                    "children": [
+                      "You have advantage on saving throws against being {@condition charmed}, and magic can't put you to sleep."
+                    ]
+                  },
+                  {
+                    "t": "entries",
+                    "name": "Trance",
+                    "children": [
+                      "Elves don't need to sleep. Instead, they meditate deeply, remaining semiconscious, for 4 hours a day. (The Common word for such meditation is \"trance.\") While meditating, you can dream after a fashion; such dreams are actually mental exercises that have become reflexive through years of practice. After resting in this way, you gain the same benefit that a human does from 8 hours of sleep.",
+                      "{@note If you meditate during a long rest, you finish the rest after only 4 hours. You otherwise obey all the rules for a long rest; only the duration is changed.}"
+                    ]
+                  },
+                  {
+                    "t": "entries",
+                    "name": "Languages",
+                    "children": [
+                      "You can speak, read, and write Common and Elvish. Elvish is fluid, with subtle intonations and intricate grammar. Elven literature is rich and varied, and their songs and poems are famous among other races. Many bards learn their language so they can add Elvish ballads to their repertoires."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

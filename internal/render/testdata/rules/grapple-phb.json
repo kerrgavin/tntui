@@ -1,0 +1,22 @@
+{
+ "body": {
+  "name": "Grapple",
+  "source": "PHB",
+  "page": 195,
+  "subtitle": "1 action",
+  "entries": [
+   "When you want to grab a creature or wrestle with it, you can use the {@action Attack} action to make a special melee attack, a grapple. If you're able to make multiple attacks with the {@action Attack} action, this attack replaces one of them. The target of your grapple must be no more than one size larger than you, and it must be within your reach.",
+   "Using at least one free hand, you try to seize the target by making a grapple check, a Strength ({@skill Athletics}) check contested by the target's Strength ({@skill Athletics}) or Dexterity ({@skill Acrobatics}) check (the target chooses the ability to use). You succeed automatically if the target is {@condition incapacitated}. If you succeed, you subject the target to the {@condition grappled} condition (see the appendix). The condition specifies the things that end it, and you can release the target whenever you like (no action required).",
+   {
+    "t": "entries",
+    "name": "Moving a Grappled Target",
+    "children": [
+     "When you move, you can drag or carry the {@condition grappled} creature with you, but your speed is halved, unless the creature is two or more sizes smaller than you."
+    ]
+   }
+  ],
+  "seeAlso": [
+   "{@action Escape a Grapple}"
+  ]
+ }
+}

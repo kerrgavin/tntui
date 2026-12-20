@@ -1,0 +1,10 @@
+<b,accent>Grappler</>
+<i>Prerequisite: Strength 13 or higher</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+You've developed the skills necessary to hold your own in close-quarters
+grappling. You gain the following benefits:
+
+<border>• </>You have advantage on attack rolls against a creature you are grappling.
+<border>• </>You can use your action to try to pin a creature <link,condition>[grappled]</> by you. To do so,
+  make another grapple check. If you succeed, you and the creature are both
+  <link,condition>[restrained]</> until the grapple ends.

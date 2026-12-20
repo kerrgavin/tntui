@@ -1,0 +1,12 @@
+{
+ "body": {
+  "name": "Answering Cut",
+  "source": "Brew",
+  "page": 95,
+  "cost": "{@i Cost: 1 Superiority Die}",
+  "entries": [
+   "An enemy's melee swing goes wide. Take a {@variantrule Reaction|XPHB}, spend a Superiority Die, and strike back with a weapon or an {@variantrule Unarmed Strike|XPHB}; a hit deals the die's roll as extra damage."
+  ],
+  "type": "Maneuver, Battle Master"
+ }
+}

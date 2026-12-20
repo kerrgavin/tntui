@@ -1,0 +1,11 @@
+<cap>Trouble in the Kettle</>
+ <dice,th>d100</>   <th>Effect</>
+<border>──────</>  <border>────────────────────────────────────────────────────────────────────────</>
+<roll>01–02</>   The kettle boils over. Roll again at the top of every round for a
+        minute, and skip this row if it comes up a second time.
+<roll>03–04</>   Steam settles on every <link,condition>[invisible]</> creature in the room, and you can see
+        its outline for a minute.
+  <roll>5</>     A <link,creature>[modron]</> climbs out of the spout, asks for the time, and leaves by the
+        nearest window 1 minute later.
+<roll>99–100</>  The tea is excellent.
+<note>Roll again on a 100 if you like.</>
