@@ -1,0 +1,32 @@
+<h3>Spellcasting</>
+You have learned to channel arcane power.
+
+<name>Cantrips.</> You know three cantrips of your choice from the wizard spell list.
+
+<h3>Spell Slots</>
+The Wizard table shows how many spell slots you have.
+
+<name>Deeper.</> Even deeper text, rendered inline.
+
+<b>Spell save DC</> = 8 + your proficiency bonus + your Intelligence modifier
+
+<b>Spell attack modifier</> = your proficiency bonus + your Intelligence, Wisdom, or
+Charisma modifier
+
+<name>Multiattack.</> The dragon makes three attacks: one with its bite and two with its
+claws.
+
+<name>Innate Spellcasting.</> The lich's spellcasting ability is Intelligence (spell save
+<dice,check>DC 20</>).
+  <i>At will:</> <link,spell>[mage hand]</>, <link,spell>[prestidigitation]</>
+  <i,action>3/day each</><i>:</> <link,spell>[fireball]</>, <link,spell>[dispel magic]</>
+  <i,action>1/day each</><i>:</> <link,spell>[power word kill]</>
+  <i>Cantrips (at will):</> <link,spell>[ray of frost]</>
+  <i>1st level (4 slots):</> <link,spell>[magic missile]</>, <link,spell>[shield]</>
+  <i>1st–5th level (3 5th-level slots):</> <link,spell>[cloudkill]</>
+
+*The lich casts these spells on itself before combat.
+
+<note>[Image: A Lich]</>
+
+<note>[unsupported entry: mysteryNode]</>

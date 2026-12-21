@@ -1,0 +1,15 @@
+<b,accent>Hide</>
+<i>Action</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+With the Hide action, you try to conceal yourself. To do so, you must succeed on
+a <dice,check>DC 15</><check> Dexterity (</><link>[Stealth]</><check>) check</> while you're <link>[Heavily Obscured]</> or behind
+<link>[Three-Quarters Cover or Total Cover]</>, and you must be out of any enemy's line
+of sight; if you can see a creature, you can discern whether it can see you.
+
+On a successful check, you have the <link,condition>[Invisible]</> condition while hidden. Make
+note of your check's total, which is the DC for a creature to find you with a
+<check>Wisdom (</><link>[Perception]</><check>) check</>.
+
+You stop being hidden immediately after any of the following occurs: you make a
+sound louder than a whisper, an enemy finds you, you make an attack roll, or you
+cast a spell with a Verbal component.

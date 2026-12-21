@@ -1,0 +1,6 @@
+# Binary: no diffs or line-ending changes.
+*.pack binary
+
+# Planning notes, left out of the published tree (git archive).
+/tasks export-ignore
+/PLAN.md export-ignore

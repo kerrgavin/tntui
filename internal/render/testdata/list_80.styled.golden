@@ -1,0 +1,11 @@
+You gain the following benefits:
+
+<border>• </>You gain 10 feet of speed.
+<border>• </>Taking the <link,action>[Dash]</> action lets you ignore <i>difficult terrain</> until the turn is
+  over, mud included.
+<border>• </><name>Opportunist.</> A creature you have swung at this turn is too busy ducking to
+  make <link,action>[opportunity attacks]</> against you, hit or miss.
+  <border>• </><name>Sub-item.</> A nested point.
+
+  <name>Hanging.</> No bullet, hanging indent for long lines that wrap onto a second
+  line.

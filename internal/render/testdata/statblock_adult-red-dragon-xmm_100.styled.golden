@@ -1,0 +1,53 @@
+<b,accent>Adult Red Dragon</>
+<i>Huge Dragon (Chromatic), Chaotic Evil</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>AC </>19    <accent>Initiative </><dice>+12</> (22)
+<accent>HP</> 256 (<dice>19d12 + 133</>)
+<accent>Speed</> 40 ft., Climb 40 ft., Fly 80 ft.
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+        <note>mod</> <note>save</>             <note>mod</> <note>save</>             <note>mod</> <note>save</>
+<accent>Str</>  27   <dice>+8</>   <dice>+8</>    <accent>Dex</>  10   <dice>+0</>   <dice>+6</>    <accent>Con</>  25   <dice>+7</>   <dice>+7</>
+<accent>Int</>  16   <dice>+3</>   <dice>+3</>    <accent>Wis</>  13   <dice>+1</>   <dice>+7</>    <accent>Cha</>  23   <dice>+6</>   <dice>+6</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Skills</> <link>[Perception]</> <dice,check>+13</>, <link>[Stealth]</> <dice,check>+6</>
+<accent>Immunities</> <fire>Fire</>
+<accent>Senses</> Blindsight 60 ft., Darkvision 120 ft., Passive Perception 23
+<accent>Languages</> Common, Draconic
+<accent>CR</> 17 (XP 18,000, or 20,000 in lair; PB +6)
+
+<b,accent>Traits</><border> ─────────────────────────────────────────────────────────────────────────────────────────────</>
+<name>Legendary Resistance (</><name,action>3/Day</><name>, or </><name,action>4/Day</><name> in Lair).</> If the dragon fails a saving throw, it can choose
+  to succeed instead.
+
+<b,accent>Actions</><border> ────────────────────────────────────────────────────────────────────────────────────────────</>
+<name>Multiattack.</> The dragon makes three Rend attacks. It can replace one attack with a use of
+  Spellcasting to cast <link,spell>[Scorching Ray]</>.
+<name>Rend.</> <mech>Melee Attack Roll:</> <dice,check>+14</>, reach 10 ft. <mech>Hit: </><slashing>13 (</><dice,slashing>1d10 + 8</><slashing>) Slashing damage</> plus <fire>5 (</><dice,fire>2d4</><fire>) Fire</>
+  <fire>damage</>.
+<name>Fire Breath </><dice,name,check>(Recharge 5–6)</><name>.</> <mech>Dexterity Saving Throw:</> <dice,check>DC 21</>, each creature in a 60-foot <link>[Cone]</>.
+  <mech>Failure:</> <fire>59 (</><dice,fire>17d6</><fire>) Fire damage</>. <mech>Success:</> Half damage.
+<name>Spellcasting.</> The dragon casts one of the following spells, requiring no Material components and
+  using Charisma as the spellcasting ability (spell save <dice,check>DC 20</>, <dice,check>+12</><check> to hit</> with spell attacks):
+    <i>At will:</> <link,spell>[Command]</> (level 2 version), <link,spell>[Detect Magic]</>, <link,spell>[Scorching Ray]</>
+    <i,action>1/day</><i>:</> <link,spell>[Fireball]</>
+
+<b,accent>Legendary Actions</><border> ──────────────────────────────────────────────────────────────────────────────────</>
+<note,action>Legendary Action</><note> Uses: 3 (4 in Lair). Immediately after another creature's turn, the dragon can</>
+<note>expend a use to take one of the following actions. The dragon regains all expended uses at the start</>
+<note>of each of its turns.</>
+<name>Commanding Presence.</> The dragon uses Spellcasting to cast <link,spell>[Command]</> (level 2 version). The dragon
+  can't take this action again until the start of its next turn.
+<name>Fiery Rays.</> The dragon uses Spellcasting to cast <link,spell>[Scorching Ray]</>. The dragon can't take this
+  action again until the start of its next turn.
+<name>Pounce.</> The dragon moves up to half its <link>[Speed]</>, and it makes one Rend attack.
+
+<b,accent>Regional Effects</><border> ───────────────────────────────────────────────────────────────────────────────────</>
+The land around the dragon's lair suffers for it, creating the following effects:
+  <name>Cracked Wells.</> Within 1 mile of the lair, open water steams away by noon. A creature that drinks
+  from a well there takes <dice,fire>1d4</><fire> Fire damage</> and is grateful anyway.
+  <name>Red Dusk.</> Within 1 mile of the lair, smoke leaves the evening <link>[Lightly Obscured]</>. A traveller who
+  takes a <link>[Long Rest]</> in it must make a <dice,check>DC 15</><check> Constitution saving throw</> or wake with the <link,condition>[Poisoned]</>
+  condition, which lasts 1 hour.
+When the dragon is gone, the first rain puts an end to all of this.
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Treasure</> Any (<link>[Arcana]</>, <link>[Armaments]</>, <link>[Implements]</>, <link>[Relics]</>)

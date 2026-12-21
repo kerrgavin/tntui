@@ -1,0 +1,427 @@
+{
+  "row": {
+    "ID": 932,
+    "Kind": "class",
+    "Name": "Warlock",
+    "Source": "XPHB",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 152,
+    "Edition": "one",
+    "SameAs": null,
+    "Parents": null,
+    "UpdatedAs": null,
+    "Facets": [
+      {
+        "Key": "caster",
+        "Values": [
+          "pact"
+        ]
+      },
+      {
+        "Key": "hd",
+        "Values": [
+          "d8"
+        ]
+      },
+      {
+        "Key": "primary",
+        "Values": [
+          "cha"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Warlock",
+    "source": "XPHB",
+    "page": 152,
+    "subclassTitle": "Warlock Subclass",
+    "sidebar": [
+      {
+        "t": "entries",
+        "name": "Core Traits",
+        "children": [
+          "{@b Primary Ability:} Charisma",
+          "{@b Hit Point Die:} {@dice 1d8|D8|Hit die} per Warlock level",
+          "{@b Hit Points at Level 1:} 8 + Con. modifier",
+          "{@b Hit Points per additional Warlock Level:} {@dice 1d8|D8|Hit die} + your Con. modifier, or, 5 + your Con. modifier",
+          "{@b Saving Throw Proficiencies:} Wisdom, Charisma",
+          "{@b Skill Proficiencies:} {@i Choose 2:} {@skill Arcana|XPHB}, {@skill Deception|XPHB}, {@skill History|XPHB}, {@skill Intimidation|XPHB}, {@skill Investigation|XPHB}, {@skill Nature|XPHB}, or {@skill Religion|XPHB}.",
+          "{@b Weapon Proficiencies:} {@filter Simple weapons|items|type=simple weapon}",
+          "{@b Armor Training:} {@filter Light armor|items|type=light armor}",
+          "{@b Starting Equipment:} {@i Choose A or B:} (A) {@item Leather Armor|XPHB}, {@item Sickle|XPHB}, 2 {@item Dagger|XPHB|Daggers}, {@item Arcane Focus|XPHB} ({@item orb|XPHB}), {@item Book|XPHB} (occult lore), {@item Scholar's Pack|XPHB}, and 15 GP; or (B) 100 GP"
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Multiclassing",
+        "children": [
+          "To qualify for a new class, you must have a score of at least 13 in the primary ability of the new class and your current classes.",
+          "{@b Armor Training:} {@filter Light armor|items|type=light armor}"
+        ]
+      }
+    ],
+    "table": [
+      {
+        "colLabels": [
+          "{@filter Invocations|optionalfeatures|feature type=ei}",
+          "{@filter Cantrips|spells|level=0|class=Warlock}",
+          "{@filter Prepared Spells|spells|level=!0|class=Warlock}",
+          "Spell Slots",
+          "Slot Level"
+        ],
+        "rows": [
+          [
+            "1",
+            "2",
+            "2",
+            "1",
+            "1"
+          ],
+          [
+            "3",
+            "2",
+            "3",
+            "2",
+            "1"
+          ],
+          [
+            "3",
+            "2",
+            "4",
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "3",
+            "5",
+            "2",
+            "2"
+          ],
+          [
+            "5",
+            "3",
+            "6",
+            "2",
+            "3"
+          ],
+          [
+            "5",
+            "3",
+            "7",
+            "2",
+            "3"
+          ],
+          [
+            "6",
+            "3",
+            "8",
+            "2",
+            "4"
+          ],
+          [
+            "6",
+            "3",
+            "9",
+            "2",
+            "4"
+          ],
+          [
+            "7",
+            "3",
+            "10",
+            "2",
+            "5"
+          ],
+          [
+            "7",
+            "4",
+            "10",
+            "2",
+            "5"
+          ],
+          [
+            "7",
+            "4",
+            "11",
+            "3",
+            "5"
+          ],
+          [
+            "8",
+            "4",
+            "11",
+            "3",
+            "5"
+          ],
+          [
+            "8",
+            "4",
+            "12",
+            "3",
+            "5"
+          ],
+          [
+            "8",
+            "4",
+            "12",
+            "3",
+            "5"
+          ],
+          [
+            "9",
+            "4",
+            "13",
+            "3",
+            "5"
+          ],
+          [
+            "9",
+            "4",
+            "13",
+            "3",
+            "5"
+          ],
+          [
+            "9",
+            "4",
+            "14",
+            "4",
+            "5"
+          ],
+          [
+            "10",
+            "4",
+            "14",
+            "4",
+            "5"
+          ],
+          [
+            "10",
+            "4",
+            "15",
+            "4",
+            "5"
+          ],
+          [
+            "10",
+            "4",
+            "15",
+            "4",
+            "5"
+          ]
+        ]
+      }
+    ],
+    "features": [
+      {
+        "name": "Eldritch Invocations",
+        "level": 1,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Eldritch Invocations|Warlock|XPHB|1",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Pact Magic",
+        "level": 1,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Pact Magic|Warlock|XPHB|1",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Eldritch Invocation Options",
+        "level": 1,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Eldritch Invocation Options|Warlock|XPHB|1",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Magical Cunning",
+        "level": 2,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Magical Cunning|Warlock|XPHB|2",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Warlock Subclass",
+        "level": 3,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Warlock Subclass|Warlock|XPHB|3",
+          "Source": "XPHB"
+        },
+        "gainSubclass": true
+      },
+      {
+        "name": "Ability Score Improvement",
+        "level": 4,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Ability Score Improvement|Warlock|XPHB|4",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Subclass Feature",
+        "level": 6,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Subclass Feature|Warlock|XPHB|6",
+          "Source": "XPHB"
+        },
+        "gainSubclass": true
+      },
+      {
+        "name": "Ability Score Improvement",
+        "level": 8,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Ability Score Improvement|Warlock|XPHB|8",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Contact Patron",
+        "level": 9,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Contact Patron|Warlock|XPHB|9",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Subclass Feature",
+        "level": 10,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Subclass Feature|Warlock|XPHB|10",
+          "Source": "XPHB"
+        },
+        "gainSubclass": true
+      },
+      {
+        "name": "Mystic Arcanum",
+        "level": 11,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Mystic Arcanum|Warlock|XPHB|11",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Ability Score Improvement",
+        "level": 12,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Ability Score Improvement|Warlock|XPHB|12",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Mystic Arcanum",
+        "level": 13,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Mystic Arcanum|Warlock|XPHB|13",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Subclass Feature",
+        "level": 14,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Subclass Feature|Warlock|XPHB|14",
+          "Source": "XPHB"
+        },
+        "gainSubclass": true
+      },
+      {
+        "name": "Mystic Arcanum",
+        "level": 15,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Mystic Arcanum|Warlock|XPHB|15",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Ability Score Improvement",
+        "level": 16,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Ability Score Improvement|Warlock|XPHB|16",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Mystic Arcanum",
+        "level": 17,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Mystic Arcanum|Warlock|XPHB|17",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Epic Boon",
+        "level": 19,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Epic Boon|Warlock|XPHB|19",
+          "Source": "XPHB"
+        }
+      },
+      {
+        "name": "Eldritch Master",
+        "level": 20,
+        "ref": {
+          "Kind": "classfeature",
+          "Name": "Eldritch Master|Warlock|XPHB|20",
+          "Source": "XPHB"
+        }
+      }
+    ],
+    "options": [
+      {
+        "name": "Eldritch Invocations",
+        "types": [
+          "EI"
+        ],
+        "known": [
+          1,
+          3,
+          3,
+          3,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8,
+          9,
+          9,
+          9,
+          10,
+          10,
+          10
+        ],
+        "inTable": true
+      }
+    ]
+  }
+}

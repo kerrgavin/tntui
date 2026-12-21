@@ -1,0 +1,88 @@
+{
+  "row": {
+    "ID": 131,
+    "Kind": "item",
+    "Name": "+2 Shield",
+    "Source": "XDMG",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 303,
+    "Edition": "one",
+    "SameAs": [
+      {
+        "Kind": "item",
+        "Name": "+2 Shield",
+        "Source": "DMG"
+      }
+    ],
+    "Parents": [
+      {
+        "Kind": "magicvariant",
+        "Name": "+2 Shield (*)",
+        "Source": "XDMG"
+      },
+      {
+        "Kind": "baseitem",
+        "Name": "Shield",
+        "Source": "XPHB"
+      }
+    ],
+    "Facets": [
+      {
+        "Key": "attune",
+        "Values": [
+          "no"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "magic",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "rarity",
+        "Values": [
+          "rare"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "shield"
+        ]
+      },
+      {
+        "Key": "weight",
+        "Values": [
+          "6"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "+2 Shield",
+    "source": "XDMG",
+    "page": 303,
+    "typeLine": "Shield ({@item Shield|Xphb}), Rare",
+    "weight": "6 lb.",
+    "damage": "AC +2",
+    "entries": [
+      "While holding this Shield, you have a +2 bonus to {@variantrule Armor Class|XPHB}, in addition to the Shield's normal bonus to AC."
+    ],
+    "lootTables": [
+      "Armaments - Rare|XDMG"
+    ],
+    "rarity": "rare",
+    "types": [
+      "shield"
+    ],
+    "weightLb": 6
+  }
+}

@@ -1,0 +1,44 @@
+<b,accent>Elf</>
+<b>Creature Type:</> Humanoid
+<b>Size:</> Medium (about 5-6 feet tall)
+<b>Speed:</> 30 feet
+<dim,link>[Darkvision]</><dim> 60 ft.</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+<name>Darkvision.</> You have <link>[Darkvision]</> with a range of 60 feet.
+
+<name>Elven Lineage.</> You are part of a lineage that grants you supernatural abilities.
+Choose a lineage from the Elven Lineages table. You gain the level 1 benefit of
+that lineage.
+
+When you reach character levels 3 and 5, you learn a higher-level spell, as
+shown on the table. You always have that spell prepared. You can cast it once
+without a spell slot, and you regain the ability to cast it in that way when you
+finish a <link>[Long Rest]</>. You can also cast the spell using any spell slots you have
+of the appropriate level.
+
+Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells
+you cast with this trait (choose the ability when you select the lineage).
+
+<cap>Elven Lineages</>
+<th>Lineage</>   <th>Level 1</>                                     <th>Level 3</>        <th>Level 5</>
+<border>────────</>  <border>──────────────────────────────────────────</>  <border>─────────────</>  <border>───────────</>
+Drow      The range of your <link>[Darkvision]</> increases    <link,spell>[Faerie Fire]</>  <link,spell>[Darkness]</>
+          to 120 feet. You also know the <link,spell>[Dancing</>
+          <link,spell>Lights]</> cantrip.
+High Elf  You know the <link,spell>[Prestidigitation]</> cantrip.    <link,spell>[Detect</>        <link,spell>[Misty</>
+          Whenever you finish a <link>[Long Rest]</>, you can  <link,spell>Magic]</>         <link,spell>Step]</>
+          replace that cantrip with a different
+          cantrip from the Wizard spell list.
+Wood Elf  Your <link>[Speed]</> increases to 35 feet. You      <link,spell>[Longstrider]</>  <link,spell>[Pass</>
+          also know the <link,spell>[Druidcraft]</> cantrip.                        <link,spell>without</>
+                                                                     <link,spell>Trace]</>
+
+<name>Fey Ancestry.</> You have <link>[Advantage]</> on saving throws you make to avoid or end the
+<link,condition>[Charmed]</> condition.
+
+<name>Keen Senses.</> You have proficiency in the <link>[Insight]</>, <link>[Perception]</>, or <link>[Survival]</>
+skill.
+
+<name>Trance.</> You don't need to sleep, and magic can't put you to sleep. You can
+finish a <link>[Long Rest]</> in 4 hours if you spend those hours in a trancelike
+meditation, during which you retain consciousness.

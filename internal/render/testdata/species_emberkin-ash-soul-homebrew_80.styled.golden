@@ -1,0 +1,37 @@
+<b,accent>Emberkin; Ash Soul</>
+<b>Ability Scores:</> Choose one of: (a) Choose any +2; choose any other +1 (b) Choose
+three different +1
+<b>Size:</> Small or Medium
+<b>Speed:</> 30 feet
+<dim,link>[Darkvision]</><dim> 60 ft. · Resistance: necrotic, radiant</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+<name>Size.</> You are Medium or Small, as you choose.
+
+<name>Banked Heart.</> You have resistance to <necrotic>necrotic damage</> and <radiant>radiant damage</>.
+
+<name>Darkvision.</> You see in the dark as a cat does, out to 60 feet, though only in
+greys.
+
+<name>Warm Hands.</> As an action, you lay hands on a creature and roll a number of d4s
+equal to your proficiency bonus. It regains that many hit points. You need a
+long rest before your hands are warm again.
+
+<name>Pilot Light.</> You know the <link,spell>[light]</> cantrip, and cast it with Charisma.
+
+<name>Kindled Form (Ash Soul).</> From 3rd level, you can use a <action>bonus action</> to burn from
+the inside for 1 minute. It tires you, and you can't do it again before a long
+rest.
+
+Wings of ash carry you at your walking speed, and one hit each turn does extra
+<radiant>radiant damage</> equal to your proficiency bonus.
+
+<name>Languages.</> You speak Common and one other language your DM agrees to.
+<border>────────────────────────────────────────────────────────────────────────────────</>
+For a random height and weight, roll both modifiers. Add the height roll, in
+inches, to the base height. Multiply the height roll by the weight roll and add
+the result, in pounds, to the base weight.
+
+<cap>Random Height and Weight</>
+<th>Base Height</>  <th>Base Weight</>  <th>Height Modifier</>  <th>Weight Modifier</>
+<border>───────────</>  <border>───────────</>  <border>───────────────</>  <border>───────────────</>
+   5'1"        130 lb.         +2d6           × 1d6 lb.

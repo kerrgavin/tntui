@@ -1,0 +1,19 @@
+{
+ "edition": "classic",
+ "body": {
+  "name": "Lich",
+  "source": "Brew",
+  "page": 1,
+  "lair": [
+   "On initiative count 20 (losing initiative ties), the lich can call on its lair for one of these effects, never the same one twice running:",
+   {
+    "t": "list",
+    "items": [
+     "The shelves rearrange themselves. The lich rolls a {@dice d8} and finds the notes for a spent spell slot of that level or lower, which it regains.",
+     "Cold chains reach from the floor for one creature the lich can see within 30 feet of it. The creature must succeed on a {@dc 18} Constitution saving throw or share the lich's wounds until initiative count 20 on the next round: whatever damage the lich takes, the creature takes half as much.",
+     "Old servants wake, badly. One creature within 60 feet of the lich must make a {@dc 18} Constitution saving throw, taking 35 ({@damage 10d6}) necrotic damage if it fails and half as much if it doesn't. The servants then lie down again."
+    ]
+   }
+  ]
+ }
+}

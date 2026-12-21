@@ -1,0 +1,43 @@
+{
+ "body": {
+  "name": "Exhaustion",
+  "source": "XPHB",
+  "page": 365,
+  "entries": [
+   "While you have the Exhaustion condition, you experience the following effects.",
+   {
+    "t": "entries",
+    "children": [
+     {
+      "t": "entries",
+      "name": "Exhaustion Levels",
+      "children": [
+       "This condition is cumulative. Each time you receive it, you gain 1 Exhaustion level. You die if your Exhaustion level is 6."
+      ]
+     },
+     {
+      "t": "entries",
+      "name": "D20 Tests Affected",
+      "children": [
+       "When you make a D20 Test, the roll is reduced by 2 times your Exhaustion level."
+      ]
+     },
+     {
+      "t": "entries",
+      "name": "Speed Reduced",
+      "children": [
+       "Your {@variantrule Speed|XPHB} is reduced by a number of feet equal to 5 times your Exhaustion level."
+      ]
+     },
+     {
+      "t": "entries",
+      "name": "Removing Exhaustion Levels",
+      "children": [
+       "Finishing a {@variantrule Long Rest|XPHB} removes 1 of your Exhaustion levels. When your Exhaustion level reaches 0, the condition ends."
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

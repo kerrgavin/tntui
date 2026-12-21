@@ -1,0 +1,157 @@
+{
+ "edition": "classic",
+ "body": {
+  "name": "Detect Magic",
+  "source": "PHB",
+  "page": 231,
+  "level": 1,
+  "school": "D",
+  "ritual": true,
+  "time": [
+   {
+    "number": 1,
+    "unit": "action"
+   }
+  ],
+  "range": {
+   "type": "point",
+   "distance": "self"
+  },
+  "components": {
+   "v": true,
+   "s": true
+  },
+  "duration": [
+   {
+    "type": "timed",
+    "amount": 10,
+    "unit": "minute",
+    "concentration": true
+   }
+  ],
+  "entries": [
+   "For the duration, you sense the presence of magic within 30 feet of you. If you sense magic in this way, you can use your action to see a faint aura around any visible creature or object in the area that bears magic, and you learn its {@book school of magic|PHB|10|The Schools of Magic}, if any.",
+   "The spell can penetrate most barriers, but it is blocked by 1 foot of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood or dirt."
+  ],
+  "classes": [
+   {
+    "name": "Bard",
+    "source": "PHB"
+   },
+   {
+    "name": "Cleric",
+    "source": "PHB"
+   },
+   {
+    "name": "Druid",
+    "source": "PHB"
+   },
+   {
+    "name": "Paladin",
+    "source": "PHB"
+   },
+   {
+    "name": "Ranger",
+    "source": "PHB"
+   },
+   {
+    "name": "Sorcerer",
+    "source": "PHB"
+   },
+   {
+    "name": "Wizard",
+    "source": "PHB"
+   },
+   {
+    "name": "Artificer",
+    "source": "TCE"
+   }
+  ],
+  "subclasses": [
+   {
+    "class": "Cleric",
+    "classSource": "PHB",
+    "name": "Arcana Domain",
+    "shortName": "Arcana",
+    "source": "SCAG"
+   },
+   {
+    "class": "Fighter",
+    "classSource": "PHB",
+    "name": "Eldritch Knight",
+    "shortName": "Eldritch Knight",
+    "source": "PHB"
+   },
+   {
+    "class": "Paladin",
+    "classSource": "PHB",
+    "name": "Oath of the Watchers",
+    "shortName": "Watchers",
+    "source": "TCE"
+   },
+   {
+    "class": "Rogue",
+    "classSource": "PHB",
+    "name": "Arcane Trickster",
+    "shortName": "Arcane Trickster",
+    "source": "PHB"
+   },
+   {
+    "class": "Sorcerer",
+    "classSource": "PHB",
+    "name": "Divine Soul",
+    "shortName": "Divine Soul",
+    "source": "XGE"
+   },
+   {
+    "class": "Bard",
+    "classSource": "XPHB",
+    "name": "College of Lore",
+    "shortName": "Lore",
+    "source": "XPHB"
+   },
+   {
+    "class": "Fighter",
+    "classSource": "XPHB",
+    "name": "Eldritch Knight",
+    "shortName": "Eldritch Knight",
+    "source": "XPHB"
+   },
+   {
+    "class": "Monk",
+    "classSource": "XPHB",
+    "name": "Warrior of the Mystic Arts",
+    "shortName": "Mystic Arts",
+    "source": "AU"
+   },
+   {
+    "class": "Paladin",
+    "classSource": "XPHB",
+    "name": "Oath of the Watchers",
+    "shortName": "Watchers",
+    "source": "TCE"
+   },
+   {
+    "class": "Rogue",
+    "classSource": "XPHB",
+    "name": "Arcane Trickster",
+    "shortName": "Arcane Trickster",
+    "source": "XPHB"
+   },
+   {
+    "class": "Sorcerer",
+    "classSource": "XPHB",
+    "name": "Divine Soul",
+    "shortName": "Divine Soul",
+    "source": "XGE"
+   },
+   {
+    "class": "Wizard",
+    "classSource": "XPHB",
+    "name": "Diviner",
+    "shortName": "Diviner",
+    "source": "XPHB"
+   }
+  ]
+ }
+}

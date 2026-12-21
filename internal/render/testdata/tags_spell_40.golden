@@ -1,0 +1,20 @@
+A bright streak flashes from you to a
+point you choose within range and then
+blossoms with a low roar into a fiery
+explosion. Each creature in a
+20-foot-radius <link>[Sphere]</> centered on that
+point makes a <check>Dexterity saving throw</>,
+taking <dice,fire>8d6</><fire> Fire damage</> on a failed save
+or half as much damage on a successful
+one.
+
+Flammable objects in the area that
+aren't being worn or carried start
+burning.
+
+<name>Using a Higher-Level Spell Slot.</> The
+damage increases by <dice>1d6</> for each spell
+slot level above 3.
+
+<b>Bold with a </><b,i>nested </><b,i,link,spell>[light]</><b,i> link</> and
+shown text.

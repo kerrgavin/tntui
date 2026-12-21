@@ -1,0 +1,15 @@
+<b,accent>Longsword</>
+<i>Weapon</>
+Martial Weapon, Melee Weapon
+<border>────────────────────────────────────────────────────────────────────────────────</>
+15 GP, 3 lb.
+<dice>1d8</> Slashing
+<link,item>[Versatile]</> (<dice>1d10</>)
+Mastery: <link,item>[Sap]</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+<name>Versatile.</> A Versatile weapon can be used with one or two hands. A damage value
+in parentheses appears with the property. The weapon deals that damage when used
+with two hands to make a melee attack.
+
+<name>Mastery: Sap.</> If you hit a creature with this weapon, that creature has
+<link>[Disadvantage]</> on its next attack roll before the start of your next turn.

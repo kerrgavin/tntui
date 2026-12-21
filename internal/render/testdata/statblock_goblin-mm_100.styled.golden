@@ -1,0 +1,24 @@
+<b,accent>Goblin</>
+<i>Small Humanoid (Goblinoid), Neutral Evil</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Armor Class</> 15 (<link,item>[leather armor]</>, <link,item>[shield]</>)
+<accent>Hit Points</> 7 (<dice>2d6</>)
+<accent>Speed</> 30 ft.
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+  <accent>STR</>      <accent>DEX</>      <accent>CON</>      <accent>INT</>      <accent>WIS</>      <accent>CHA</>
+ <dice>8 (-1)</>   <dice>14 (+2)</>  <dice>10 (+0)</>  <dice>10 (+0)</>  <dice>8 (-1)</>   <dice>8 (-1)</>
+<border>────────────────────────────────────────────────────────────────────────────────────────────────────</>
+<accent>Skills</> <link>[Stealth]</> <dice,check>+6</>
+<accent>Senses</> darkvision 60 ft., passive Perception 9
+<accent>Languages</> Common, Goblin
+<accent>Challenge</> 1/4 (50 XP)
+<accent>Proficiency Bonus</> +2
+
+<name>Nimble Escape.</> The goblin can take the <link,action>[Disengage]</> or <link,action>[Hide]</> action as a <action>bonus action</> on each of
+  its turns.
+
+<b,accent>Actions</><border> ────────────────────────────────────────────────────────────────────────────────────────────</>
+<name>Scimitar.</> <mech>Melee Weapon Attack:</> <dice,check>+4</><check> to hit</>, reach 5 ft., one target. <mech>Hit: </><slashing>5 (</><dice,slashing>1d6 + 2</><slashing>) slashing</>
+  <slashing>damage</>.
+<name>Shortbow.</> <mech>Ranged Weapon Attack:</> <dice,check>+4</><check> to hit</>, range 80/320 ft., one target. <mech>Hit: </><piercing>5 (</><dice,piercing>1d6 + 2</><piercing>) piercing</>
+  <piercing>damage</>.

@@ -1,0 +1,42 @@
+<b,accent>Flame Tongue</>
+<i>Generic Variant, Rare (Requires Attunement)</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+While holding this magic weapon, you can take a <link>[Bonus Action]</> and use a command
+word to cause flames to engulf the damage-dealing part of the weapon. These
+flames shed <link>[Bright Light]</> in a 40-foot radius and <link>[Dim Light]</> for an additional
+40 feet. While the weapon is ablaze, it deals an extra <dice,fire>2d6</><fire> Fire damage</> on a hit.
+The flames last until you take a <link>[Bonus Action]</> to issue the command again or
+until you drop, stow, or sheathe the weapon.
+
+<name>Base items.</> This item variant can be applied to the following base items:
+
+<border>• </><link,item>[Battleaxe]</> (<link,item>[Flame Tongue Battleaxe]</>)
+<border>• </><link,item>[Club]</> (<link,item>[Flame Tongue Club]</>)
+<border>• </><link,item>[Dagger]</> (<link,item>[Flame Tongue Dagger]</>)
+<border>• </><link,item>[Flail]</> (<link,item>[Flame Tongue Flail]</>)
+<border>• </><link,item>[Glaive]</> (<link,item>[Flame Tongue Glaive]</>)
+<border>• </><link,item>[Greataxe]</> (<link,item>[Flame Tongue Greataxe]</>)
+<border>• </><link,item>[Greatclub]</> (<link,item>[Flame Tongue Greatclub]</>)
+<border>• </><link,item>[Greatsword]</> (<link,item>[Flame Tongue Greatsword]</>)
+<border>• </><link,item>[Halberd]</> (<link,item>[Flame Tongue Halberd]</>)
+<border>• </><link,item>[Handaxe]</> (<link,item>[Flame Tongue Handaxe]</>)
+<border>• </><link,item>[Javelin]</> (<link,item>[Flame Tongue Javelin]</>)
+<border>• </><link,item>[Lance]</> (<link,item>[Flame Tongue Lance]</>)
+<border>• </><link,item>[Light Hammer]</> (<link,item>[Flame Tongue Light Hammer]</>)
+<border>• </><link,item>[Longsword]</> (<link,item>[Flame Tongue Longsword]</>)
+<border>• </><link,item>[Mace]</> (<link,item>[Flame Tongue Mace]</>)
+<border>• </><link,item>[Maul]</> (<link,item>[Flame Tongue Maul]</>)
+<border>• </><link,item>[Morningstar]</> (<link,item>[Flame Tongue Morningstar]</>)
+<border>• </><link,item>[Pike]</> (<link,item>[Flame Tongue Pike]</>)
+<border>• </><link,item>[Quarterstaff]</> (<link,item>[Flame Tongue Quarterstaff]</>)
+<border>• </><link,item>[Rapier]</> (<link,item>[Flame Tongue Rapier]</>)
+<border>• </><link,item>[Scimitar]</> (<link,item>[Flame Tongue Scimitar]</>)
+<border>• </><link,item>[Shortsword]</> (<link,item>[Flame Tongue Shortsword]</>)
+<border>• </><link,item>[Sickle]</> (<link,item>[Flame Tongue Sickle]</>)
+<border>• </><link,item>[Spear]</> (<link,item>[Flame Tongue Spear]</>)
+<border>• </><link,item>[Trident]</> (<link,item>[Flame Tongue Trident]</>)
+<border>• </><link,item>[War Pick]</> (<link,item>[Flame Tongue War Pick]</>)
+<border>• </><link,item>[Warhammer]</> (<link,item>[Flame Tongue Warhammer]</>)
+<border>• </><link,item>[Whip]</> (<link,item>[Flame Tongue Whip]</>)
+
+<b>Found On:</> <link>[Armaments - Rare]</>

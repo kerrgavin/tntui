@@ -1,0 +1,59 @@
+{
+  "row": {
+    "ID": 1499,
+    "Kind": "optionalfeature",
+    "Name": "Dueling",
+    "Source": "PHB",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 72,
+    "Edition": "classic",
+    "SameAs": [
+      {
+        "Kind": "feat",
+        "Name": "Dueling",
+        "Source": "XPHB"
+      }
+    ],
+    "Parents": null,
+    "UpdatedAs": null,
+    "Facets": [
+      {
+        "Key": "class",
+        "Values": [
+          "fighter",
+          "bard",
+          "paladin",
+          "ranger"
+        ]
+      },
+      {
+        "Key": "level",
+        "Values": [
+          "1"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "fighting style"
+        ]
+      },
+      {
+        "Key": "typename",
+        "Values": [
+          "Fighting Style; Fighter/Bard/Paladin/Ranger"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Dueling",
+    "source": "PHB",
+    "page": 72,
+    "entries": [
+      "When you are wielding a melee weapon in one hand and no other weapons, you gain a +2 bonus to damage rolls with that weapon."
+    ],
+    "type": "Fighting Style; Fighter/Bard/Paladin/Ranger"
+  }
+}

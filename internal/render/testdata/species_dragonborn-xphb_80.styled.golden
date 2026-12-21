@@ -1,0 +1,48 @@
+<b,accent>Dragonborn</>
+<b>Creature Type:</> Humanoid
+<b>Size:</> Medium (about 5-7 feet tall)
+<b>Speed:</> 30 feet
+<dim,link>[Darkvision]</><dim> 60 ft.</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+<name>Draconic Ancestry.</> Your lineage stems from a dragon progenitor. Choose the kind
+of dragon from the Draconic Ancestors table. Your choice affects your Breath
+Weapon and <link>[Damage]</> <link>[Resistance]</> traits as well as your appearance.
+
+<cap>Draconic Ancestors</>
+<th>Dragon</>  <th>Damage Type</>
+<border>──────</>  <border>───────────</>
+Black   Acid
+Blue    Lightning
+Brass   Fire
+Bronze  Lightning
+Copper  Acid
+Gold    Fire
+Green   Poison
+Red     Fire
+Silver  Cold
+White   Cold
+
+<name>Breath Weapon.</> When you take the <link,action>[Attack]</> action on your turn, you can replace
+one of your attacks with an exhalation of magical energy in either a 15-foot
+<link>[Cone]</> or a 30-foot <link>[Line]</> that is 5 feet wide (choose the shape each time).
+Each creature in that area must make a <check>Dexterity saving throw</> (<dice,check>DC 8</> plus your
+Constitution modifier and <link>[Proficiency Bonus]</>). On a failed save, a creature
+takes <dice>1d10</> damage of the type determined by your Draconic Ancestry trait. On a
+successful save, a creature takes half as much damage. This damage increases by
+<dice>1d10</> when you reach character levels 5 (<dice>2d10</>), 11 (<dice>3d10</>), and 17 (<dice>4d10</>).
+
+You can use this Breath Weapon a number of times equal to your <link>[Proficiency</>
+<link>Bonus]</>, and you regain all expended uses when you finish a <link>[Long Rest]</>.
+
+<name>Damage Resistance.</> You have <link>[Resistance]</> to the damage type determined by your
+Draconic Ancestry trait.
+
+<name>Darkvision.</> You have <link>[Darkvision]</> with a range of 60 feet.
+
+<name>Draconic Flight.</> When you reach character level 5, you can channel draconic
+magic to give yourself temporary flight. As a <link>[Bonus Action]</>, you sprout
+spectral wings on your back that last for 10 minutes or until you retract the
+wings (no action required) or have the <link,condition>[Incapacitated]</> condition. During that
+time, you have a <link>[Fly Speed]</> equal to your <link>[Speed]</>. Your wings appear to be made
+of the same energy as your Breath Weapon. Once you use this trait, you can't use
+it again until you finish a <link>[Long Rest]</>.

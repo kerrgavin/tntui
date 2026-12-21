@@ -1,0 +1,114 @@
+{
+  "row": {
+    "ID": 40,
+    "Kind": "item",
+    "Name": "+1 Longsword",
+    "Source": "XDMG",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 324,
+    "Edition": "one",
+    "SameAs": [
+      {
+        "Kind": "item",
+        "Name": "+1 Longsword",
+        "Source": "DMG"
+      }
+    ],
+    "Parents": [
+      {
+        "Kind": "magicvariant",
+        "Name": "+1 Weapon",
+        "Source": "XDMG"
+      },
+      {
+        "Kind": "baseitem",
+        "Name": "Longsword",
+        "Source": "XPHB"
+      }
+    ],
+    "Facets": [
+      {
+        "Key": "attune",
+        "Values": [
+          "no"
+        ]
+      },
+      {
+        "Key": "damage",
+        "Values": [
+          "slashing"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "magic",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "rarity",
+        "Values": [
+          "uncommon"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "martial weapon",
+          "melee weapon",
+          "weapon"
+        ]
+      },
+      {
+        "Key": "weight",
+        "Values": [
+          "3"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "+1 Longsword",
+    "source": "XDMG",
+    "page": 324,
+    "typeLine": "Weapon ({@item Longsword|Xphb}), Uncommon",
+    "subType": "Martial Weapon, Melee Weapon",
+    "weight": "3 lb.",
+    "damage": "{@damage 1d8} Slashing",
+    "properties": "{@itemProperty V|XPHB|Versatile} ({@damage 1d10})",
+    "mastery": "{@itemMastery Sap|XPHB}",
+    "entries": [
+      "You have a +1 bonus to attack and damage rolls made with this magic weapon.",
+      {
+        "t": "entries",
+        "name": "Versatile",
+        "children": [
+          "A Versatile weapon can be used with one or two hands. A damage value in parentheses appears with the property. The weapon deals that damage when used with two hands to make a melee attack."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Mastery: Sap",
+        "children": [
+          "If you hit a creature with this weapon, that creature has {@variantrule Disadvantage|XPHB} on its next attack roll before the start of your next turn."
+        ]
+      }
+    ],
+    "lootTables": [
+      "Armaments - Uncommon|XDMG"
+    ],
+    "rarity": "uncommon",
+    "types": [
+      "martial weapon",
+      "melee weapon"
+    ],
+    "weightLb": 3
+  }
+}

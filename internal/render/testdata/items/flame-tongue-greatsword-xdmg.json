@@ -1,0 +1,123 @@
+{
+  "row": {
+    "ID": 1227,
+    "Kind": "item",
+    "Name": "Flame Tongue Greatsword",
+    "Source": "XDMG",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 263,
+    "Edition": "one",
+    "SameAs": [
+      {
+        "Kind": "item",
+        "Name": "Flame Tongue Greatsword",
+        "Source": "DMG"
+      }
+    ],
+    "Parents": [
+      {
+        "Kind": "magicvariant",
+        "Name": "Flame Tongue",
+        "Source": "XDMG"
+      },
+      {
+        "Kind": "baseitem",
+        "Name": "Greatsword",
+        "Source": "XPHB"
+      }
+    ],
+    "Facets": [
+      {
+        "Key": "attune",
+        "Values": [
+          "required"
+        ]
+      },
+      {
+        "Key": "damage",
+        "Values": [
+          "slashing"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "attune",
+          "magic"
+        ]
+      },
+      {
+        "Key": "magic",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "rarity",
+        "Values": [
+          "rare"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "martial weapon",
+          "melee weapon",
+          "weapon"
+        ]
+      },
+      {
+        "Key": "weight",
+        "Values": [
+          "6"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Flame Tongue Greatsword",
+    "source": "XDMG",
+    "page": 263,
+    "typeLine": "Weapon ({@item Greatsword|Xphb}), Rare (Requires Attunement)",
+    "subType": "Martial Weapon, Melee Weapon",
+    "weight": "6 lb.",
+    "damage": "{@damage 2d6} Slashing",
+    "properties": "{@itemProperty H|XPHB|Heavy}, {@itemProperty 2H|XPHB|Two-Handed}",
+    "mastery": "{@itemMastery Graze|XPHB}",
+    "entries": [
+      "While holding this magic weapon, you can take a {@variantrule Bonus Action|XPHB} and use a command word to cause flames to engulf the damage-dealing part of the weapon. These flames shed {@variantrule Bright Light|XPHB} in a 40-foot radius and {@variantrule Dim Light|XPHB} for an additional 40 feet. While the weapon is ablaze, it deals an extra {@damage 2d6} Fire damage on a hit. The flames last until you take a {@variantrule Bonus Action|XPHB} to issue the command again or until you drop, stow, or sheathe the weapon.",
+      {
+        "t": "entries",
+        "name": "Heavy",
+        "children": [
+          "You have {@variantrule Disadvantage|XPHB} on attack rolls with a Heavy weapon if it's a Melee weapon and your Strength score isn't at least 13 or if it's a Ranged weapon and your Dexterity score isn't at least 13."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Two-Handed",
+        "children": [
+          "A Two-Handed weapon requires two hands when you attack with it."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Mastery: Graze",
+        "children": [
+          "If your attack roll with this weapon misses a creature, you can deal damage to that creature equal to the ability modifier you used to make the attack roll. This damage is the same type dealt by the weapon, and the damage can be increased only by increasing the ability modifier."
+        ]
+      }
+    ],
+    "lootTables": [
+      "Armaments - Rare|XDMG"
+    ],
+    "rarity": "rare",
+    "attunement": "required",
+    "types": [
+      "martial weapon",
+      "melee weapon"
+    ],
+    "weightLb": 6
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "row": {
+    "ID": 1050,
+    "Kind": "item",
+    "Name": "Vicious Rapier",
+    "Source": "DMG",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 209,
+    "Edition": "classic",
+    "SameAs": [
+      {
+        "Kind": "item",
+        "Name": "Vicious Rapier",
+        "Source": "XDMG"
+      }
+    ],
+    "Parents": [
+      {
+        "Kind": "magicvariant",
+        "Name": "Vicious Weapon",
+        "Source": "DMG"
+      },
+      {
+        "Kind": "baseitem",
+        "Name": "Rapier",
+        "Source": "PHB"
+      }
+    ],
+    "Facets": [
+      {
+        "Key": "attune",
+        "Values": [
+          "no"
+        ]
+      },
+      {
+        "Key": "damage",
+        "Values": [
+          "piercing"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "magic",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "rarity",
+        "Values": [
+          "rare"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "martial weapon",
+          "melee weapon",
+          "weapon"
+        ]
+      },
+      {
+        "Key": "weight",
+        "Values": [
+          "2"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Vicious Rapier",
+    "source": "DMG",
+    "page": 209,
+    "typeLine": "Weapon ({@item rapier|phb}), Rare",
+    "subType": "Martial weapon, melee weapon",
+    "tier": "Major tier",
+    "weight": "2 lb.",
+    "damage": "{@damage 1d8} piercing",
+    "properties": "{@itemProperty F|PHB|finesse}",
+    "entries": [
+      "When you roll a 20 with this magic weapon, the target takes an extra 7 piercing damage.",
+      "{@note Note: According to the SRD, it is an extra {@damage 2d6} piercing damage, although {@link this is incorrect|https://rpg.stackexchange.com/a/174522/53884}.}",
+      {
+        "t": "entries",
+        "name": "Finesse",
+        "children": [
+          "When making an attack with a finesse weapon, you use your choice of your Strength or Dexterity modifier for the attack and damage rolls. You must use the same modifier for both rolls."
+        ]
+      }
+    ],
+    "lootTables": [
+      "Magic Item Table G"
+    ],
+    "rarity": "rare",
+    "types": [
+      "martial weapon",
+      "melee weapon"
+    ],
+    "weightLb": 2
+  }
+}

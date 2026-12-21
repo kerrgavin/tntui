@@ -1,0 +1,19 @@
+<b,accent>+1 Longsword</>
+<i>Weapon (</><i,link,item>[Longsword]</><i>), Uncommon</>
+Martial Weapon, Melee Weapon
+<border>────────────────────────────────────────────────────────────────────────────────</>
+3 lb.
+<dice>1d8</> Slashing
+<link,item>[Versatile]</> (<dice>1d10</>)
+Mastery: <link,item>[Sap]</>
+<border>────────────────────────────────────────────────────────────────────────────────</>
+You have a +1 bonus to attack and damage rolls made with this magic weapon.
+
+<name>Versatile.</> A Versatile weapon can be used with one or two hands. A damage value
+in parentheses appears with the property. The weapon deals that damage when used
+with two hands to make a melee attack.
+
+<name>Mastery: Sap.</> If you hit a creature with this weapon, that creature has
+<link>[Disadvantage]</> on its next attack roll before the start of your next turn.
+
+<b>Found On:</> <link>[Armaments - Uncommon]</>

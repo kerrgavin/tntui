@@ -1,0 +1,91 @@
+{
+  "row": {
+    "ID": 1625,
+    "Kind": "background",
+    "Name": "Acolyte",
+    "Source": "XPHB",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 178,
+    "Edition": "one",
+    "SameAs": null,
+    "Parents": null,
+    "Facets": [
+      {
+        "Key": "ability",
+        "Values": [
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      {
+        "Key": "feat",
+        "Values": [
+          "magic initiate"
+        ]
+      },
+      {
+        "Key": "skill",
+        "Values": [
+          "insight",
+          "religion"
+        ]
+      },
+      {
+        "Key": "tool",
+        "Values": [
+          "calligrapher's supplies"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Acolyte",
+    "source": "XPHB",
+    "page": 178,
+    "entries": [
+      {
+        "t": "list",
+        "style": "list-hang-notitle",
+        "items": [
+          {
+            "t": "item",
+            "name": "Ability Scores:",
+            "children": [
+              "Intelligence, Wisdom, Charisma"
+            ]
+          },
+          {
+            "t": "item",
+            "name": "Feat:",
+            "children": [
+              "{@feat Magic Initiate|XPHB} (Cleric)"
+            ]
+          },
+          {
+            "t": "item",
+            "name": "Skill Proficiencies:",
+            "children": [
+              "{@skill Insight|XPHB}, {@skill Religion|XPHB}"
+            ]
+          },
+          {
+            "t": "item",
+            "name": "Tool Proficiency:",
+            "children": [
+              "{@item Calligrapher's Supplies|XPHB}"
+            ]
+          },
+          {
+            "t": "item",
+            "name": "Equipment:",
+            "children": [
+              "Choose A or B: (A) {@item Calligrapher's Supplies|XPHB}, {@item Book|XPHB|Book (prayers)}, {@item Holy Symbol|XPHB}, {@item Parchment|XPHB} (10 sheets), {@item Robe|xphb}, 8 GP; or (B) 50 GP"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,318 @@
+{
+ "edition": "classic",
+ "body": {
+  "name": "Lich",
+  "source": "MM",
+  "page": 202,
+  "short": "the lich",
+  "shortTitle": "The lich",
+  "size": [
+   "M"
+  ],
+  "type": {
+   "type": "undead"
+  },
+  "align": [
+   {
+    "codes": [
+     "L",
+     "NX",
+     "C",
+     "E"
+    ]
+   }
+  ],
+  "ac": [
+   {
+    "ac": 17,
+    "from": [
+     "natural armor"
+    ]
+   }
+  ],
+  "hp": {
+   "avg": 135,
+   "formula": "18d8 + 54"
+  },
+  "speed": [
+   {
+    "mode": "walk",
+    "n": 30
+   }
+  ],
+  "abilities": [
+   {
+    "score": 11
+   },
+   {
+    "score": 16
+   },
+   {
+    "score": 16
+   },
+   {
+    "score": 20
+   },
+   {
+    "score": 14
+   },
+   {
+    "score": 16
+   }
+  ],
+  "saves": [
+   {
+    "name": "con",
+    "value": "+10"
+   },
+   {
+    "name": "int",
+    "value": "+12"
+   },
+   {
+    "name": "wis",
+    "value": "+9"
+   }
+  ],
+  "skills": [
+   {
+    "name": "arcana",
+    "value": "+19"
+   },
+   {
+    "name": "history",
+    "value": "+12"
+   },
+   {
+    "name": "insight",
+    "value": "+9"
+   },
+   {
+    "name": "perception",
+    "value": "+9"
+   }
+  ],
+  "senses": [
+   "truesight 120 ft."
+  ],
+  "passive": "19",
+  "resist": [
+   {
+    "type": "cold"
+   },
+   {
+    "type": "lightning"
+   },
+   {
+    "type": "necrotic"
+   }
+  ],
+  "immune": [
+   {
+    "type": "poison"
+   },
+   {
+    "note": "from nonmagical attacks",
+    "cond": true,
+    "list": [
+     {
+      "type": "bludgeoning"
+     },
+     {
+      "type": "piercing"
+     },
+     {
+      "type": "slashing"
+     }
+    ]
+   }
+  ],
+  "condImmune": [
+   {
+    "type": "charmed"
+   },
+   {
+    "type": "exhaustion"
+   },
+   {
+    "type": "frightened"
+   },
+   {
+    "type": "paralyzed"
+   },
+   {
+    "type": "poisoned"
+   }
+  ],
+  "langs": [
+   "Common plus up to five other languages"
+  ],
+  "cr": {
+   "cr": "21",
+   "lair": "22"
+  },
+  "traits": [
+   {
+    "t": "entries",
+    "name": "Legendary Resistance (3/Day)",
+    "children": [
+     "If the lich fails a saving throw, it can choose to succeed instead."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Rejuvenation",
+    "children": [
+     "If it has a phylactery, a destroyed lich gains a new body in {@dice 1d10} days, regaining all its hit points and becoming active again. The new body appears within 5 feet of the phylactery."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Turn Resistance",
+    "children": [
+     "The lich has advantage on saving throws against any effect that turns undead."
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "t": "entries",
+    "name": "Paralyzing Touch",
+    "children": [
+     "{@atk ms} {@hit 12} to hit, reach 5 ft., one creature. {@h}10 ({@damage 3d6}) cold damage. The target must succeed on a {@dc 18} Constitution saving throw or be {@condition paralyzed} for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+    ]
+   }
+  ],
+  "legendary": [
+   {
+    "t": "entries",
+    "name": "Cantrip",
+    "children": [
+     "The lich casts a cantrip."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Paralyzing Touch (Costs 2 Actions)",
+    "children": [
+     "The lich uses its Paralyzing Touch."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Frightening Gaze (Costs 2 Actions)",
+    "children": [
+     "The lich fixes its gaze on one creature it can see within 10 feet of it. The target must succeed on a {@dc 18} Wisdom saving throw against this magic or become {@condition frightened} for 1 minute. The {@condition frightened} target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a target's saving throw is successful or the effect ends for it, the target is immune to the lich's gaze for the next 24 hours."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Disrupt Life (Costs 3 Actions)",
+    "children": [
+     "Each non-undead creature within 20 feet of the lich must make a {@dc 18} Constitution saving throw against this magic, taking 21 ({@damage 6d6}) necrotic damage on a failed save, or half as much damage on a successful one."
+    ]
+   }
+  ],
+  "spellcasting": [
+   {
+    "name": "Spellcasting",
+    "header": [
+     "The lich is an 18th-level spellcaster. Its spellcasting ability is Intelligence (spell save {@dc 20}, {@hit 12} to hit with spell attacks). The lich has the following wizard spells prepared:"
+    ],
+    "ability": "int",
+    "levels": [
+     {
+      "level": 0,
+      "spells": [
+       "{@spell mage hand}",
+       "{@spell prestidigitation}",
+       "{@spell ray of frost}"
+      ]
+     },
+     {
+      "level": 1,
+      "slots": 4,
+      "spells": [
+       "{@spell detect magic}",
+       "{@spell magic missile}",
+       "{@spell shield}",
+       "{@spell thunderwave}"
+      ]
+     },
+     {
+      "level": 2,
+      "slots": 3,
+      "spells": [
+       "{@spell detect thoughts}",
+       "{@spell invisibility}",
+       "{@spell Melf's acid arrow}",
+       "{@spell mirror image}"
+      ]
+     },
+     {
+      "level": 3,
+      "slots": 3,
+      "spells": [
+       "{@spell animate dead}",
+       "{@spell counterspell}",
+       "{@spell dispel magic}",
+       "{@spell fireball}"
+      ]
+     },
+     {
+      "level": 4,
+      "slots": 3,
+      "spells": [
+       "{@spell blight}",
+       "{@spell dimension door}"
+      ]
+     },
+     {
+      "level": 5,
+      "slots": 3,
+      "spells": [
+       "{@spell cloudkill}",
+       "{@spell scrying}"
+      ]
+     },
+     {
+      "level": 6,
+      "slots": 1,
+      "spells": [
+       "{@spell disintegrate}",
+       "{@spell globe of invulnerability}"
+      ]
+     },
+     {
+      "level": 7,
+      "slots": 1,
+      "spells": [
+       "{@spell finger of death}",
+       "{@spell plane shift}"
+      ]
+     },
+     {
+      "level": 8,
+      "slots": 1,
+      "spells": [
+       "{@spell dominate monster}",
+       "{@spell power word stun}"
+      ]
+     },
+     {
+      "level": 9,
+      "slots": 1,
+      "spells": [
+       "{@spell power word kill}"
+      ]
+     }
+    ]
+   }
+  ],
+  "legendaryGroup": {
+   "Kind": "legendarygroup",
+   "Name": "Lich",
+   "Source": "MM"
+  }
+ }
+}

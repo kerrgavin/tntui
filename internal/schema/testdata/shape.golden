@@ -1,0 +1,599 @@
+## manifest
+id string
+name string
+sources []object
+sources[].ID string
+sources[].Name string
+sources[].Abbrev string
+sources[].Published string (Time)
+sources[].Group string
+sources[].Kind string (SourceKind)
+sources[].Edition string (Edition)
+sources[].ParentID string
+builderVersion string
+dataVersion string
+schemaVersion int omitempty
+license string omitempty
+srdOf []string omitempty
+origin string omitempty
+locked bool? omitempty
+createdBy string omitempty
+## body.Monster [monster]
+name string
+source string
+page int omitempty
+short string omitempty
+shortTitle string omitempty
+size []string omitempty
+sizeNote string omitempty
+type object
+type.type string omitempty
+type.choose []string omitempty
+type.tags []object omitempty
+type.tags[].tag string
+type.tags[].prefix string omitempty
+type.tags[].prefixHidden bool omitempty
+type.swarmSize string omitempty
+type.note string omitempty
+type.sidekick string omitempty
+type.sidekickTags []object omitempty
+type.sidekickTags[].tag string
+type.sidekickTags[].prefix string omitempty
+type.sidekickTags[].prefixHidden bool omitempty
+type.sidekickHidden bool omitempty
+align []object omitempty
+align[].codes []string omitempty
+align[].chance int omitempty
+align[].note string omitempty
+align[].special string omitempty
+alignPrefix string omitempty
+ac []object omitempty
+ac[].ac int omitempty
+ac[].from []string omitempty
+ac[].cond string omitempty
+ac[].braces bool omitempty
+ac[].special string omitempty
+hp object
+hp.avg int omitempty
+hp.formula string omitempty
+hp.special string omitempty
+hp.temp bool omitempty
+speed []object omitempty
+speed[].mode string
+speed[].n int omitempty
+speed[].cond string omitempty
+speed[].hover bool omitempty
+speed[].alt bool omitempty
+speed[].choose []string omitempty
+speedNote string omitempty
+init object? omitempty
+init.value int? omitempty
+init.proficiency int omitempty
+init.adv string omitempty
+abilities []object
+abilities[].score int omitempty
+abilities[].special string omitempty
+saves []object omitempty
+saves[].name string
+saves[].value string
+skills []object omitempty
+skills[].name string
+skills[].value string
+skillsOneOf []object omitempty
+skillsOneOf[].name string
+skillsOneOf[].value string
+skillSpecial string omitempty
+senses []string omitempty
+passive string omitempty
+resist []object omitempty
+resist[].type string omitempty
+resist[].special string omitempty
+resist[].pre string omitempty
+resist[].note string omitempty
+resist[].cond bool omitempty
+resist[].list []object (like resist[].list) omitempty
+immune []object omitempty
+immune[].type string omitempty
+immune[].special string omitempty
+immune[].pre string omitempty
+immune[].note string omitempty
+immune[].cond bool omitempty
+immune[].list []object (like immune[].list) omitempty
+vuln []object omitempty
+vuln[].type string omitempty
+vuln[].special string omitempty
+vuln[].pre string omitempty
+vuln[].note string omitempty
+vuln[].cond bool omitempty
+vuln[].list []object (like vuln[].list) omitempty
+condImmune []object omitempty
+condImmune[].type string omitempty
+condImmune[].special string omitempty
+condImmune[].pre string omitempty
+condImmune[].note string omitempty
+condImmune[].cond bool omitempty
+condImmune[].list []object (like condImmune[].list) omitempty
+langs []string omitempty
+cr object? omitempty
+cr.cr string
+cr.lair string omitempty
+cr.coven string omitempty
+cr.xp int omitempty
+cr.xpLair int omitempty
+pbNote string omitempty
+gear []object omitempty
+gear[].item string
+gear[].qty int omitempty
+gear[].display string omitempty
+treasure []string omitempty
+traits entries omitempty
+actions entries omitempty
+bonus entries omitempty
+reactions entries omitempty
+legendary entries omitempty
+mythic entries omitempty
+actionHeader entries omitempty
+bonusHeader entries omitempty
+reactionHeader entries omitempty
+legendaryHeader entries omitempty
+mythicHeader entries omitempty
+legActions int omitempty
+legActionsLair int omitempty
+spellcasting []object omitempty
+spellcasting[].name string omitempty
+spellcasting[].header entries omitempty
+spellcasting[].footer entries omitempty
+spellcasting[].ability string omitempty
+spellcasting[].displayAs string omitempty
+spellcasting[].hidden []string omitempty
+spellcasting[].will []string omitempty
+spellcasting[].ritual []string omitempty
+spellcasting[].uses []object omitempty
+spellcasting[].uses[].freq string
+spellcasting[].uses[].key string
+spellcasting[].uses[].spells []string omitempty
+spellcasting[].levels []object omitempty
+spellcasting[].levels[].level int
+spellcasting[].levels[].slots int omitempty
+spellcasting[].levels[].lower int omitempty
+spellcasting[].levels[].spells []string omitempty
+legendaryGroup object? omitempty
+legendaryGroup.Kind string (Kind)
+legendaryGroup.Name string
+legendaryGroup.Source string
+variants entries omitempty
+npc bool omitempty
+named bool omitempty
+familiar bool omitempty
+summonedBySpell string omitempty
+summonedBySpellLevel int omitempty
+summonedByClass string omitempty
+templates []string omitempty
+aliases []string omitempty
+env []string omitempty
+tags []string omitempty
+## body.LegendaryGroup [legendarygroup]
+name string
+source string
+page int omitempty
+lair entries omitempty
+regional entries omitempty
+mythic entries omitempty
+tags []string omitempty
+## body.Spell [spell]
+name string
+source string
+page int omitempty
+level int
+school string
+ritual bool omitempty
+time []object
+time[].number int
+time[].unit string
+time[].condition string omitempty
+time[].note string omitempty
+range object
+range.type string
+range.distance string omitempty
+range.amount int omitempty
+components object
+components.v bool omitempty
+components.s bool omitempty
+components.r bool omitempty
+components.m string omitempty
+components.hasM bool omitempty
+components.mCost int omitempty
+components.mConsume string omitempty
+duration []object
+duration[].type string
+duration[].amount int omitempty
+duration[].unit string omitempty
+duration[].upTo bool omitempty
+duration[].concentration bool omitempty
+duration[].ends []string omitempty
+entries entries omitempty
+higherLevel entries omitempty
+scalingDice []object omitempty
+scalingDice[].label string
+scalingDice[].steps []object
+scalingDice[].steps[].level int
+scalingDice[].steps[].dice string
+damageInflict []string omitempty
+conditionInflict []string omitempty
+savingThrow []string omitempty
+spellAttack []string omitempty
+abilityCheck []string omitempty
+classes []object omitempty
+classes[].name string
+classes[].source string
+classes[].variant bool omitempty
+classes[].definedIn []string omitempty
+subclasses []object omitempty
+subclasses[].class string
+subclasses[].classSource string
+subclasses[].name string
+subclasses[].shortName string
+subclasses[].source string
+subclasses[].subSubclasses []string omitempty
+aliases []string omitempty
+tags []string omitempty
+## body.Item [item baseitem magicvariant]
+name string
+source string
+page int omitempty
+typeLine string omitempty
+subType string omitempty
+tier string omitempty
+value string omitempty
+weight string omitempty
+damage string omitempty
+properties string omitempty
+mastery string omitempty
+entries entries omitempty
+additionalEntries entries omitempty
+lootTables []string omitempty
+group []string omitempty
+rarity string omitempty
+attunement string omitempty
+types []string omitempty
+valueCp number? omitempty
+weightLb number omitempty
+damageType string omitempty
+sentient bool omitempty
+cursed bool omitempty
+aliases []string omitempty
+baseItem string omitempty
+variant string omitempty
+tags []string omitempty
+## body.Feat [feat]
+name string
+source string
+page int omitempty
+header string omitempty
+repeatable string omitempty
+entries entries omitempty
+category string omitempty
+prereqSummary string omitempty
+prereqLevels []int omitempty
+requires []string omitempty
+abilities []string omitempty
+repeats bool omitempty
+tags []string omitempty
+## body.Condition [condition disease status]
+name string
+source string
+page int omitempty
+type string omitempty
+entries entries omitempty
+tags []string omitempty
+## body.Rule [variantrule action sense skill]
+name string
+source string
+page int omitempty
+subtitle string omitempty
+entries entries omitempty
+seeAlso []string omitempty
+ruleType string omitempty
+timeUnits []string omitempty
+fromVariant bool omitempty
+ability string omitempty
+tags []string omitempty
+## body.Class [class]
+name string
+source string
+page int omitempty
+subclassTitle string omitempty
+sidebar entries omitempty
+table []object omitempty
+table[].title string omitempty
+table[].colLabels []string
+table[].rows []entries
+features []object omitempty
+features[].name string
+features[].level int
+features[].ref object
+features[].ref.Kind string (Kind)
+features[].ref.Name string
+features[].ref.Source string
+features[].gainSubclass bool omitempty
+options []object omitempty
+options[].name string
+options[].types []string
+options[].known []int
+options[].inTable bool omitempty
+hitDie int omitempty
+caster string omitempty
+primary []string omitempty
+sidekick bool omitempty
+hero bool omitempty
+tags []string omitempty
+## body.Subclass [subclass]
+name string
+shortName string
+source string
+page int omitempty
+className string
+classSource string
+table []object omitempty
+table[].title string omitempty
+table[].colLabels []string
+table[].rows []entries
+features []object omitempty
+features[].name string
+features[].level int
+features[].ref object
+features[].ref.Kind string (Kind)
+features[].ref.Name string
+features[].ref.Source string
+features[].gainSubclass bool omitempty
+additionalSpells []object omitempty
+additionalSpells[].kind string
+additionalSpells[].level string
+additionalSpells[].spells []string
+options []object omitempty
+options[].name string
+options[].types []string
+options[].known []int
+options[].inTable bool omitempty
+caster string omitempty
+tags []string omitempty
+## body.ClassFeature [classfeature]
+name string
+source string
+page int omitempty
+className string
+classSource string
+level int
+entries entries omitempty
+## body.SubclassFeature [subclassfeature]
+name string
+source string
+page int omitempty
+className string
+classSource string
+level int
+entries entries omitempty
+subclassShortName string
+subclassSource string
+## body.ItemProperty [itemproperty]
+name string
+source string
+page int omitempty
+abbrev string
+entries entries omitempty
+tags []string omitempty
+## body.ItemMastery [itemmastery]
+name string
+source string
+page int omitempty
+entries entries omitempty
+tags []string omitempty
+## body.OptionalFeature [optionalfeature]
+name string
+source string
+page int omitempty
+prerequisite string omitempty
+cost string omitempty
+entries entries omitempty
+type string omitempty
+aliases []string omitempty
+featureTypes []string omitempty
+level int omitempty
+prereqClasses []string omitempty
+consumes string omitempty
+prereqSummary string omitempty
+tags []string omitempty
+## body.Species [species]
+name string
+source string
+page int omitempty
+attributes entries omitempty
+darkvision int omitempty
+resist []string omitempty
+entries entries omitempty
+heightWeight entries omitempty
+aliases []string omitempty
+sizes []string omitempty
+walk int omitempty
+speedModes []string omitempty
+resistChoices []string omitempty
+abilities []string omitempty
+creatureTypes []string omitempty
+lineage bool omitempty
+base bool omitempty
+subrace bool omitempty
+tags []string omitempty
+## body.Background [background]
+name string
+source string
+page int omitempty
+prerequisite string omitempty
+entries entries omitempty
+aliases []string omitempty
+skills []string omitempty
+tools []string omitempty
+feats []string omitempty
+abilities []string omitempty
+tags []string omitempty
+## body.Reference [reference]
+name string
+group string omitempty
+order int
+parts []object
+parts[].source string
+parts[].page int omitempty
+parts[].path []string omitempty
+parts[].entries entries
+## body.MonsterTemplate [monstertemplate]
+name string
+source string
+page int omitempty
+entries entries
+examples []object omitempty
+examples[].Kind string (Kind)
+examples[].Name string
+examples[].Source string
+related []object omitempty
+related[].Kind string (Kind)
+related[].Name string
+related[].Source string
+tags []string omitempty
+## body.Encounter [encounter]
+name string
+source string
+page int omitempty
+location string omitempty
+rules string omitempty
+level int omitempty
+characters int omitempty
+difficulty string omitempty
+creatures []object omitempty
+creatures[].monster object
+creatures[].monster.Kind string (Kind)
+creatures[].monster.Name string
+creatures[].monster.Source string
+creatures[].count string omitempty
+creatures[].note string omitempty
+setup entries omitempty
+tactics entries omitempty
+treasure entries omitempty
+tags []string omitempty
+## body.EncounterTable [encountertable]
+name string
+source string
+page int omitempty
+env []string omitempty
+levelMin int omitempty
+levelMax int omitempty
+dice string
+rows []object
+rows[].min int
+rows[].max int
+rows[].text string
+rows[].attitude string omitempty
+footnotes []string omitempty
+unlinked []string omitempty
+tags []string omitempty
+## body.LootTable [loottable]
+name string
+source string
+page int omitempty
+group string omitempty
+crMin int omitempty
+crMax int omitempty
+levelMin int omitempty
+levelMax int omitempty
+always []string omitempty
+dice string omitempty
+rows []object omitempty
+rows[].min int
+rows[].max int
+rows[].text string
+footnotes []string omitempty
+unlinked []string omitempty
+tags []string omitempty
+## lore (body.Lore)
+entries entries omitempty
+images int omitempty
+## node "bonus" (entries.Bonus)
+value int omitempty
+speed bool omitempty
+## node "cell" (entries.RollCell)
+min int omitempty
+max int omitempty
+pad bool omitempty
+entry entries omitempty
+## node "dice" (entries.Dice)
+terms []object omitempty
+terms[].n int omitempty
+terms[].f int omitempty
+terms[].m int omitempty
+## node "entries" (entries.Entries)
+style int omitempty
+name string omitempty
+count int omitempty
+children entries omitempty
+## node "formula" (entries.AbilityFormula)
+name string omitempty
+attributes []string omitempty
+attack bool omitempty
+## node "hr" (entries.Rule)
+## node "image" (entries.Image)
+href string omitempty
+title string omitempty
+credit string omitempty
+## node "inset" (entries.Inset)
+style int omitempty
+name string omitempty
+children entries omitempty
+## node "item" (entries.ListItem)
+name string omitempty
+sub bool omitempty
+children entries omitempty
+## node "link" (entries.Link)
+text string omitempty
+href string omitempty
+## node "list" (entries.List)
+name string omitempty
+style string omitempty
+columns int omitempty
+items entries omitempty
+## node "quote" (entries.Quote)
+children entries omitempty
+by string omitempty
+from string omitempty
+## node "ref" (entries.RefEntry)
+tag string omitempty
+target string omitempty
+name string omitempty
+## node "spells" (entries.Spellcasting)
+name string omitempty
+header entries omitempty
+footer entries omitempty
+ability string omitempty
+displayAs string omitempty
+hidden []string omitempty
+will []string omitempty
+ritual []string omitempty
+uses []object omitempty
+uses[].freq string
+uses[].key string
+uses[].spells []string omitempty
+levels []object omitempty
+levels[].level int
+levels[].slots int omitempty
+levels[].lower int omitempty
+levels[].spells []string omitempty
+## node "statblock" (entries.Statblock)
+tag string omitempty
+name string omitempty
+source string omitempty
+## node "table" (entries.Table)
+caption string omitempty
+colLabels []string omitempty
+colStyles []string omitempty
+rows []entries omitempty
+footnotes entries omitempty
+## node "unknown" (entries.Unknown)
+type string omitempty
+raw string omitempty

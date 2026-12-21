@@ -1,0 +1,25 @@
+{
+ "body": {
+  "name": "Boon of Combat Prowess",
+  "source": "XPHB",
+  "page": 210,
+  "header": "Epic Boon Feat (Prerequisite: Level 19+)",
+  "entries": [
+   "You gain the following benefits.",
+   {
+    "t": "entries",
+    "name": "Ability Score Increase",
+    "children": [
+     "Increase one ability score of your choice by 1, to a maximum of 30."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Peerless Aim",
+    "children": [
+     "When you miss with an attack roll, you can hit instead. Once you use this benefit, you can't use it again until the start of your next turn."
+    ]
+   }
+  ]
+ }
+}

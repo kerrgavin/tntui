@@ -1,0 +1,150 @@
+{
+  "row": {
+    "ID": 1604,
+    "Kind": "species",
+    "Name": "Elf",
+    "Source": "XPHB",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 189,
+    "Edition": "one",
+    "SameAs": null,
+    "Parents": null,
+    "Facets": [
+      {
+        "Key": "darkvision",
+        "Values": [
+          "60"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "darkvision"
+        ]
+      },
+      {
+        "Key": "size",
+        "Values": [
+          "medium"
+        ]
+      },
+      {
+        "Key": "speed",
+        "Values": [
+          "30"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "humanoid"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Elf",
+    "source": "XPHB",
+    "page": 189,
+    "attributes": [
+      {
+        "t": "item",
+        "name": "Creature Type:",
+        "children": [
+          "Humanoid"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Size:",
+        "children": [
+          "Medium (about 5-6 feet tall)"
+        ]
+      },
+      {
+        "t": "item",
+        "name": "Speed:",
+        "children": [
+          "30 feet"
+        ]
+      }
+    ],
+    "darkvision": 60,
+    "entries": [
+      {
+        "t": "entries",
+        "name": "Darkvision",
+        "children": [
+          "You have {@sense Darkvision|XPHB} with a range of 60 feet."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Elven Lineage",
+        "children": [
+          "You are part of a lineage that grants you supernatural abilities. Choose a lineage from the Elven Lineages table. You gain the level 1 benefit of that lineage.",
+          "When you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a {@variantrule Long Rest|XPHB}. You can also cast the spell using any spell slots you have of the appropriate level.",
+          "Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage).",
+          {
+            "t": "table",
+            "caption": "Elven Lineages",
+            "colLabels": [
+              "Lineage",
+              "Level 1",
+              "Level 3",
+              "Level 5"
+            ],
+            "colStyles": [
+              "col-2",
+              "col-6",
+              "col-2",
+              "col-2"
+            ],
+            "rows": [
+              [
+                "Drow",
+                "The range of your {@sense Darkvision|XPHB} increases to 120 feet. You also know the {@spell Dancing Lights|XPHB} cantrip.",
+                "{@spell Faerie Fire|XPHB}",
+                "{@spell Darkness|XPHB}"
+              ],
+              [
+                "High Elf",
+                "You know the {@spell Prestidigitation|XPHB} cantrip. Whenever you finish a {@variantrule Long Rest|XPHB}, you can replace that cantrip with a different {@filter cantrip from the Wizard spell list|spells|level=0|class=Wizard}.",
+                "{@spell Detect Magic|XPHB}",
+                "{@spell Misty Step|XPHB}"
+              ],
+              [
+                "Wood Elf",
+                "Your {@variantrule Speed|XPHB} increases to 35 feet. You also know the {@spell Druidcraft|XPHB} cantrip.",
+                "{@spell Longstrider|XPHB}",
+                "{@spell Pass without Trace|XPHB}"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Fey Ancestry",
+        "children": [
+          "You have {@variantrule Advantage|XPHB} on saving throws you make to avoid or end the {@condition Charmed|XPHB} condition."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Keen Senses",
+        "children": [
+          "You have proficiency in the {@skill Insight|XPHB}, {@skill Perception|XPHB}, or {@skill Survival|XPHB} skill."
+        ]
+      },
+      {
+        "t": "entries",
+        "name": "Trance",
+        "children": [
+          "You don't need to sleep, and magic can't put you to sleep. You can finish a {@variantrule Long Rest|XPHB} in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness."
+        ]
+      }
+    ]
+  }
+}

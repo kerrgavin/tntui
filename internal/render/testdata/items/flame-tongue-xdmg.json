@@ -1,0 +1,59 @@
+{
+ "body": {
+  "name": "Flame Tongue",
+  "source": "XDMG",
+  "page": 263,
+  "typeLine": "Generic Variant, Rare (Requires Attunement)",
+  "entries": [
+   "While holding this magic weapon, you can take a {@variantrule Bonus Action|XPHB} and use a command word to cause flames to engulf the damage-dealing part of the weapon. These flames shed {@variantrule Bright Light|XPHB} in a 40-foot radius and {@variantrule Dim Light|XPHB} for an additional 40 feet. While the weapon is ablaze, it deals an extra {@damage 2d6} Fire damage on a hit. The flames last until you take a {@variantrule Bonus Action|XPHB} to issue the command again or until you drop, stow, or sheathe the weapon.",
+   {
+    "t": "entries",
+    "name": "Base items",
+    "children": [
+     "This item variant can be applied to the following base items:",
+     {
+      "t": "list",
+      "items": [
+       "{@item Battleaxe|XPHB} ({@item Flame Tongue Battleaxe|XDMG})",
+       "{@item Club|XPHB} ({@item Flame Tongue Club|XDMG})",
+       "{@item Dagger|XPHB} ({@item Flame Tongue Dagger|XDMG})",
+       "{@item Flail|XPHB} ({@item Flame Tongue Flail|XDMG})",
+       "{@item Glaive|XPHB} ({@item Flame Tongue Glaive|XDMG})",
+       "{@item Greataxe|XPHB} ({@item Flame Tongue Greataxe|XDMG})",
+       "{@item Greatclub|XPHB} ({@item Flame Tongue Greatclub|XDMG})",
+       "{@item Greatsword|XPHB} ({@item Flame Tongue Greatsword|XDMG})",
+       "{@item Halberd|XPHB} ({@item Flame Tongue Halberd|XDMG})",
+       "{@item Handaxe|XPHB} ({@item Flame Tongue Handaxe|XDMG})",
+       "{@item Javelin|XPHB} ({@item Flame Tongue Javelin|XDMG})",
+       "{@item Lance|XPHB} ({@item Flame Tongue Lance|XDMG})",
+       "{@item Light Hammer|XPHB} ({@item Flame Tongue Light Hammer|XDMG})",
+       "{@item Longsword|XPHB} ({@item Flame Tongue Longsword|XDMG})",
+       "{@item Mace|XPHB} ({@item Flame Tongue Mace|XDMG})",
+       "{@item Maul|XPHB} ({@item Flame Tongue Maul|XDMG})",
+       "{@item Morningstar|XPHB} ({@item Flame Tongue Morningstar|XDMG})",
+       "{@item Pike|XPHB} ({@item Flame Tongue Pike|XDMG})",
+       "{@item Quarterstaff|XPHB} ({@item Flame Tongue Quarterstaff|XDMG})",
+       "{@item Rapier|XPHB} ({@item Flame Tongue Rapier|XDMG})",
+       "{@item Scimitar|XPHB} ({@item Flame Tongue Scimitar|XDMG})",
+       "{@item Shortsword|XPHB} ({@item Flame Tongue Shortsword|XDMG})",
+       "{@item Sickle|XPHB} ({@item Flame Tongue Sickle|XDMG})",
+       "{@item Spear|XPHB} ({@item Flame Tongue Spear|XDMG})",
+       "{@item Trident|XPHB} ({@item Flame Tongue Trident|XDMG})",
+       "{@item War Pick|XPHB} ({@item Flame Tongue War Pick|XDMG})",
+       "{@item Warhammer|XPHB} ({@item Flame Tongue Warhammer|XDMG})",
+       "{@item Whip|XPHB} ({@item Flame Tongue Whip|XDMG})"
+      ]
+     }
+    ]
+   }
+  ],
+  "lootTables": [
+   "Armaments - Rare|XDMG"
+  ],
+  "rarity": "rare",
+  "attunement": "required",
+  "types": [
+   "generic variant"
+  ]
+ }
+}

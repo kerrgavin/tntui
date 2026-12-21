@@ -1,0 +1,110 @@
+{
+ "edition": "classic",
+ "body": {
+  "name": "Goblin",
+  "source": "MM",
+  "page": 166,
+  "short": "the goblin",
+  "shortTitle": "The goblin",
+  "size": [
+   "S"
+  ],
+  "type": {
+   "type": "humanoid",
+   "tags": [
+    {
+     "tag": "goblinoid"
+    }
+   ]
+  },
+  "align": [
+   {
+    "codes": [
+     "N",
+     "E"
+    ]
+   }
+  ],
+  "ac": [
+   {
+    "ac": 15,
+    "from": [
+     "{@item leather armor|phb}",
+     "{@item shield|phb}"
+    ]
+   }
+  ],
+  "hp": {
+   "avg": 7,
+   "formula": "2d6"
+  },
+  "speed": [
+   {
+    "mode": "walk",
+    "n": 30
+   }
+  ],
+  "abilities": [
+   {
+    "score": 8
+   },
+   {
+    "score": 14
+   },
+   {
+    "score": 10
+   },
+   {
+    "score": 10
+   },
+   {
+    "score": 8
+   },
+   {
+    "score": 8
+   }
+  ],
+  "skills": [
+   {
+    "name": "stealth",
+    "value": "+6"
+   }
+  ],
+  "senses": [
+   "darkvision 60 ft."
+  ],
+  "passive": "9",
+  "langs": [
+   "Common",
+   "Goblin"
+  ],
+  "cr": {
+   "cr": "1/4"
+  },
+  "traits": [
+   {
+    "t": "entries",
+    "name": "Nimble Escape",
+    "children": [
+     "The goblin can take the {@action Disengage} or {@action Hide} action as a bonus action on each of its turns."
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "t": "entries",
+    "name": "Scimitar",
+    "children": [
+     "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) slashing damage."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Shortbow",
+    "children": [
+     "{@atk rw} {@hit 4} to hit, range 80/320 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+    ]
+   }
+  ]
+ }
+}

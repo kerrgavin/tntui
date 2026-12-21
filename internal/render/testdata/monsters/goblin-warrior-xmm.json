@@ -1,0 +1,124 @@
+{
+ "edition": "one",
+ "body": {
+  "name": "Goblin Warrior",
+  "source": "XMM",
+  "page": 142,
+  "short": "the goblin warrior",
+  "shortTitle": "The goblin warrior",
+  "size": [
+   "S"
+  ],
+  "type": {
+   "type": "fey",
+   "tags": [
+    {
+     "tag": "goblinoid"
+    }
+   ]
+  },
+  "align": [
+   {
+    "codes": [
+     "C",
+     "N"
+    ]
+   }
+  ],
+  "ac": [
+   {
+    "ac": 15
+   }
+  ],
+  "hp": {
+   "avg": 10,
+   "formula": "3d6"
+  },
+  "speed": [
+   {
+    "mode": "walk",
+    "n": 30
+   }
+  ],
+  "abilities": [
+   {
+    "score": 8
+   },
+   {
+    "score": 15
+   },
+   {
+    "score": 10
+   },
+   {
+    "score": 10
+   },
+   {
+    "score": 8
+   },
+   {
+    "score": 8
+   }
+  ],
+  "skills": [
+   {
+    "name": "stealth",
+    "value": "+6"
+   }
+  ],
+  "senses": [
+   "Darkvision 60 ft."
+  ],
+  "passive": "9",
+  "langs": [
+   "Common",
+   "Goblin"
+  ],
+  "cr": {
+   "cr": "1/4"
+  },
+  "gear": [
+   {
+    "item": "leather armor|xphb"
+   },
+   {
+    "item": "scimitar|xphb"
+   },
+   {
+    "item": "shield|xphb"
+   },
+   {
+    "item": "shortbow|xphb"
+   }
+  ],
+  "treasure": [
+   "implements",
+   "individual"
+  ],
+  "actions": [
+   {
+    "t": "entries",
+    "name": "Scimitar",
+    "children": [
+     "{@atkr m} {@hit 4}, reach 5 ft. {@h}5 ({@damage 1d6 + 2}) Slashing damage, plus 2 ({@damage 1d4}) Slashing damage if the attack roll had {@variantrule Advantage|XPHB}."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Shortbow",
+    "children": [
+     "{@atkr r} {@hit 4}, range 80/320 ft. {@h}5 ({@damage 1d6 + 2}) Piercing damage, plus 2 ({@damage 1d4}) Piercing damage if the attack roll had {@variantrule Advantage|XPHB}."
+    ]
+   }
+  ],
+  "bonus": [
+   {
+    "t": "entries",
+    "name": "Nimble Escape",
+    "children": [
+     "The goblin takes the {@action Disengage|XPHB} or {@action Hide|XPHB} action."
+    ]
+   }
+  ]
+ }
+}

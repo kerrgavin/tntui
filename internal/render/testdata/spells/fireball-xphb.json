@@ -1,0 +1,255 @@
+{
+ "edition": "one",
+ "body": {
+  "name": "Fireball",
+  "source": "XPHB",
+  "page": 274,
+  "level": 3,
+  "school": "V",
+  "time": [
+   {
+    "number": 1,
+    "unit": "action"
+   }
+  ],
+  "range": {
+   "type": "point",
+   "distance": "feet",
+   "amount": 150
+  },
+  "components": {
+   "v": true,
+   "s": true,
+   "m": "a ball of bat guano and sulfur"
+  },
+  "duration": [
+   {
+    "type": "instant"
+   }
+  ],
+  "entries": [
+   "A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion. Each creature in a 20-foot-radius {@variantrule Sphere [Area of Effect]|XPHB|Sphere} centered on that point makes a Dexterity saving throw, taking {@damage 8d6} Fire damage on a failed save or half as much damage on a successful one.",
+   "Flammable objects in the area that aren't being worn or carried start {@hazard burning|XPHB}."
+  ],
+  "higherLevel": [
+   {
+    "t": "entries",
+    "name": "Using a Higher-Level Spell Slot",
+    "children": [
+     "The damage increases by {@scaledamage 8d6|3-9|1d6} for each spell slot level above 3."
+    ]
+   }
+  ],
+  "damageInflict": [
+   "fire"
+  ],
+  "savingThrow": [
+   "dexterity"
+  ],
+  "classes": [
+   {
+    "name": "Evoker",
+    "source": "WoW",
+    "definedIn": [
+     "WoW"
+    ]
+   },
+   {
+    "name": "Mage",
+    "source": "WoW",
+    "definedIn": [
+     "WoW"
+    ]
+   },
+   {
+    "name": "Sorcerer",
+    "source": "XPHB"
+   },
+   {
+    "name": "Wizard",
+    "source": "XPHB"
+   }
+  ],
+  "subclasses": [
+   {
+    "class": "Artificer",
+    "classSource": "EFA",
+    "name": "Artillerist",
+    "shortName": "Artillerist",
+    "source": "EFA"
+   },
+   {
+    "class": "Cleric",
+    "classSource": "PHB",
+    "name": "Light Domain",
+    "shortName": "Light",
+    "source": "PHB"
+   },
+   {
+    "class": "Cleric",
+    "classSource": "PHB",
+    "name": "Zeal Domain (PSA)",
+    "shortName": "Zeal (PSA)",
+    "source": "PSA"
+   },
+   {
+    "class": "Fighter",
+    "classSource": "PHB",
+    "name": "Eldritch Knight",
+    "shortName": "Eldritch Knight",
+    "source": "PHB"
+   },
+   {
+    "class": "Rogue",
+    "classSource": "PHB",
+    "name": "Arcane Trickster",
+    "shortName": "Arcane Trickster",
+    "source": "PHB"
+   },
+   {
+    "class": "Warlock",
+    "classSource": "PHB",
+    "name": "The Fiend",
+    "shortName": "Fiend",
+    "source": "PHB"
+   },
+   {
+    "class": "Warlock",
+    "classSource": "PHB",
+    "name": "The Genie",
+    "shortName": "Genie",
+    "source": "TCE",
+    "subSubclasses": [
+     "Efreeti"
+    ]
+   },
+   {
+    "class": "Artificer",
+    "classSource": "TCE",
+    "name": "Artillerist",
+    "shortName": "Artillerist",
+    "source": "TCE"
+   },
+   {
+    "class": "Druid",
+    "classSource": "WoW",
+    "name": "Circle of the Land",
+    "shortName": "Land",
+    "source": "WoW",
+    "subSubclasses": [
+     "Arid Land"
+    ]
+   },
+   {
+    "class": "Evoker",
+    "classSource": "WoW",
+    "name": "Draconic Sorcery",
+    "shortName": "Draconic",
+    "source": "WoW",
+    "subSubclasses": [
+     "Devastation"
+    ]
+   },
+   {
+    "class": "Mage",
+    "classSource": "WoW",
+    "name": "Evoker",
+    "shortName": "Evoker",
+    "source": "WoW"
+   },
+   {
+    "class": "Warlock",
+    "classSource": "WoW",
+    "name": "Fiend Patron",
+    "shortName": "Fiend",
+    "source": "WoW"
+   },
+   {
+    "class": "Bard",
+    "classSource": "XPHB",
+    "name": "College of Lore",
+    "shortName": "Lore",
+    "source": "XPHB"
+   },
+   {
+    "class": "Cleric",
+    "classSource": "XPHB",
+    "name": "Zeal Domain (PSA)",
+    "shortName": "Zeal (PSA)",
+    "source": "PSA"
+   },
+   {
+    "class": "Cleric",
+    "classSource": "XPHB",
+    "name": "Light Domain",
+    "shortName": "Light",
+    "source": "XPHB"
+   },
+   {
+    "class": "Druid",
+    "classSource": "XPHB",
+    "name": "Circle of the Land",
+    "shortName": "Land",
+    "source": "XPHB",
+    "subSubclasses": [
+     "Arid Land"
+    ]
+   },
+   {
+    "class": "Fighter",
+    "classSource": "XPHB",
+    "name": "Eldritch Knight",
+    "shortName": "Eldritch Knight",
+    "source": "XPHB"
+   },
+   {
+    "class": "Monk",
+    "classSource": "XPHB",
+    "name": "Warrior of the Mystic Arts",
+    "shortName": "Mystic Arts",
+    "source": "AU"
+   },
+   {
+    "class": "Rogue",
+    "classSource": "XPHB",
+    "name": "Arcane Trickster",
+    "shortName": "Arcane Trickster",
+    "source": "XPHB"
+   },
+   {
+    "class": "Warlock",
+    "classSource": "XPHB",
+    "name": "Vestige Patron",
+    "shortName": "Vestige",
+    "source": "AU",
+    "subSubclasses": [
+     "Light Domain"
+    ]
+   },
+   {
+    "class": "Warlock",
+    "classSource": "XPHB",
+    "name": "The Genie",
+    "shortName": "Genie",
+    "source": "TCE",
+    "subSubclasses": [
+     "Efreeti"
+    ]
+   },
+   {
+    "class": "Warlock",
+    "classSource": "XPHB",
+    "name": "Fiend Patron",
+    "shortName": "Fiend",
+    "source": "XPHB"
+   },
+   {
+    "class": "Wizard",
+    "classSource": "XPHB",
+    "name": "Evoker",
+    "shortName": "Evoker",
+    "source": "XPHB"
+   }
+  ]
+ }
+}

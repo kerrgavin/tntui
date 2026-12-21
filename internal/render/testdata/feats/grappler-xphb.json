@@ -1,0 +1,52 @@
+{
+ "body": {
+  "name": "Grappler",
+  "source": "XPHB",
+  "page": 204,
+  "header": "General Feat (Prerequisites: Level 4+, Strength or Dexterity 13+)",
+  "entries": [
+   "You gain the following benefits.",
+   {
+    "t": "entries",
+    "name": "Ability Score Increase",
+    "children": [
+     "Increase your Strength or Dexterity by 1, to a maximum of 20."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Punch and Grab",
+    "children": [
+     "When you hit a creature with an {@variantrule Unarmed Strike|XPHB} as part of the {@action Attack|XPHB} action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Attack Advantage",
+    "children": [
+     "You have {@variantrule Advantage|XPHB} on attack rolls against a creature {@condition Grappled|XPHB} by you."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Fast Wrestler",
+    "children": [
+     "You don't have to spend extra movement to move a creature {@condition Grappled|XPHB} by you if the creature is your size or smaller."
+    ]
+   }
+  ],
+  "category": "G",
+  "prereqSummary": "Lvl 4 + Str 13+/Dex 13+",
+  "prereqLevels": [
+   4
+  ],
+  "requires": [
+   "ability",
+   "level"
+  ],
+  "abilities": [
+   "str",
+   "dex"
+  ]
+ }
+}

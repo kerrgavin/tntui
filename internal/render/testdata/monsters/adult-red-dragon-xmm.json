@@ -1,0 +1,201 @@
+{
+ "edition": "one",
+ "body": {
+  "name": "Adult Red Dragon",
+  "source": "XMM",
+  "page": 255,
+  "short": "the dragon",
+  "shortTitle": "The dragon",
+  "size": [
+   "H"
+  ],
+  "type": {
+   "type": "dragon",
+   "tags": [
+    {
+     "tag": "chromatic"
+    }
+   ]
+  },
+  "align": [
+   {
+    "codes": [
+     "C",
+     "E"
+    ]
+   }
+  ],
+  "ac": [
+   {
+    "ac": 19
+   }
+  ],
+  "hp": {
+   "avg": 256,
+   "formula": "19d12 + 133"
+  },
+  "speed": [
+   {
+    "mode": "walk",
+    "n": 40
+   },
+   {
+    "mode": "climb",
+    "n": 40
+   },
+   {
+    "mode": "fly",
+    "n": 80
+   }
+  ],
+  "init": {
+   "proficiency": 2
+  },
+  "abilities": [
+   {
+    "score": 27
+   },
+   {
+    "score": 10
+   },
+   {
+    "score": 25
+   },
+   {
+    "score": 16
+   },
+   {
+    "score": 13
+   },
+   {
+    "score": 23
+   }
+  ],
+  "saves": [
+   {
+    "name": "dex",
+    "value": "+6"
+   },
+   {
+    "name": "wis",
+    "value": "+7"
+   }
+  ],
+  "skills": [
+   {
+    "name": "perception",
+    "value": "+13"
+   },
+   {
+    "name": "stealth",
+    "value": "+6"
+   }
+  ],
+  "senses": [
+   "Blindsight 60 ft.",
+   "Darkvision 120 ft."
+  ],
+  "passive": "23",
+  "immune": [
+   {
+    "type": "fire"
+   }
+  ],
+  "langs": [
+   "Common",
+   "Draconic"
+  ],
+  "cr": {
+   "cr": "17",
+   "xpLair": 20000
+  },
+  "treasure": [
+   "any"
+  ],
+  "traits": [
+   {
+    "t": "entries",
+    "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
+    "children": [
+     "If the dragon fails a saving throw, it can choose to succeed instead."
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "t": "entries",
+    "name": "Multiattack",
+    "children": [
+     "The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast {@spell Scorching Ray|XPHB}."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Rend",
+    "children": [
+     "{@atkr m} {@hit 14}, reach 10 ft. {@h}13 ({@damage 1d10 + 8}) Slashing damage plus 5 ({@damage 2d4}) Fire damage."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Fire Breath {@recharge 5}",
+    "children": [
+     "{@actSave dex} {@dc 21}, each creature in a 60-foot {@variantrule Cone [Area of Effect]|XPHB|Cone}. {@actSaveFail} 59 ({@damage 17d6}) Fire damage. {@actSaveSuccess} Half damage."
+    ]
+   }
+  ],
+  "legendary": [
+   {
+    "t": "entries",
+    "name": "Commanding Presence",
+    "children": [
+     "The dragon uses Spellcasting to cast {@spell Command|XPHB} (level 2 version). The dragon can't take this action again until the start of its next turn."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Fiery Rays",
+    "children": [
+     "The dragon uses Spellcasting to cast {@spell Scorching Ray|XPHB}. The dragon can't take this action again until the start of its next turn."
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Pounce",
+    "children": [
+     "The dragon moves up to half its {@variantrule Speed|XPHB}, and it makes one Rend attack."
+    ]
+   }
+  ],
+  "legActionsLair": 4,
+  "spellcasting": [
+   {
+    "name": "Spellcasting",
+    "header": [
+     "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save {@dc 20}, {@hit 12} to hit with spell attacks):"
+    ],
+    "ability": "cha",
+    "displayAs": "action",
+    "will": [
+     "{@spell Command|XPHB} (level 2 version)",
+     "{@spell Detect Magic|XPHB}",
+     "{@spell Scorching Ray|XPHB}"
+    ],
+    "uses": [
+     {
+      "freq": "daily",
+      "key": "1",
+      "spells": [
+       "{@spell Fireball|XPHB}"
+      ]
+     }
+    ]
+   }
+  ],
+  "legendaryGroup": {
+   "Kind": "legendarygroup",
+   "Name": "Red Dragon",
+   "Source": "XMM"
+  }
+ }
+}

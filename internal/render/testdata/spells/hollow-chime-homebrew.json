@@ -1,0 +1,150 @@
+{
+ "edition": "one",
+ "body": {
+  "name": "Hollow Chime",
+  "source": "Brew",
+  "page": 3,
+  "level": 0,
+  "school": "N",
+  "time": [
+   {
+    "number": 1,
+    "unit": "action"
+   }
+  ],
+  "range": {
+   "type": "point",
+   "distance": "feet",
+   "amount": 60
+  },
+  "components": {
+   "v": true,
+   "s": true
+  },
+  "duration": [
+   {
+    "type": "instant"
+   }
+  ],
+  "entries": [
+   "You ring a bell that isn't there. One creature you can see within range makes a Wisdom saving throw and takes {@damage 1d8} Necrotic damage if it fails. The bell is louder for the wounded: a creature below its {@variantrule Hit Points|XPHB} maximum takes {@damage 1d12} Necrotic damage in place of that."
+  ],
+  "higherLevel": [
+   {
+    "t": "entries",
+    "name": "Cantrip Upgrade",
+    "children": [
+     "The bell tolls again at levels 5 ({@damage 2d8} or {@damage 2d12}), 11 ({@damage 3d8} or {@damage 3d12}), and 17 ({@damage 4d8} or {@damage 4d12})."
+    ]
+   }
+  ],
+  "scalingDice": [
+   {
+    "label": "Necrotic damage",
+    "steps": [
+     {
+      "level": 1,
+      "dice": "1d8"
+     },
+     {
+      "level": 5,
+      "dice": "2d8"
+     },
+     {
+      "level": 11,
+      "dice": "3d8"
+     },
+     {
+      "level": 17,
+      "dice": "4d8"
+     }
+    ]
+   },
+   {
+    "label": "Necrotic damage to wounded creature",
+    "steps": [
+     {
+      "level": 1,
+      "dice": "1d12"
+     },
+     {
+      "level": 5,
+      "dice": "2d12"
+     },
+     {
+      "level": 11,
+      "dice": "3d12"
+     },
+     {
+      "level": 17,
+      "dice": "4d12"
+     }
+    ]
+   }
+  ],
+  "damageInflict": [
+   "necrotic"
+  ],
+  "savingThrow": [
+   "wisdom"
+  ],
+  "classes": [
+   {
+    "name": "Cleric",
+    "source": "XPHB"
+   },
+   {
+    "name": "Warlock",
+    "source": "XPHB"
+   },
+   {
+    "name": "Wizard",
+    "source": "XPHB"
+   },
+   {
+    "name": "Ringer",
+    "source": "Brew",
+    "definedIn": [
+     "Brew"
+    ]
+   }
+  ],
+  "subclasses": [
+   {
+    "class": "Fighter",
+    "classSource": "PHB",
+    "name": "Eldritch Knight",
+    "shortName": "Eldritch Knight",
+    "source": "PHB"
+   },
+   {
+    "class": "Rogue",
+    "classSource": "PHB",
+    "name": "Arcane Trickster",
+    "shortName": "Arcane Trickster",
+    "source": "PHB"
+   },
+   {
+    "class": "Bard",
+    "classSource": "XPHB",
+    "name": "College of Lore",
+    "shortName": "Lore",
+    "source": "XPHB"
+   },
+   {
+    "class": "Fighter",
+    "classSource": "XPHB",
+    "name": "Eldritch Knight",
+    "shortName": "Eldritch Knight",
+    "source": "XPHB"
+   },
+   {
+    "class": "Rogue",
+    "classSource": "XPHB",
+    "name": "Arcane Trickster",
+    "shortName": "Arcane Trickster",
+    "source": "XPHB"
+   }
+  ]
+ }
+}

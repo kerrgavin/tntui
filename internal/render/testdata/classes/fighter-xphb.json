@@ -1,0 +1,374 @@
+{
+ "body": {
+  "name": "Fighter",
+  "source": "XPHB",
+  "page": 90,
+  "subclassTitle": "Fighter Subclass",
+  "sidebar": [
+   {
+    "t": "entries",
+    "name": "Core Traits",
+    "children": [
+     "{@b Primary Ability:} Strength or Dexterity",
+     "{@b Hit Point Die:} {@dice 1d10|D10|Hit die} per Fighter level",
+     "{@b Hit Points at Level 1:} 10 + Con. modifier",
+     "{@b Hit Points per additional Fighter Level:} {@dice 1d10|D10|Hit die} + your Con. modifier, or, 6 + your Con. modifier",
+     "{@b Saving Throw Proficiencies:} Strength, Constitution",
+     "{@b Skill Proficiencies:} {@i Choose 2:} {@skill Acrobatics|XPHB}, {@skill Animal Handling|XPHB}, {@skill Athletics|XPHB}, {@skill History|XPHB}, {@skill Insight|XPHB}, {@skill Intimidation|XPHB}, {@skill Persuasion|XPHB}, {@skill Perception|XPHB}, or {@skill Survival|XPHB}.",
+     "{@b Weapon Proficiencies:} {@filter Simple|items|type=simple weapon} and {@filter Martial weapons|items|type=martial weapon}",
+     "{@b Armor Training:} {@filter Light|items|type=light armor}, {@filter Medium|items|type=medium armor}, and {@filter Heavy armor|items|type=heavy armor} and {@item shield|XPHB|Shields}",
+     "{@b Starting Equipment:} {@i Choose A, B, or C:} (A) {@item Chain Mail|XPHB}, {@item Greatsword|XPHB}, {@item Flail|XPHB}, 8 {@item Javelin|XPHB|Javelins}, {@item Dungeoneer's Pack|XPHB}, and 4 GP; (B) {@item Studded Leather Armor|XPHB}, {@item Scimitar|XPHB}, {@item Shortsword|XPHB}, {@item Longbow|XPHB}, {@item Arrows (20)|XPHB|20 Arrows}, {@item Quiver|XPHB}, {@item Dungeoneer's Pack|XPHB}, and 11 GP; or (C) 155 GP"
+    ]
+   },
+   {
+    "t": "entries",
+    "name": "Multiclassing",
+    "children": [
+     "To qualify for a new class, you must have a score of at least 13 in the primary ability of the new class and your current classes.",
+     "{@b Weapon Proficiencies:} {@filter Martial weapons|items|type=martial weapon}",
+     "{@b Armor Training:} {@filter Light|items|type=light armor} and {@filter Medium armor|items|type=medium armor} and {@item shield|XPHB|Shields}"
+    ]
+   }
+  ],
+  "table": [
+   {
+    "colLabels": [
+     "Second Wind",
+     "Weapon Mastery"
+    ],
+    "rows": [
+     [
+      "2",
+      "3"
+     ],
+     [
+      "2",
+      "3"
+     ],
+     [
+      "2",
+      "3"
+     ],
+     [
+      "3",
+      "4"
+     ],
+     [
+      "3",
+      "4"
+     ],
+     [
+      "3",
+      "4"
+     ],
+     [
+      "3",
+      "4"
+     ],
+     [
+      "3",
+      "4"
+     ],
+     [
+      "3",
+      "4"
+     ],
+     [
+      "4",
+      "5"
+     ],
+     [
+      "4",
+      "5"
+     ],
+     [
+      "4",
+      "5"
+     ],
+     [
+      "4",
+      "5"
+     ],
+     [
+      "4",
+      "5"
+     ],
+     [
+      "4",
+      "5"
+     ],
+     [
+      "4",
+      "6"
+     ],
+     [
+      "4",
+      "6"
+     ],
+     [
+      "4",
+      "6"
+     ],
+     [
+      "4",
+      "6"
+     ],
+     [
+      "4",
+      "6"
+     ]
+    ]
+   }
+  ],
+  "features": [
+   {
+    "name": "Fighting Style",
+    "level": 1,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Fighting Style|Fighter|XPHB|1",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Second Wind",
+    "level": 1,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Second Wind|Fighter|XPHB|1",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Weapon Mastery",
+    "level": 1,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Weapon Mastery|Fighter|XPHB|1",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Action Surge",
+    "level": 2,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Action Surge|Fighter|XPHB|2",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Tactical Mind",
+    "level": 2,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Tactical Mind|Fighter|XPHB|2",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Fighter Subclass",
+    "level": 3,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Fighter Subclass|Fighter|XPHB|3",
+     "Source": "XPHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 4,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|XPHB|4",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Extra Attack",
+    "level": 5,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Extra Attack|Fighter|XPHB|5",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Tactical Shift",
+    "level": 5,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Tactical Shift|Fighter|XPHB|5",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 6,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|XPHB|6",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Subclass Feature",
+    "level": 7,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Subclass Feature|Fighter|XPHB|7",
+     "Source": "XPHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 8,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|XPHB|8",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Indomitable",
+    "level": 9,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Indomitable|Fighter|XPHB|9",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Tactical Master",
+    "level": 9,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Tactical Master|Fighter|XPHB|9",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Subclass Feature",
+    "level": 10,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Subclass Feature|Fighter|XPHB|10",
+     "Source": "XPHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Two Extra Attacks",
+    "level": 11,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Two Extra Attacks|Fighter|XPHB|11",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 12,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|XPHB|12",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Indomitable",
+    "level": 13,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Indomitable|Fighter|XPHB|13",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Studied Attacks",
+    "level": 13,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Studied Attacks|Fighter|XPHB|13",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 14,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|XPHB|14",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Subclass Feature",
+    "level": 15,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Subclass Feature|Fighter|XPHB|15",
+     "Source": "XPHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Ability Score Improvement",
+    "level": 16,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Ability Score Improvement|Fighter|XPHB|16",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Action Surge",
+    "level": 17,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Action Surge|Fighter|XPHB|17",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Indomitable",
+    "level": 17,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Indomitable|Fighter|XPHB|17",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Subclass Feature",
+    "level": 18,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Subclass Feature|Fighter|XPHB|18",
+     "Source": "XPHB"
+    },
+    "gainSubclass": true
+   },
+   {
+    "name": "Epic Boon",
+    "level": 19,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Epic Boon|Fighter|XPHB|19",
+     "Source": "XPHB"
+    }
+   },
+   {
+    "name": "Three Extra Attacks",
+    "level": 20,
+    "ref": {
+     "Kind": "classfeature",
+     "Name": "Three Extra Attacks|Fighter|XPHB|20",
+     "Source": "XPHB"
+    }
+   }
+  ]
+ }
+}

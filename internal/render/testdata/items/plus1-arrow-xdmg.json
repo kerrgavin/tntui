@@ -1,0 +1,90 @@
+{
+  "row": {
+    "ID": 3,
+    "Kind": "item",
+    "Name": "+1 Arrow",
+    "Source": "XDMG",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 228,
+    "Edition": "one",
+    "SameAs": [
+      {
+        "Kind": "item",
+        "Name": "+1 Arrow",
+        "Source": "DMG"
+      }
+    ],
+    "Parents": [
+      {
+        "Kind": "magicvariant",
+        "Name": "+1 Ammunition",
+        "Source": "XDMG"
+      },
+      {
+        "Kind": "baseitem",
+        "Name": "Arrow",
+        "Source": "XPHB"
+      }
+    ],
+    "Facets": [
+      {
+        "Key": "attune",
+        "Values": [
+          "no"
+        ]
+      },
+      {
+        "Key": "flag",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "magic",
+        "Values": [
+          "magic"
+        ]
+      },
+      {
+        "Key": "rarity",
+        "Values": [
+          "uncommon"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "ammunition"
+        ]
+      },
+      {
+        "Key": "weight",
+        "Values": [
+          "0.05"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "+1 Arrow",
+    "source": "XDMG",
+    "page": 228,
+    "typeLine": "Ammunition ({@item Arrow|Xphb}), Uncommon",
+    "weight": "0.8 oz.",
+    "entries": [
+      "You have a +1 bonus to attack and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical.",
+      "Arrows are used with a weapon that has the ammunition property to make a ranged attack. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield.",
+      "Arrows are typically stored in a {@item Quiver|XPHB} (bought separately)."
+    ],
+    "lootTables": [
+      "Armaments - Uncommon|XDMG",
+      "Implements - Uncommon|XDMG"
+    ],
+    "rarity": "uncommon",
+    "types": [
+      "ammunition"
+    ],
+    "weightLb": 0.05
+  }
+}

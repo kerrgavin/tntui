@@ -1,0 +1,63 @@
+{
+  "row": {
+    "ID": 1480,
+    "Kind": "optionalfeature",
+    "Name": "Agonizing Blast",
+    "Source": "PHB",
+    "RefName": "",
+    "Aliases": null,
+    "Page": 110,
+    "Edition": "classic",
+    "SameAs": [
+      {
+        "Kind": "optionalfeature",
+        "Name": "Agonizing Blast",
+        "Source": "XPHB"
+      }
+    ],
+    "Parents": null,
+    "UpdatedAs": null,
+    "Facets": [
+      {
+        "Key": "class",
+        "Values": [
+          "warlock"
+        ]
+      },
+      {
+        "Key": "level",
+        "Values": [
+          "1"
+        ]
+      },
+      {
+        "Key": "prereq",
+        "Values": [
+          "Eldritch Blast"
+        ]
+      },
+      {
+        "Key": "type",
+        "Values": [
+          "invocation"
+        ]
+      },
+      {
+        "Key": "typename",
+        "Values": [
+          "Eldritch Invocation"
+        ]
+      }
+    ]
+  },
+  "body": {
+    "name": "Agonizing Blast",
+    "source": "PHB",
+    "page": 110,
+    "prerequisite": "Prerequisite: {@spell eldritch blast} cantrip",
+    "entries": [
+      "When you cast {@spell eldritch blast}, add your Charisma modifier to the damage it deals on a hit."
+    ],
+    "type": "Eldritch Invocation"
+  }
+}
