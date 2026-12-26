@@ -107,6 +107,10 @@ var homeRows = []homeRow{
 		about:   "Variant and optional rules, the actions in combat, senses and skills.",
 		filters: "k:action time:bonus · ruletype:optional · ability:dex",
 		keys:    "/ search"},
+	{key: "C", name: "characters", title: "Characters",
+		summary: "Your characters: sheet, builder and tracker",
+		about:   "Player characters, made step by step with either edition's rules and kept one to a file, so they're easy to share. The tracker keeps hit points, spell slots, limited uses and conditions; the sheet links to every spell, feature and item. :new character makes one.",
+		keys:    "n new · ctrl+e builder · U level up · - damage · + heal · s / S short and long rest · space uses one in the tracker"},
 	{key: "E", name: "encounters", title: "Encounters", noun: "encounters",
 		summary: "Your encounters, with every stat block",
 		kinds:   []model.Kind{model.KindEncounter},
@@ -167,7 +171,7 @@ func (h *Home) Aliases() []string { return []string{"welcome"} }
 
 var homeKeys = struct{ Open, Letter, Filter key.Binding }{
 	Open:   key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "open the screen chosen")),
-	Letter: key.NewBinding(key.WithKeys("m"), key.WithHelp("m s i c f p b o n r E t d", "open that screen at once (the letters in the menu)")),
+	Letter: key.NewBinding(key.WithKeys("m"), key.WithHelp("m s i c f p b o n r C E t l d", "open that screen at once (the letters in the menu)")),
 	Filter: key.NewBinding(key.WithKeys("/"), key.WithHelp("/", "filter the menu")),
 }
 
@@ -364,7 +368,7 @@ func (h *Home) allStats() map[string]*homeStats {
 	h.stats = map[string]*homeStats{}
 	byKind := map[model.Kind]*homeStats{}
 	for _, r := range homeRows {
-		if r.tool {
+		if r.tool || r.kinds == nil {
 			continue
 		}
 		st := &homeStats{byKind: map[model.Kind]int{}, byEdition: map[model.Edition]int{},

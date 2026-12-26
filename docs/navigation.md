@@ -6,7 +6,7 @@ entry's card beside it. A `:` command switches between screens, and the rest wor
 `tntui` opens on the home screen: a menu of the screens, with how many entries each holds in the
 books in use and, beside it, what the chosen one is for and how to search it.
 - `Enter` (or the screen's letter: `m` monsters, `s` spells, `i` items, `c` classes, `f` feats,
-  `p` species, `b` backgrounds, `o` options, `n` conditions, `r` rules, `E` your encounters,
+  `p` species, `b` backgrounds, `o` options, `n` conditions, `r` rules, `C` your characters, `E` your encounters,
   `t` encounter tables, `l` loot tables, `d` DM screen) opens it.
   `/` filters the menu. Under Tools, "New homebrew" starts `:new` and "Sources" opens `:sources`.
 - `:home` comes back from anywhere, on the screen you last chose; `Ctrl-o` also goes back.
@@ -34,7 +34,8 @@ In a screen such as monsters:
 **Contexts:** `:monsters` (`:mon`), `:spells` (`:sp`), `:items` (`:it`), `:classes` (`:cl`), `:feats`
 (`:ft`), `:species` (`:race`, `:spc`), `:backgrounds` (`:bg`), `:options` (`:opt`: invocations,
 maneuvers, metamagic, …), `:conditions` (`:co`), `:rules` (`:ru`), `:encounters` (`:enc`), `:tables` (`:tab`: encounter tables),
-`:loot` (`:treasure`, `:hoard`: loot tables), `:screen` (`:dm`) and `:home` (`:welcome`).
+`:loot` (`:treasure`, `:hoard`: loot tables), `:screen` (`:dm`), `:characters`
+(`:char`, `:pc`: see [Characters](characters.md)) and `:home` (`:welcome`).
 A unique prefix also works (`:cond`, `:spec`). Each context keeps its state while you are elsewhere.
 
 **Commands:**

@@ -1,0 +1,909 @@
+package contexts
+
+import (
+	"errors"
+	"fmt"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+
+	"charm.land/bubbles/v2/key"
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
+
+	"tntui/internal/body"
+	"tntui/internal/catalog"
+	"tntui/internal/character"
+	"tntui/internal/model"
+	"tntui/internal/render"
+	"tntui/internal/tui"
+)
+
+// Characters is the player character screen: the characters, what the
+// chosen one has left (hit points, slots, uses), and its sheet. The
+// builder (characterbuilder.go) takes the panes over while it's open.
+//
+// Every change is saved at once, so there's nothing to lose or confirm.
+type Characters struct {
+	env   *Env
+	store *character.Store
+	list  tui.Menu
+	play  tui.Menu
+	rows  []playRow
+
+	entry *character.Entry // chosen
+	sheet *character.Sheet
+	pager tui.Pager
+	doc   render.Doc
+	docW  int
+
+	prompt *linePrompt
+	picker *togglePicker
+	build  *builder
+}
+
+// CharacterKeys are the characters context's own bindings.
+var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, Back, Short, Long, Conditions, Counter key.Binding }{
+	In:         key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "list → tracker; on the sheet, follow the link chosen with ]")),
+	Out:        key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back one pane")),
+	New:        key.NewBinding(key.WithKeys("n"), key.WithHelp("n", "new character (:new character)")),
+	Edit:       key.NewBinding(key.WithKeys("ctrl+e"), key.WithHelp("ctrl+e", "open the builder on it (:edit) · :copy · :delete")),
+	Level:      key.NewBinding(key.WithKeys("U"), key.WithHelp("U", "level up, then choose what the level brings")),
+	Damage:     key.NewBinding(key.WithKeys("-"), key.WithHelp("- / +", "take damage / heal")),
+	Heal:       key.NewBinding(key.WithKeys("+", "=")),
+	Temp:       key.NewBinding(key.WithKeys("t"), key.WithHelp("t", "temporary hit points")),
+	Use:        key.NewBinding(key.WithKeys("space", "enter", "right", "l"), key.WithHelp("space, backspace", "in the tracker: use one / give one back")),
+	Back:       key.NewBinding(key.WithKeys("backspace", "left", "h")),
+	Short:      key.NewBinding(key.WithKeys("s"), key.WithHelp("s / S", "short rest / long rest")),
+	Long:       key.NewBinding(key.WithKeys("S")),
+	Conditions: key.NewBinding(key.WithKeys("c"), key.WithHelp("c", "conditions")),
+	Counter:    key.NewBinding(key.WithKeys("a"), key.WithHelp("a / x", "in the tracker: add a counter of your own / remove it")),
+}
+
+// NewCharacters returns the characters context. Files are first read when
+// it's shown.
+func NewCharacters(env *Env) *Characters {
+	c := &Characters{env: env, store: &character.Store{Dir: env.CharacterDir}}
+	c.list.Columns = []tui.Column{{Title: "Name", Min: 10}, {Title: "What", Min: 8, Hide: 26}, {Title: "Rules", Width: 5, Hide: 44}}
+	c.play.Columns = []tui.Column{{Title: "", Min: 12}, {Title: "", Width: 12, Right: true}}
+	return c
+}
+
+func (c *Characters) Name() string      { return "characters" }
+func (c *Characters) Aliases() []string { return []string{"char", "pc"} }
+
+func (c *Characters) Keys() []key.Binding {
+	if c.build != nil {
+		return builderKeys()
+	}
+	k := CharacterKeys
+	return []key.Binding{k.In, k.Out, k.New, k.Edit, k.Level, k.Damage, k.Temp, k.Use, k.Short, k.Conditions, k.Counter,
+		tui.ListKeys.Up, tui.ListKeys.Down, tui.LinkKeys.Next, tui.LinkKeys.Follow}
+}
+
+func (c *Characters) Layout() tui.Node {
+	c.sync()
+	if c.build != nil {
+		return c.build.layout()
+	}
+	title := "Character sheet"
+	if c.entry != nil {
+		title = c.entry.Title()
+	}
+	return tui.Row(
+		tui.Item{Size: tui.Size{Weight: 2, Min: 30}, Node: tui.Col(
+			tui.Item{Size: tui.Size{Weight: 1, Min: 5}, Node: tui.Pane{ID: "list", Title: "Characters"}},
+			tui.Item{Size: tui.Size{Weight: 2, Min: 8}, Node: tui.Pane{ID: "play", Title: "Tracker"}},
+		)},
+		tui.Item{Size: tui.Size{Weight: 4}, Node: tui.Pane{ID: "detail", Title: title}},
+	)
+}
+
+// sync reads files changed on disk and keeps a character chosen.
+func (c *Characters) sync() {
+	if c.store.Sync() || c.entry == nil {
+		c.choose(c.entry)
+	}
+}
+
+// choose shows e, or if it's gone the character in its place.
+func (c *Characters) choose(e *character.Entry) {
+	i := slices.Index(c.store.Entries, e)
+	if i < 0 {
+		c.build = nil
+		if i = max(min(c.list.Cursor, len(c.store.Entries)-1), 0); i < len(c.store.Entries) {
+			e = c.store.Entries[i]
+		} else {
+			e = nil
+		}
+	}
+	if e != c.entry {
+		c.pager.Top()
+		c.play.Cursor = 0
+	}
+	c.entry, c.list.Cursor = e, i
+	c.recompute()
+}
+
+// recompute works the sheet out again.
+func (c *Characters) recompute() {
+	c.sheet, c.docW = nil, 0
+	if c.entry != nil && c.entry.C != nil {
+		c.sheet = c.entry.C.Compute(c.env.Catalog)
+	} else {
+		c.build = nil
+	}
+	c.playRows()
+	if c.build != nil {
+		c.build.changed()
+	}
+}
+
+// save writes the chosen character and shows the result of the change.
+func (c *Characters) save() tea.Cmd {
+	err := c.store.Save(c.entry, c.env.Catalog)
+	c.choose(c.entry)
+	if err != nil {
+		return tui.Status(c.entry.Title() + ": " + err.Error())
+	}
+	return nil
+}
+
+func (c *Characters) CapturesInput() bool {
+	return c.prompt != nil || c.picker != nil || c.build != nil && c.build.filtering
+}
+
+// Refresh follows a change of editions or sources.
+func (c *Characters) Refresh() { c.recompute() }
+
+func (c *Characters) Focus(model.Ref) (tui.Context, tea.Cmd, bool) { return c, nil, false }
+
+type charactersState struct {
+	path         string
+	scroll, link int
+	row          int
+	step         string // the builder's; "" when it's closed
+}
+
+// Snapshot and Restore keep the character by its file, since a reload of
+// the packs makes a new context.
+func (c *Characters) Snapshot() tui.Snapshot {
+	st := charactersState{scroll: c.pager.Offset(), link: c.pager.LinkIndex(), row: c.play.Cursor}
+	title := "characters"
+	if c.entry != nil {
+		st.path, title = c.entry.Path, c.entry.Title()
+	}
+	if c.build != nil {
+		st.step = c.build.step().key
+	}
+	return tui.Snapshot{Title: title, State: st}
+}
+
+func (c *Characters) Restore(s tui.Snapshot) {
+	st, ok := s.State.(charactersState)
+	if !ok || st.path == "" {
+		return
+	}
+	c.sync()
+	for _, e := range c.store.Entries {
+		if e.Path == st.path {
+			c.choose(e)
+			c.play.Cursor = max(min(st.row, len(c.rows)-1), 0)
+			if st.step == "" {
+				c.build = nil
+			} else if c.sheet != nil {
+				c.build = newBuilder(c, st.step)
+			}
+			c.pager.ScrollTo(st.scroll)
+			c.pager.SetLinkIndex(st.link)
+		}
+	}
+}
+
+// TakesKey keeps q from quitting inside the builder, where it closes.
+func (c *Characters) TakesKey(k tea.KeyPressMsg, _ string) bool {
+	return c.build != nil && k.String() == "q"
+}
+
+func (c *Characters) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
+	k, ok := msg.(tea.KeyPressMsg)
+	if !ok {
+		return c, nil
+	}
+	c.sync()
+	return c, c.key(k, focus)
+}
+
+func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
+	if p := c.prompt; p != nil {
+		done, ok := p.key(k)
+		if !done {
+			return nil
+		}
+		c.prompt = nil
+		if ok {
+			return p.then(strings.TrimSpace(p.text))
+		}
+		return nil
+	}
+	if c.picker != nil {
+		if c.picker.key(k) {
+			c.picker = nil
+		}
+		return nil
+	}
+	if c.build != nil {
+		return c.build.key(k, focus)
+	}
+	keys := CharacterKeys
+	if key.Matches(k, keys.New) {
+		return c.New()
+	}
+	if c.entry == nil {
+		return nil
+	}
+	if focus == "list" {
+		n := len(c.store.Entries)
+		switch {
+		case key.Matches(k, tui.ListKeys.Down):
+			c.choose(c.store.Entries[min(c.list.Cursor+1, n-1)])
+			return nil
+		case key.Matches(k, tui.ListKeys.Up):
+			c.choose(c.store.Entries[max(c.list.Cursor-1, 0)])
+			return nil
+		case key.Matches(k, keys.In) && c.sheet != nil:
+			return tui.FocusPane("play")
+		}
+	}
+	if c.sheet == nil { // a file that can't be opened
+		return nil
+	}
+	switch {
+	case key.Matches(k, keys.Damage):
+		c.ask("Damage taken", "", func(n int) { c.sheet.Hurt(n) })
+		return nil
+	case key.Matches(k, keys.Heal):
+		c.ask("Hit points healed", "", func(n int) { c.sheet.Heal(n) })
+		return nil
+	case key.Matches(k, keys.Temp):
+		c.ask("Temporary hit points", "They don't add up: this replaces what's there.", func(n int) { c.entry.C.Play.TempHP = n })
+		return nil
+	case key.Matches(k, keys.Level):
+		return c.levelUp()
+	case key.Matches(k, keys.Short):
+		return c.shortRest()
+	case key.Matches(k, keys.Long):
+		c.prompt = &linePrompt{title: "Long rest?", help: "enter rests · esc cancels", then: func(string) tea.Cmd {
+			c.sheet.LongRest()
+			return tea.Batch(c.save(), tui.Status(c.entry.C.Name+" finished a long rest"))
+		}}
+		return nil
+	case key.Matches(k, keys.Conditions):
+		c.conditions()
+		return nil
+	}
+	switch focus {
+	case "play":
+		return c.playKey(k)
+	case "detail":
+		if key.Matches(k, keys.Out) {
+			return tui.FocusPane("play")
+		}
+		return c.pager.Update(k)
+	}
+	return nil
+}
+
+// ask prompts for a number and changes the character with it.
+func (c *Characters) ask(title, help string, do func(n int)) {
+	c.prompt = &linePrompt{title: title, help: help, then: func(s string) tea.Cmd {
+		n, err := strconv.Atoi(s)
+		if err != nil || n < 0 || n > 9999 {
+			return tui.Status("not a number: " + s)
+		}
+		do(n)
+		return c.save()
+	}}
+}
+
+// shortRest asks how many hit dice to spend, then what they rolled: dice
+// stay at the table.
+func (c *Characters) shortRest() tea.Cmd {
+	rest := func(dice, rolled int) tea.Cmd {
+		c.sheet.ShortRest(dice, rolled)
+		return tea.Batch(c.save(), tui.Status(c.entry.C.Name+" finished a short rest"))
+	}
+	left := c.sheet.HitDiceLeft()
+	c.prompt = &linePrompt{title: "Short rest: hit dice to spend", help: fmt.Sprintf("%d left · enter alone spends none", left), then: func(s string) tea.Cmd {
+		dice := 0
+		if s != "" {
+			var err error
+			if dice, err = strconv.Atoi(s); err != nil || dice < 0 || dice > left {
+				return tui.Status(fmt.Sprintf("hit dice to spend: 0 to %d", left))
+			}
+		}
+		if dice == 0 {
+			return rest(0, 0)
+		}
+		c.prompt = &linePrompt{title: fmt.Sprintf("Total rolled on %d hit dice", dice),
+			help: fmt.Sprintf("the dice alone; Constitution (%+d each) is added", c.sheet.Mods[character.Con]),
+			then: func(s string) tea.Cmd {
+				n, err := strconv.Atoi(s)
+				if err != nil || n < 0 || n > 9999 {
+					return tui.Status("not a number: " + s)
+				}
+				return rest(dice, n)
+			}}
+		return nil
+	}}
+	return nil
+}
+
+func (c *Characters) conditions() {
+	p := &togglePicker{title: "Conditions"}
+	ch := c.entry.C
+	for _, id := range c.env.optionsFor(ch.Edition(), false, model.KindCondition) {
+		ref := character.RefTo(character.BookRef(c.env.Catalog, id))
+		name := character.RefName(ref)
+		if name == "Exhaustion" {
+			continue // counted, in the tracker
+		}
+		p.names, p.on = append(p.names, name), append(p.on, hasName(ch.Play.Conditions, name))
+		p.refs = append(p.refs, ref)
+	}
+	p.toggle = func(i int) {
+		if name := p.names[i]; hasName(ch.Play.Conditions, name) {
+			ch.Play.Conditions = slices.DeleteFunc(ch.Play.Conditions, func(s string) bool { return character.RefName(s) == name })
+		} else {
+			ch.Play.Conditions = append(ch.Play.Conditions, p.refs[i])
+		}
+		c.save()
+	}
+	c.picker = p
+}
+
+func hasName(refs []string, name string) bool {
+	return slices.ContainsFunc(refs, func(s string) bool { return strings.EqualFold(character.RefName(s), name) })
+}
+
+// playRow is a line of the tracker.
+type playRow struct {
+	head, label, value string
+	use                func(n int) // uses n, or gives back
+	text               bool        // asks for text rather than counting
+	counter            int         // of the user's own counters, + 1
+}
+
+// playRows lists what the character can use up.
+func (c *Characters) playRows() {
+	c.rows = nil
+	if c.sheet == nil {
+		return
+	}
+	s, p := c.sheet, &c.entry.C.Play
+	add := func(r playRow) { c.rows = append(c.rows, r) }
+	hp := fmt.Sprintf("%d/%d", s.HP(), s.MaxHP)
+	if p.TempHP > 0 {
+		hp += fmt.Sprintf(" +%d", p.TempHP)
+	}
+	add(playRow{label: "Hit points", value: hp, use: func(n int) {
+		if n > 0 {
+			s.Hurt(n)
+		} else {
+			s.Heal(-n)
+		}
+	}})
+	if s.HP() == 0 && s.MaxHP > 0 || p.DeathSuccess+p.DeathFailure > 0 {
+		count := func(v *int) func(int) { return func(n int) { *v = max(min(*v+n, 3), 0) } }
+		add(playRow{label: "Death saves made", value: strings.Repeat("●", p.DeathSuccess) + strings.Repeat("○", 3-p.DeathSuccess), use: count(&p.DeathSuccess)})
+		add(playRow{label: "Death saves failed", value: strings.Repeat("●", p.DeathFailure) + strings.Repeat("○", 3-p.DeathFailure), use: count(&p.DeathFailure)})
+	}
+	for i, h := range s.HitDice {
+		add(playRow{label: "Hit dice (" + h.Key() + ")", value: render.SlotBoxes(h.Max, h.Used), use: func(n int) { s.UseHitDie(i, n) }})
+	}
+	head := "Spell slots"
+	for lv := 1; lv <= 9; lv++ {
+		if n := s.Slots[lv-1]; n > 0 {
+			add(playRow{head: head, label: "Level " + strconv.Itoa(lv), value: render.SlotBoxes(n, p.Slots[lv]), use: func(n int) { s.UseSlot(lv, n) }})
+			head = ""
+		}
+	}
+	if s.Pact > 0 {
+		add(playRow{head: head, label: "Pact, level " + strconv.Itoa(s.PactLvl), value: render.SlotBoxes(s.Pact, p.PactSlots), use: s.UsePact})
+	}
+	head = "Limited uses"
+	for i, u := range s.Uses {
+		r := playRow{head: head, label: u.Name, value: render.SlotBoxes(u.Max, u.Used), use: func(n int) { s.UseFeature(i, n) }}
+		for j, ct := range c.entry.C.Counters {
+			if ct.Name == u.Name {
+				r.counter = j + 1
+			}
+		}
+		add(r)
+		head = ""
+	}
+	yes := map[bool]string{true: "yes", false: "no"}
+	add(playRow{head: "State", label: map[bool]string{true: "Inspiration", false: "Heroic Inspiration"}[s.Edition == model.EditionClassic],
+		value: yes[p.Inspiration], use: func(n int) { p.Inspiration = n > 0 && !p.Inspiration }})
+	add(playRow{label: "Exhaustion", value: strconv.Itoa(p.Exhaustion), use: func(n int) { p.Exhaustion = max(min(p.Exhaustion+n, 6), 0) }})
+	conc := p.Concentrating
+	if conc == "" {
+		conc = "no"
+	}
+	add(playRow{label: "Concentrating", value: conc, text: true, use: func(n int) {
+		if n < 0 {
+			p.Concentrating = ""
+		}
+	}})
+	c.play.Cursor = max(min(c.play.Cursor, len(c.rows)-1), 0)
+}
+
+func (c *Characters) playKey(k tea.KeyPressMsg) tea.Cmd {
+	keys := CharacterKeys
+	if len(c.rows) == 0 {
+		return nil
+	}
+	r := c.rows[c.play.Cursor]
+	switch {
+	case key.Matches(k, tui.ListKeys.Down):
+		c.play.Cursor = min(c.play.Cursor+1, len(c.rows)-1)
+	case key.Matches(k, tui.ListKeys.Up):
+		c.play.Cursor = max(c.play.Cursor-1, 0)
+	case key.Matches(k, tui.ListKeys.Top), k.String() == "g":
+		c.play.Cursor = 0
+	case key.Matches(k, tui.ListKeys.Bottom):
+		c.play.Cursor = len(c.rows) - 1
+	case key.Matches(k, keys.Out):
+		return tui.FocusPane("list")
+	case key.Matches(k, keys.Use) && r.text:
+		c.prompt = &linePrompt{title: "Concentrating on", then: func(s string) tea.Cmd {
+			c.entry.C.Play.Concentrating = s
+			return c.save()
+		}}
+	case key.Matches(k, keys.Use):
+		r.use(1)
+		return c.save()
+	case key.Matches(k, keys.Back):
+		r.use(-1)
+		return c.save()
+	case key.Matches(k, keys.Counter):
+		c.addCounter()
+	case k.String() == "x":
+		if r.counter == 0 {
+			return tui.Status("only counters you added can be removed")
+		}
+		delete(c.entry.C.Play.Uses, r.label)
+		c.entry.C.Counters = slices.Delete(c.entry.C.Counters, r.counter-1, r.counter)
+		return c.save()
+	}
+	return nil
+}
+
+// addCounter asks for a limited use of the user's own: "Breath weapon 3 long".
+func (c *Characters) addCounter() {
+	c.prompt = &linePrompt{title: "New counter: name, uses, and the rest it comes back on",
+		help: "e.g. Breath Weapon 3 long · or short, or never", then: func(s string) tea.Cmd {
+			f := strings.Fields(s)
+			reset := character.ResetLong
+			if n := len(f); n > 0 {
+				word := true
+				switch strings.ToLower(f[n-1]) {
+				case "long":
+				case "short":
+					reset = character.ResetShort
+				case "never":
+					reset = character.ResetNone
+				default:
+					word = false
+				}
+				if word {
+					f = f[:n-1]
+				}
+			}
+			if len(f) < 2 {
+				return tui.Status("a counter needs a name and a number: Breath Weapon 3 long")
+			}
+			n, err := strconv.Atoi(f[len(f)-1])
+			if err != nil || n < 1 || n > 999 {
+				return tui.Status("not a number of uses: " + f[len(f)-1])
+			}
+			name := strings.Join(f[:len(f)-1], " ")
+			if slices.ContainsFunc(c.sheet.Uses, func(u character.Use) bool { return u.Name == name }) {
+				return tui.Status("there's already a " + name)
+			}
+			c.entry.C.Counters = append(c.entry.C.Counters, character.Counter{Name: name, Max: n, Reset: reset})
+			return c.save()
+		}}
+}
+
+// New asks for a name, makes the character and opens the builder on it.
+func (c *Characters) New() tea.Cmd {
+	if c.store.Dir == "" {
+		return tui.Status("no folder to keep characters in: set $TNTUI_CHARACTERS")
+	}
+	c.sync()
+	c.build, c.picker = nil, nil
+	c.prompt = &linePrompt{title: "New character: name", then: func(s string) tea.Cmd {
+		if s == "" {
+			return tui.Status("a character needs a name")
+		}
+		rules := "2024"
+		if c.env.Catalog.Edition() == model.EditionClassic {
+			rules = "2014"
+		}
+		e, err := c.store.Create(character.New(s, rules), c.env.Catalog)
+		if err != nil {
+			return tui.Status("not saved: " + err.Error())
+		}
+		c.choose(e)
+		c.build = newBuilder(c, "rules")
+		return tui.FocusPane("choices")
+	}}
+	return tui.Open(c.Name(), nil)
+}
+
+// command runs :edit, :copy and :delete here.
+func (c *Characters) command(what string) tea.Cmd {
+	if c.entry == nil {
+		return tui.Status("no character to " + what)
+	}
+	switch what {
+	case "edit":
+		if c.sheet == nil {
+			return tui.Status(c.entry.Err.Error())
+		}
+		if c.build == nil {
+			c.store.Backup(c.entry)
+			c.build = newBuilder(c, "rules")
+		}
+		return tui.FocusPane("steps")
+	case "copy":
+		if c.sheet == nil {
+			return tui.Status(c.entry.Err.Error())
+		}
+		data, err := c.entry.C.Encode(c.env.Catalog)
+		var ch *character.Character
+		if err == nil {
+			ch, err = character.Parse(data)
+		}
+		var e *character.Entry
+		if err == nil {
+			ch.Name += " (copy)"
+			e, err = c.store.Create(ch, c.env.Catalog)
+		}
+		if err != nil {
+			return tui.Status("not copied: " + err.Error())
+		}
+		c.choose(e)
+		return tui.Status("made " + ch.Name)
+	case "delete":
+		e := c.entry
+		c.prompt = &linePrompt{title: "Delete " + e.Title() + "? Type yes", help: "the file is kept, renamed to " + filepath.Base(e.Path) + ".deleted", then: func(s string) tea.Cmd {
+			if !strings.EqualFold(s, "yes") {
+				return tui.Status("not deleted")
+			}
+			if err := c.store.Delete(e); err != nil {
+				return tui.Status("not deleted: " + err.Error())
+			}
+			c.choose(nil)
+			return tui.Status(e.Title() + " deleted")
+		}}
+	}
+	return nil
+}
+
+// levelUp adds a level to the first class and opens the builder at the
+// first choice it brings.
+func (c *Characters) levelUp() tea.Cmd {
+	ch := c.entry.C
+	if len(ch.Classes) == 0 {
+		return tui.Status("choose a class first: ctrl+e")
+	}
+	if ch.TotalLevel() >= 20 {
+		return tui.Status(ch.Name + " is level 20 already")
+	}
+	if err := c.store.Backup(c.entry); err != nil {
+		return tui.Status("no backup made, so nothing changed: " + err.Error())
+	}
+	ch.Classes[0].Level++
+	if cmd := c.save(); cmd != nil {
+		return cmd
+	}
+	c.build = newBuilder(c, "hp")
+	return tea.Batch(tui.FocusPane("choices"), tui.Status(fmt.Sprintf("%s is level %d: n goes through the steps", ch.Name, ch.TotalLevel())))
+}
+
+func (c *Characters) View(pane string, w, h int, focused bool) string {
+	if c.build != nil {
+		return c.build.view(pane, w, h, focused)
+	}
+	switch pane {
+	case "list":
+		if c.store.Err != nil {
+			return "can't read " + c.store.Dir + ": " + c.store.Err.Error()
+		}
+		if len(c.store.Entries) == 0 {
+			return "No characters yet.\n\n" + filterLabel.Render(ansi.Truncate("n makes one", w, "…"))
+		}
+		c.list.Rows = nil
+		for _, e := range c.store.Entries {
+			if e.C == nil {
+				c.list.Rows = append(c.list.Rows, []string{e.Title(), "can't be opened", ""})
+				continue
+			}
+			c.list.Rows = append(c.list.Rows, []string{e.C.Name, e.C.Describe(), e.C.Rules})
+		}
+		return c.list.View(w, h, focused)
+	case "play":
+		c.play.Rows, c.play.Headings = nil, map[int]string{}
+		for i, r := range c.rows {
+			c.play.Rows = append(c.play.Rows, []string{r.label, r.value})
+			if r.head != "" {
+				c.play.Headings[i] = r.head
+			}
+		}
+		if len(c.rows) == 0 {
+			return ""
+		}
+		return c.play.View(w, h, focused)
+	case "detail":
+		return c.pager.View(c.sheetDoc(w), h)
+	}
+	return ""
+}
+
+// sheetDoc draws the sheet, or why there isn't one.
+func (c *Characters) sheetDoc(w int) render.Doc {
+	if c.docW == w {
+		return c.doc
+	}
+	c.docW = w
+	r := c.env.Renderer
+	switch {
+	case c.sheet != nil:
+		c.doc = r.CharacterSheet(c.sheet, c.env.sheetSpells(c.entry.C), w)
+	case c.entry != nil && c.entry.Err != nil:
+		text := c.entry.Path + " can't be opened: " + c.entry.Err.Error() + "."
+		if errors.Is(c.entry.Err, character.ErrNewer) {
+			text += " Update tntui to open it. The file is left as it is."
+		}
+		c.doc = render.Finish(render.Wrap([]render.Seg{{Text: text}}, w), r.Theme)
+	default:
+		text := "Characters are kept one to a file, in " + c.store.Dir + ". Copy a file there to add someone's character, or give yours to someone else."
+		if c.store.Dir == "" {
+			text = "There's no folder to keep characters in: set $TNTUI_CHARACTERS."
+		}
+		c.doc = render.Finish(render.Wrap([]render.Seg{{Text: text}}, w), r.Theme)
+	}
+	return c.doc
+}
+
+// sheetSpells reads what the sheet shows of the spells, by name.
+func (env *Env) sheetSpells(ch *character.Character) []render.SheetSpell {
+	var out []render.SheetSpell
+	for _, sp := range ch.Spells {
+		ref, err := model.ParseRef(model.KindSpell, sp.Spell)
+		if err != nil {
+			continue
+		}
+		x := render.SheetSpell{Name: ref.Name, Ref: ref, Level: character.SpellLevel(env.Catalog, sp.Spell), Unprepared: sp.Unprepared}
+		if id, ok := env.Catalog.Resolve(ref); ok {
+			var notes []string
+			for _, f := range env.Catalog.Entity(id).Row.Facet("flag") {
+				if f == "concentration" || f == "ritual" {
+					notes = append(notes, f[:1])
+				}
+			}
+			slices.Sort(notes)
+			x.Note = strings.ToUpper(strings.Join(notes, ", "))
+		}
+		out = append(out, x)
+	}
+	slices.SortStableFunc(out, func(a, b render.SheetSpell) int { return strings.Compare(a.Name, b.Name) })
+	return out
+}
+
+func (c *Characters) Overlay(w, h int) string {
+	switch {
+	case c.prompt != nil:
+		return c.prompt.view(w)
+	case c.picker != nil:
+		return c.picker.view(w, h)
+	}
+	return ""
+}
+
+// linePrompt asks for a line of text in a box.
+type linePrompt struct {
+	title, help, text string
+	then              func(string) tea.Cmd
+}
+
+// key handles a key: done when the prompt closes, ok when it was entered.
+func (p *linePrompt) key(k tea.KeyPressMsg) (done, ok bool) {
+	switch k.String() {
+	case "enter":
+		return true, true
+	case "esc":
+		return true, false
+	case "backspace":
+		_, n := utf8.DecodeLastRuneInString(p.text)
+		p.text = p.text[:len(p.text)-n]
+	case "ctrl+u":
+		p.text = ""
+	case "ctrl+w":
+		t := strings.TrimRight(p.text, " ")
+		p.text = t[:strings.LastIndex(t, " ")+1]
+	default:
+		p.text += k.Text
+	}
+	return false, false
+}
+
+func (p *linePrompt) view(w int) string {
+	maxW := max(min(w-4, 70), 10)
+	text := p.text
+	if over := ansi.StringWidth(text) - (maxW - 3); over > 0 { // keep the end, where typing is
+		text = ansi.TruncateLeft(text, over+1, "…")
+	}
+	lines := []string{pickTitle.Render(ansi.Truncate(p.title, maxW, "…")), "", "› " + text + "▏"}
+	if p.help != "" {
+		lines = append(lines, "", pickDim.Render(ansi.Truncate(p.help, maxW, "…")))
+	}
+	return pickBox.Render(strings.Join(lines, "\n"))
+}
+
+// togglePicker is a short list to turn on and off. Each change is applied
+// at once.
+type togglePicker struct {
+	title  string
+	names  []string
+	refs   []string
+	on     []bool
+	cursor int
+	toggle func(i int)
+}
+
+// key reports whether the picker closes.
+func (p *togglePicker) key(k tea.KeyPressMsg) bool {
+	switch {
+	case k.String() == "esc" || k.String() == "q" || len(p.names) == 0:
+		return true
+	case key.Matches(k, tui.ListKeys.Down):
+		p.cursor = min(p.cursor+1, len(p.names)-1)
+	case key.Matches(k, tui.ListKeys.Up):
+		p.cursor = max(p.cursor-1, 0)
+	case k.String() == "space" || k.String() == "enter":
+		p.on[p.cursor] = !p.on[p.cursor]
+		p.toggle(p.cursor)
+	}
+	return false
+}
+
+func (p *togglePicker) view(w, h int) string {
+	maxW := max(w-4, 10)
+	lines := []string{pickTitle.Render(p.title), ""}
+	room := max(h-7, 1)
+	from := max(min(p.cursor-room/2, len(p.names)-room), 0)
+	for i := from; i < min(from+room, len(p.names)); i++ {
+		mark := "[ ] "
+		if p.on[i] {
+			mark = "[x] "
+		}
+		l := ansi.Truncate(mark+p.names[i], maxW, "…")
+		if i == p.cursor {
+			l = pickSel.Render(l)
+		}
+		lines = append(lines, l)
+	}
+	lines = append(lines, "", pickDim.Render(ansi.Truncate("j/k move · space toggles · esc done", maxW, "…")))
+	return pickBox.Render(strings.Join(lines, "\n"))
+}
+
+// optionsFor lists the entries of a kind a character of an edition chooses
+// from, one per version group, by name. The books turned off in :sources
+// are left out, but the edition shown elsewhere doesn't matter: a 2014
+// character stays one. older adds the other edition's entries.
+func (env *Env) optionsFor(ed model.Edition, older bool, kinds ...model.Kind) []catalog.EntityID {
+	cat := env.Catalog
+	best := map[catalog.GroupID]catalog.EntityID{}
+	fits := func(id catalog.EntityID) bool {
+		row := &cat.Entity(id).Row
+		e := row.Edition
+		if e == model.EditionUnknown {
+			src, _ := cat.Source(row.Source)
+			e = src.Edition
+		}
+		return e == ed || e == model.EditionUnknown
+	}
+	for i := range cat.Entities {
+		id := catalog.EntityID(i)
+		row := &cat.Entities[i].Row
+		if !slices.Contains(kinds, row.Kind) || !cat.SourceEnabled(row.Source) {
+			continue
+		}
+		fit := fits(id)
+		if !fit && !older {
+			continue
+		}
+		g := cat.GroupOf(id)
+		if cur, ok := best[g]; ok && (fits(cur) && !fit || fits(cur) == fit && !cat.Prefer(id, cur)) {
+			continue
+		}
+		best[g] = id
+	}
+	out := make([]catalog.EntityID, 0, len(best))
+	for _, id := range best {
+		out = append(out, id)
+	}
+	slices.SortFunc(out, func(a, b catalog.EntityID) int {
+		if n := strings.Compare(cat.Entity(a).Row.Name, cat.Entity(b).Row.Name); n != 0 {
+			return n
+		}
+		return int(a) - int(b)
+	})
+	return out
+}
+
+// card renders an entry as its own screen does.
+func (env *Env) card(id catalog.EntityID, w int) render.Doc {
+	cat, r := env.Catalog, env.Renderer
+	var err error
+	switch row := &cat.Entity(id).Row; row.Kind {
+	case model.KindClass:
+		var b body.Class
+		if err = cat.Body(id, &b); err == nil {
+			return r.ClassOverview(&b, w)
+		}
+	case model.KindSubclass:
+		var b body.Subclass
+		if err = cat.Body(id, &b); err == nil {
+			var fs []render.FeatureText
+			for _, f := range b.Features {
+				ft := render.FeatureText{Name: f.Name, Level: f.Level, From: b.Name}
+				if fb, ok := character.Lookup[body.SubclassFeature](cat, f.Ref); ok {
+					ft.Entries = fb.Entries
+				}
+				fs = append(fs, ft)
+			}
+			doc, _ := r.Features(fs, true, w)
+			return doc
+		}
+	case model.KindSpecies:
+		var b body.Species
+		if err = cat.Body(id, &b); err == nil {
+			return r.SpeciesCard(&b, w)
+		}
+	case model.KindBackground:
+		var b body.Background
+		if err = cat.Body(id, &b); err == nil {
+			return r.BackgroundCard(&b, w)
+		}
+	case model.KindFeat:
+		var b body.Feat
+		if err = cat.Body(id, &b); err == nil {
+			return r.FeatCard(&b, w)
+		}
+	case model.KindOptionalFeature:
+		var b body.OptionalFeature
+		if err = cat.Body(id, &b); err == nil {
+			return r.OptionalFeatureCard(&b, w)
+		}
+	case model.KindSpell:
+		var b body.Spell
+		if err = cat.Body(id, &b); err == nil {
+			return r.SpellCard(&b, row.Edition, w)
+		}
+	case model.KindItem, model.KindBaseItem:
+		var b body.Item
+		if err = cat.Body(id, &b); err == nil {
+			return r.ItemCard(&b, w)
+		}
+	}
+	if err != nil {
+		return render.Doc{Lines: []string{"could not load: " + err.Error()}}
+	}
+	return render.Doc{}
+}

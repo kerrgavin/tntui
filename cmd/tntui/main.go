@@ -16,6 +16,7 @@ import (
 	"github.com/charmbracelet/colorprofile"
 
 	"tntui/internal/catalog"
+	"tntui/internal/character"
 	"tntui/internal/contexts"
 	"tntui/internal/settings"
 	"tntui/internal/tui"
@@ -31,6 +32,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	flags.SetOutput(stderr)
 	showVersion := flags.Bool("version", false, "print the version and exit")
 	packs := flags.String("packs", defaultPacks(), "directory of data packs (default: $TNTUI_PACKS, else ./packs, the installed packs or ./srd-packs)")
+	charDir, _ := character.DefaultDir()
+	chars := flags.String("characters", charDir, "directory of character files (default: $TNTUI_CHARACTERS, else characters in tntui's data folder)")
 	debug := flags.Bool("debug", false, "show load times and warnings in the status bar")
 	noColor := flags.Bool("no-color", false, "no colours, only bold and italic (as with $NO_COLOR)")
 	resetSettings := flags.Bool("reset-settings", false, "forget the remembered edition and sources (start from defaults)")
@@ -84,7 +87,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 			settings.Apply(cat, s) // before the search index is built
 		}
 		loadTime := time.Since(start)
-		env := contexts.NewEnv(cat)
+		newEnv := func(cat *catalog.Catalog) *contexts.Env {
+			env := contexts.NewEnv(cat)
+			env.CharacterDir = *chars
+			return env
+		}
+		env := newEnv(cat)
 		indexTime := time.Since(start) - loadTime
 		app := tui.New(contexts.Registry(env))
 		if pathErr == nil {
@@ -97,7 +105,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 			if err != nil {
 				return nil, err
 			}
-			return contexts.Registry(contexts.NewEnv(cat)), nil
+			return contexts.Registry(newEnv(cat)), nil
 		}
 		app.Watch = 2 * time.Second
 		if *debug {

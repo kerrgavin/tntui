@@ -45,10 +45,12 @@ It moves like vim, has a `:` command bar like k9s, and lays out panes for each k
   edition's rules.
 - **Use random tables.** Type the number you rolled on an encounter or treasure table, and the stat blocks or item cards of
   that row come up.
+- **Keep characters.** Build one step by step with 2014 or 2024 rules, then track its hit points, spell slots and limited uses.
+  Each is one small file, easy to share.
 - **Make homebrew.** Each kind of entry has a form shaped like its card: monsters, spells, items, classes and the rest.
   Change a book's entry, and your version takes its place.
 
-It's a reference, not a tracker or a virtual tabletop: dice, initiative and hit points stay at your table.
+It's not a virtual tabletop: apart from your characters' own sheets, dice, initiative and hit points stay at your table.
 
 ## Getting started
 
@@ -84,6 +86,7 @@ reference chapters, so those screens start out empty.
 | [Finding your way around](docs/navigation.md) | Screens, keys, classes, the DM screen, versions and editions |
 | [Search](docs/search.md) | The filters of every screen |
 | [Encounters and treasure](docs/encounters.md) | Encounters, encounter tables and loot tables |
+| [Characters](docs/characters.md) | Making, playing and sharing characters |
 | [Homebrew](docs/homebrew.md) | Making and changing entries |
 | [Packs](docs/packs.md) | Where content comes from: adding, building, importing and exporting |
 | [Development](docs/development.md) | Code layout, tests and speed targets |

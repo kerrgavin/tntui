@@ -1,0 +1,981 @@
+package character
+
+import (
+	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"tntui/internal/body"
+	"tntui/internal/catalog"
+	"tntui/internal/entries"
+	"tntui/internal/markup"
+	"tntui/internal/model"
+)
+
+// Sheet is what's worked out from a character.
+type Sheet struct {
+	C       *Character
+	Edition model.Edition
+	Level   int
+	PB      int
+	Scores  [6]int
+	Mods    [6]int
+	Saves   [6]Check
+	Skills  []Check // as Skills
+	Passive int     // Perception
+
+	MaxHP      int
+	AC         int
+	ACFrom     string // "Chain Mail, Shield"
+	Initiative int
+	Speed      int
+	Speeds     []string // other ways of moving: "fly"
+	Size       string
+	Darkvision int
+	Resist     []string
+	HitDice    []HitDie
+
+	Attacks []Attack
+	Casting []Casting
+	Slots   [9]int
+	Pact    int // pact slots, of level PactLevel
+	PactLvl int
+
+	Features []Feature
+	Uses     []Use
+
+	Armor, Weapons, Tools, Languages []string
+
+	Report Report
+	// Todo are the choices still to make; Notes what the numbers leave out.
+	Todo  []string
+	Notes []string
+}
+
+// Check is a d20 bonus. Prof is 1 for proficiency and 2 for expertise.
+type Check struct {
+	Name  string
+	Bonus int
+	Prof  int
+}
+
+// HitDie is the hit dice of one size.
+type HitDie struct {
+	Faces, Max, Used int
+}
+
+// Key is how Play.HitDice names it: "d10".
+func (h HitDie) Key() string { return "d" + strconv.Itoa(h.Faces) }
+
+// Attack is a weapon attack.
+type Attack struct {
+	Name   string
+	Ref    *model.Ref
+	Hit    int
+	Damage string // "1d8+3 slashing"
+	Note   string // properties and mastery
+}
+
+// Casting is a class's spellcasting.
+type Casting struct {
+	Class    string
+	Ability  int // -1 when unknown
+	DC, Hit  int
+	Cantrips int    // known; 0 if the class table doesn't say
+	Prepared int    // prepared or known
+	Label    string // "prepared" or "known"
+	MaxSpell int    // the highest spell level it has slots for
+}
+
+// Feature is a class, species or background feature, or a feat.
+type Feature struct {
+	Name  string
+	From  string
+	Level int // class level gained; 0 for the rest
+	Ref   *model.Ref
+}
+
+// When uses come back.
+const (
+	ResetShort = "short rest"
+	ResetLong  = "long rest"
+	// ResetOne comes back one at a time on a short rest, and whole on a
+	// long one.
+	ResetOne  = "one per short rest"
+	ResetNone = "never"
+)
+
+// Resets lists them.
+var Resets = []string{ResetShort, ResetLong, ResetOne, ResetNone}
+
+// Use is something with limited uses.
+type Use struct {
+	Name  string
+	Max   int
+	Used  int
+	Reset string
+}
+
+// loadedClass is a class of the character with its bodies, where found.
+type loadedClass struct {
+	Class
+	cls   *body.Class
+	sub   *body.Subclass
+	rules ClassRules
+	subID catalog.EntityID
+}
+
+// Lookup reads a body by reference; ok is false when it isn't loaded.
+func Lookup[T any](cat *catalog.Catalog, r model.Ref) (*T, bool) {
+	id, ok := cat.Linked(r)
+	if !ok {
+		return nil, false
+	}
+	b := new(T)
+	if cat.Body(id, b) != nil {
+		return nil, false
+	}
+	return b, true
+}
+
+// Compute works out the sheet. Whatever isn't in the packs loaded is left
+// out and listed in Report; it never fails.
+func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
+	s := &Sheet{C: c, Edition: c.Edition(), Level: c.TotalLevel(), Report: c.Check(cat)}
+	s.PB = 2 + max(s.Level-1, 0)/4
+	for i := range s.Scores {
+		s.Scores[i] = c.Score(i)
+		s.Mods[i] = Mod(s.Scores[i])
+	}
+	var classes []loadedClass
+	for i, cl := range c.Classes {
+		l := loadedClass{Class: cl}
+		if r, ok := ref(model.KindClass, cl.Class); ok {
+			if b, ok := Lookup[body.Class](cat, r); ok {
+				l.cls, l.rules = b, ReadClass(b, i == 0)
+				if l.HitDie == 0 {
+					l.HitDie = b.HitDie
+				}
+			}
+		}
+		if r, ok := cl.SubclassRef(); ok {
+			l.sub, _ = Lookup[body.Subclass](cat, r)
+		}
+		if l.HitDie == 0 {
+			l.HitDie = 8
+			s.Notes = append(s.Notes, RefName(cl.Class)+"'s hit die isn't known; d8 is used")
+		}
+		classes = append(classes, l)
+	}
+	s.features(cat, classes)
+	s.proficiencies(classes)
+	s.hitPoints(classes)
+	items := s.items(cat)
+	s.armorClass(items, classes)
+	s.attacks(items, classes)
+	s.casting(cat, classes)
+	s.uses(cat, classes)
+	s.adjust()
+	s.todo(cat, classes)
+	return s
+}
+
+func (s *Sheet) has(feature string) bool {
+	return slices.ContainsFunc(s.Features, func(f Feature) bool { return strings.EqualFold(f.Name, feature) })
+}
+
+// features lists what the character has, and reads the species.
+func (s *Sheet) features(cat *catalog.Catalog, classes []loadedClass) {
+	c := s.C
+	for _, l := range classes {
+		name := RefName(l.Class.Class)
+		if l.cls != nil {
+			for _, f := range l.cls.Features {
+				if f.Level <= l.Level && !(f.GainSubclass && l.Subclass != "") {
+					s.Features = append(s.Features, Feature{Name: f.Name, From: name, Level: f.Level, Ref: &f.Ref})
+				}
+			}
+		}
+		if l.sub != nil {
+			for _, f := range l.sub.Features {
+				if f.Level <= l.Level {
+					s.Features = append(s.Features, Feature{Name: f.Name, From: l.sub.Name, Level: f.Level, Ref: &f.Ref})
+				}
+			}
+		}
+	}
+	slices.SortStableFunc(s.Features, func(a, b Feature) int { return a.Level - b.Level })
+	s.Speed = 30
+	if r, ok := ref(model.KindSpecies, c.Species); ok {
+		if sp, ok := Lookup[body.Species](cat, r); ok {
+			if sp.Walk > 0 {
+				s.Speed = sp.Walk
+			}
+			s.Speeds, s.Darkvision, s.Resist = sp.SpeedModes, sp.Darkvision, sp.Resist
+			for i, z := range sp.Sizes {
+				if i > 0 {
+					s.Size += " or "
+				}
+				s.Size += sizeNames[z]
+			}
+			for _, t := range traits(sp.Entries) {
+				s.Features = append(s.Features, Feature{Name: t.Name, From: sp.Name, Ref: &r})
+			}
+		}
+	}
+	add := func(k model.Kind, refs []string, from string) {
+		for _, x := range refs {
+			if r, ok := ref(k, x); ok {
+				s.Features = append(s.Features, Feature{Name: r.Name, From: from, Ref: &r})
+			}
+		}
+	}
+	add(model.KindOptionalFeature, c.Options, "option")
+	add(model.KindFeat, c.Feats, "feat")
+}
+
+var sizeNames = map[string]string{"T": "Tiny", "S": "Small", "M": "Medium", "L": "Large"}
+
+// traits are the named entries of a species, inside its "Traits" if it has
+// that.
+func traits(ns entries.Nodes) []entries.Entries {
+	var out []entries.Entries
+	for _, n := range ns {
+		if e, ok := n.(entries.Entries); ok && e.Name != "" {
+			if e.Name == "Traits" {
+				out = append(out, traits(e.Children)...)
+			} else {
+				out = append(out, e)
+			}
+		}
+	}
+	return out
+}
+
+func (s *Sheet) proficiencies(classes []loadedClass) {
+	c := s.C
+	add := func(to *[]string, v ...string) {
+		for _, x := range v {
+			if x != "" && !slices.Contains(*to, x) {
+				*to = append(*to, x)
+			}
+		}
+	}
+	var saves [6]bool
+	for i, l := range classes {
+		add(&s.Armor, l.rules.Armor)
+		add(&s.Weapons, l.rules.Weapons)
+		add(&s.Tools, l.rules.Tools)
+		if i == 0 {
+			for _, a := range l.rules.Saves {
+				saves[a] = true
+			}
+		}
+	}
+	add(&s.Armor, c.Proficiencies.Armor...)
+	add(&s.Weapons, c.Proficiencies.Weapons...)
+	add(&s.Tools, c.Proficiencies.Tools...)
+	add(&s.Languages, c.Proficiencies.Languages...)
+	for _, a := range c.Saves {
+		if i := slices.Index(Abilities[:], strings.ToLower(a)); i >= 0 {
+			saves[i] = true
+		}
+	}
+	for i := range s.Saves {
+		s.Saves[i] = Check{Name: AbilityNames[i], Bonus: s.Mods[i]}
+		if saves[i] {
+			s.Saves[i].Bonus += s.PB
+			s.Saves[i].Prof = 1
+		}
+	}
+	jack := s.has("Jack of All Trades")
+	for _, k := range Skills {
+		ck := Check{Name: k.Name, Bonus: s.Mods[k.Ability], Prof: c.SkillLevel(k.Name)}
+		ck.Bonus += s.PB * ck.Prof
+		if ck.Prof == 0 && jack {
+			ck.Bonus += s.PB / 2
+		}
+		s.Skills = append(s.Skills, ck)
+		if k.Name == "Perception" {
+			s.Passive = 10 + ck.Bonus
+		}
+	}
+	s.Initiative = s.Mods[Dex]
+	if s.Edition == model.EditionClassic {
+		if jack {
+			s.Initiative += s.PB / 2 // an ability check, in 2014
+		}
+		if s.feat("Alert") {
+			s.Initiative += 5
+		}
+	} else if s.feat("Alert") {
+		s.Initiative += s.PB
+	}
+}
+
+// SkillLevel is 0, 1 for proficiency or 2 for expertise.
+func (c *Character) SkillLevel(name string) int {
+	is := func(s string) bool { return strings.EqualFold(s, name) }
+	switch {
+	case slices.ContainsFunc(c.Expertise, is):
+		return 2
+	case slices.ContainsFunc(c.Skills, is):
+		return 1
+	}
+	return 0
+}
+
+func (s *Sheet) feat(name string) bool {
+	return slices.ContainsFunc(s.C.Feats, func(f string) bool { return strings.EqualFold(RefName(f), name) })
+}
+
+// option reports a feat or optional feature, as fighting styles are either.
+func (s *Sheet) option(name string) bool {
+	return s.feat(name) || slices.ContainsFunc(s.C.Options, func(f string) bool { return strings.EqualFold(RefName(f), name) })
+}
+
+func (s *Sheet) hitPoints(classes []loadedClass) {
+	for i, l := range classes {
+		for lv := 1; lv <= l.Level; lv++ {
+			hp := l.HitDie/2 + 1
+			if i == 0 && lv == 1 {
+				hp = l.HitDie
+			} else if lv <= len(l.HP) && l.HP[lv-1] > 0 {
+				hp = l.HP[lv-1]
+			}
+			s.MaxHP += max(hp+s.Mods[Con], 1)
+		}
+		s.addHitDice(l.HitDie, l.Level)
+		if strings.Contains(l.Subclass, "Draconic") && strings.EqualFold(RefName(l.Class.Class), "sorcerer") {
+			s.MaxHP += l.Level // Draconic Resilience: 1 per sorcerer level in both editions
+		}
+	}
+	if s.has("Dwarven Toughness") {
+		s.MaxHP += s.Level
+	}
+	if s.feat("Tough") {
+		s.MaxHP += 2 * s.Level
+	}
+	for i := range s.HitDice {
+		h := &s.HitDice[i]
+		h.Used = clamp(s.C.Play.HitDice[h.Key()], 0, h.Max)
+	}
+}
+
+func (s *Sheet) addHitDice(faces, n int) {
+	for i := range s.HitDice {
+		if s.HitDice[i].Faces == faces {
+			s.HitDice[i].Max += n
+			return
+		}
+	}
+	s.HitDice = append(s.HitDice, HitDie{Faces: faces, Max: n})
+}
+
+// gear is a carried item with its body.
+type gear struct {
+	Item
+	b     *body.Item
+	ref   model.Ref
+	bonus int // of a magic weapon or armor: +1
+	text  string
+}
+
+func (g gear) is(t string) bool { return g.b != nil && slices.Contains(g.b.Types, t) }
+
+var (
+	plusRe      = regexp.MustCompile(`(?:^| )\+(\d)(?: |$|\))`)
+	attackPlus  = regexp.MustCompile(`\+(\d) bonus to (?:the )?attack (?:and damage )?rolls`)
+	acPlus      = regexp.MustCompile(`\+(\d) bonus to (?:AC|Armor Class|your AC)`)
+	acRe        = regexp.MustCompile(`^AC (\d+)( \+ Dex)?(?: \(max (\d+)\))?`)
+	shieldRe    = regexp.MustCompile(`^AC \+(\d+)`)
+	savesPlusRe = regexp.MustCompile(`\+(\d) bonus to (?:AC|Armor Class) and saving throws`)
+)
+
+// items reads the equipment in use. A magic item that needs attuning gives
+// nothing until it is.
+func (s *Sheet) items(cat *catalog.Catalog) []gear {
+	var out []gear
+	for _, it := range s.C.Equipment {
+		if !it.Equipped {
+			continue
+		}
+		g := gear{Item: it}
+		if r, ok := ref(model.KindItem, it.Item); ok {
+			g.ref = r
+			g.b, _ = Lookup[body.Item](cat, r)
+		}
+		if g.b != nil {
+			var b strings.Builder
+			for _, n := range g.b.Entries {
+				b.WriteString(nodeText(n))
+				b.WriteByte(' ')
+			}
+			g.text = b.String()
+			attuned := it.Attuned || g.b.Attunement == "" || g.b.Attunement == "optional"
+			if !attuned {
+				s.Notes = append(s.Notes, it.Label()+" isn't attuned, so its magic isn't counted")
+				g.text = ""
+			} else if m := plusRe.FindStringSubmatch(g.b.Name); m != nil {
+				g.bonus, _ = strconv.Atoi(m[1])
+			}
+		}
+		out = append(out, g)
+	}
+	return out
+}
+
+func number(re *regexp.Regexp, text string) int {
+	if m := re.FindStringSubmatch(text); m != nil {
+		n, _ := strconv.Atoi(m[1])
+		return n
+	}
+	return 0
+}
+
+func (s *Sheet) armorClass(items []gear, classes []loadedClass) {
+	dex := s.Mods[Dex]
+	var from []string
+	armored, shield, other := false, 0, 0
+	ac := 0
+	for _, g := range items {
+		if g.b == nil {
+			continue
+		}
+		dmg := markup.Plain(g.b.Damage)
+		kind := ""
+		for _, k := range []string{"light", "medium", "heavy"} {
+			if g.is(k + " armor") {
+				kind = k
+			}
+		}
+		switch m := acRe.FindStringSubmatch(dmg); {
+		case kind != "" && m != nil:
+			n, _ := strconv.Atoi(m[1])
+			if m[2] != "" {
+				d := dex
+				if m[3] != "" {
+					lim, _ := strconv.Atoi(m[3])
+					d = min(d, lim)
+				}
+				n += d
+			}
+			n += max(g.bonus, number(acPlus, g.text))
+			if !armored || n > ac {
+				ac = n
+			}
+			armored = true
+			from = append(from, g.Label())
+			if !armorProficient(s.Armor, kind) {
+				s.Notes = append(s.Notes, "not proficient with "+g.Label())
+			}
+		case g.is("shield"):
+			n := number(shieldRe, dmg) + max(g.bonus, number(acPlus, g.text))
+			shield = max(shield, n) // one shield counts
+			from = append(from, g.Label())
+			if !armorProficient(s.Armor, "shield") {
+				s.Notes = append(s.Notes, "not proficient with shields")
+			}
+		default:
+			if n := number(savesPlusRe, g.text); n > 0 { // rings and cloaks of protection
+				other += n
+				from = append(from, g.Label())
+				for i := range s.Saves {
+					s.Saves[i].Bonus += n
+				}
+			}
+		}
+	}
+	if !armored {
+		ac = 10 + dex
+		best := func(n int, name string) {
+			if n > ac {
+				ac, from = n, append([]string{name}, from...)
+			}
+		}
+		for _, l := range classes {
+			switch name := strings.ToLower(RefName(l.Class.Class)); {
+			case name == "barbarian" && s.has("Unarmored Defense"):
+				best(10+dex+s.Mods[Con], "Unarmored Defense")
+			case name == "monk" && s.has("Unarmored Defense") && shield == 0:
+				best(10+dex+s.Mods[Wis], "Unarmored Defense")
+			case name == "sorcerer" && strings.Contains(l.Subclass, "Draconic"):
+				if s.Edition == model.EditionClassic {
+					best(13+dex, "Draconic Resilience")
+				} else if l.Level >= 3 {
+					best(10+dex+s.Mods[Cha], "Draconic Resilience")
+				}
+			}
+		}
+		if len(from) == 0 || shield > 0 && len(from) == 1 {
+			from = append([]string{"unarmored"}, from...)
+		}
+	} else if s.option("Defense") {
+		other++
+		from = append(from, "Defense")
+	}
+	s.AC, s.ACFrom = ac+shield+other, strings.Join(from, ", ")
+}
+
+func (s *Sheet) attacks(items []gear, classes []loadedClass) {
+	monk := slices.ContainsFunc(classes, func(l loadedClass) bool { return strings.EqualFold(RefName(l.Class.Class), "monk") })
+	for _, g := range items {
+		if g.b == nil || g.b.Damage == "" || !g.is("melee weapon") && !g.is("ranged weapon") {
+			continue
+		}
+		props := strings.ToLower(markup.Plain(g.b.Properties))
+		mod := s.Mods[Str]
+		ranged := g.is("ranged weapon") && !hasProperty(props, "thrown")
+		switch {
+		case hasProperty(props, "finesse"), monk && g.is("melee weapon") && (g.is("simple weapon") || hasProperty(props, "light")):
+			mod = max(mod, s.Mods[Dex])
+		case ranged:
+			mod = s.Mods[Dex]
+		}
+		plus := max(g.bonus, number(attackPlus, g.text))
+		a := Attack{Name: g.Label(), Hit: mod + plus + s.C.Bonuses["attack"], Ref: &g.ref}
+		if weaponProficient(s.Weapons, g.b) {
+			a.Hit += s.PB
+		} else {
+			s.Notes = append(s.Notes, "not proficient with "+g.Label())
+		}
+		if ranged && s.option("Archery") {
+			a.Hit += 2
+		}
+		dmg := mod + plus + s.C.Bonuses["damage"]
+		a.Damage = damageWith(markup.Plain(g.b.Damage), dmg)
+		a.Note = markup.Plain(g.b.Properties)
+		if m := diceRe.FindString(a.Note); m != "" { // versatile
+			a.Note = strings.Replace(a.Note, m, m+signedOrNone(dmg), 1)
+		}
+		if g.b.Mastery != "" && s.has("Weapon Mastery") {
+			a.Note = strings.Trim(a.Note+" · mastery: "+markup.Plain(g.b.Mastery), " ·")
+		}
+		s.Attacks = append(s.Attacks, a)
+	}
+	un := Attack{Name: "Unarmed strike", Hit: s.Mods[Str] + s.PB, Damage: fmt.Sprintf("%d bludgeoning", max(1+s.Mods[Str], 0))}
+	if monk {
+		m := max(s.Mods[Str], s.Mods[Dex])
+		un.Hit = m + s.PB
+		for _, l := range classes {
+			if l.cls != nil && strings.EqualFold(l.cls.Name, "monk") {
+				if f := column(l.cls.Table, "martial arts"); f != nil && f(l.Level) != "" {
+					un.Damage = f(l.Level) + signedOrNone(m) + " bludgeoning"
+				}
+			}
+		}
+	}
+	s.Attacks = append(s.Attacks, un)
+}
+
+var diceRe = regexp.MustCompile(`\d+d\d+`)
+
+// damageWith adds a bonus to the dice of "1d8 slashing".
+func damageWith(text string, bonus int) string {
+	dice, rest, _ := strings.Cut(text, " ")
+	return strings.TrimSpace(dice + signedOrNone(bonus) + " " + strings.ToLower(rest))
+}
+
+func signedOrNone(n int) string {
+	if n == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%+d", n)
+}
+
+func (s *Sheet) casting(cat *catalog.Catalog, classes []loadedClass) {
+	var kinds []struct {
+		kind  string
+		level int
+	}
+	for _, l := range classes {
+		if l.cls == nil {
+			continue
+		}
+		kind, table := l.cls.Caster, l.cls.Table
+		if kind == "" && l.sub != nil && l.sub.Caster != "" {
+			kind, table = l.sub.Caster, l.sub.Table
+		}
+		if kind == "" {
+			continue
+		}
+		ca := Casting{Class: l.cls.Name, Ability: s.spellAbility(cat, l), Label: "prepared"}
+		if ca.Ability >= 0 {
+			ca.DC, ca.Hit = 8+s.PB+s.Mods[ca.Ability], s.PB+s.Mods[ca.Ability]
+		}
+		ca.Cantrips = columnInt(table, l.Level, "cantrips")
+		if ca.Prepared = columnInt(table, l.Level, "prepared spells", "spells prepared"); ca.Prepared == 0 {
+			if ca.Prepared = columnInt(table, l.Level, "spells known"); ca.Prepared > 0 {
+				ca.Label = "known"
+			}
+		}
+		if kind == "pact" {
+			s.Pact, s.PactLvl = pactSlots(l.Level)
+			ca.MaxSpell = s.PactLvl
+		} else {
+			own := slotTable[clamp(casterLevel(kind, l.Level, true), 0, 20)]
+			for i, n := range own {
+				if n > 0 {
+					ca.MaxSpell = i + 1
+				}
+			}
+			kinds = append(kinds, struct {
+				kind  string
+				level int
+			}{kind, l.Level})
+		}
+		if ca.Prepared == 0 && ca.Ability >= 0 && ca.MaxSpell > 0 { // the 2014 classes that prepare: level + modifier
+			lv := l.Level
+			if kind != "full" {
+				lv /= 2
+			}
+			ca.Prepared = max(lv+s.Mods[ca.Ability], 1)
+		}
+		s.Casting = append(s.Casting, ca)
+	}
+	total := 0
+	for _, k := range kinds {
+		total += casterLevel(k.kind, k.level, len(kinds) == 1)
+	}
+	s.Slots = slotTable[clamp(total, 0, 20)]
+}
+
+// spellAbility is what the class's own text names, else what the class is
+// known for; -1 if neither.
+func (s *Sheet) spellAbility(cat *catalog.Catalog, l loadedClass) int {
+	if a, ok := spellAbilities[strings.ToLower(l.cls.Name)]; ok {
+		return a
+	}
+	refs := l.cls.Features
+	if l.sub != nil {
+		refs = append(slices.Clip(refs), l.sub.Features...)
+	}
+	for _, f := range refs {
+		if f.Level > 3 || !strings.Contains(f.Name, "casting") && !strings.Contains(f.Name, "Magic") {
+			continue
+		}
+		b, ok := Lookup[body.ClassFeature](cat, f.Ref)
+		if !ok {
+			continue
+		}
+		for _, n := range b.Entries {
+			if m := spellAbilityRe.FindStringSubmatch(nodeText(n)); m != nil {
+				return slices.Index(AbilityNames[:], m[1])
+			}
+		}
+	}
+	s.Notes = append(s.Notes, l.cls.Name+"'s spellcasting ability isn't known: set the spell save DC and attack by hand")
+	return -1
+}
+
+var pbUses = regexp.MustCompile(`number of times equal to your Proficiency Bonus|number of times equal to your proficiency bonus`)
+
+// uses lists what's limited: from class table columns and the features the
+// books give in words, then traits and feats usable "a number of times
+// equal to your Proficiency Bonus", then the user's own counters.
+func (s *Sheet) uses(cat *catalog.Catalog, classes []loadedClass) {
+	one := s.Edition == model.EditionOne
+	pick := func(new, old string) string {
+		if one {
+			return new
+		}
+		return old
+	}
+	add := func(name string, n int, reset string) {
+		if n > 0 && !slices.ContainsFunc(s.Uses, func(u Use) bool { return u.Name == name }) {
+			s.Uses = append(s.Uses, Use{Name: name, Max: n, Reset: reset})
+		}
+	}
+	at := func(level int, steps ...int) int { // {from level, uses, from level, uses, …}
+		n := 0
+		for i := 0; i+1 < len(steps); i += 2 {
+			if level >= steps[i] {
+				n = steps[i+1]
+			}
+		}
+		return n
+	}
+	for _, l := range classes {
+		if l.cls == nil {
+			continue
+		}
+		for _, col := range []struct{ name, reset string }{
+			{"Rages", pick(ResetOne, ResetLong)}, {"Ki Points", ResetShort}, {"Focus Points", ResetShort},
+			{"Sorcery Points", ResetLong}, {"Second Wind", ResetOne}, {"Channel Divinity", ResetOne},
+			{"Wild Shape", ResetOne}, {"Favored Enemy", ResetLong},
+		} {
+			add(col.name, columnInt(l.cls.Table, l.Level, col.name), col.reset)
+		}
+		lv := l.Level
+		switch strings.ToLower(l.cls.Name) {
+		case "fighter":
+			add("Second Wind", 1, ResetShort)
+			add("Action Surge", at(lv, 2, 1, 17, 2), ResetShort)
+			add("Indomitable", at(lv, 9, 1, 13, 2, 17, 3), ResetLong)
+		case "bard":
+			reset := ResetLong
+			if lv >= 5 {
+				reset = ResetShort // Font of Inspiration
+			}
+			add("Bardic Inspiration", max(s.Mods[Cha], 1), reset)
+		case "cleric":
+			add("Channel Divinity", at(lv, 2, 1, 6, 2, 18, 3), ResetShort)
+		case "paladin":
+			add("Lay On Hands", 5*lv, ResetLong)
+			add("Channel Divinity", at(lv, 3, 1), ResetShort)
+			if !one {
+				add("Divine Sense", max(1+s.Mods[Cha], 1), ResetLong)
+			}
+		case "druid":
+			add("Wild Shape", at(lv, 2, 2), ResetShort)
+		case "wizard":
+			add("Arcane Recovery", 1, ResetLong)
+		}
+	}
+	fromText := func(name string, ns entries.Nodes) {
+		var b strings.Builder
+		for _, n := range ns {
+			b.WriteString(nodeText(n) + " ")
+		}
+		t := b.String()
+		if pbUses.MatchString(t) && strings.Contains(strings.ToLower(t), "long rest") {
+			add(name, s.PB, ResetLong)
+		}
+	}
+	if r, ok := ref(model.KindSpecies, s.C.Species); ok {
+		if sp, ok := Lookup[body.Species](cat, r); ok {
+			for _, t := range traits(sp.Entries) {
+				fromText(t.Name, t.Children)
+			}
+		}
+	}
+	for _, f := range s.C.Feats {
+		if r, ok := ref(model.KindFeat, f); ok {
+			if ft, ok := Lookup[body.Feat](cat, r); ok {
+				if ft.Name == "Lucky" {
+					add("Luck Points", map[bool]int{true: s.PB, false: 3}[one], ResetLong)
+				} else {
+					fromText(ft.Name, ft.Entries)
+				}
+			}
+		}
+	}
+	for _, ct := range s.C.Counters {
+		add(ct.Name, ct.Max, ct.Reset)
+	}
+	for i := range s.Uses {
+		s.Uses[i].Used = clamp(s.C.Play.Uses[s.Uses[i].Name], 0, s.Uses[i].Max)
+	}
+}
+
+// adjust applies the user's bonuses, then overrides.
+func (s *Sheet) adjust() {
+	apply := func(key string, v *int) {
+		*v += s.C.Bonuses[key]
+		if o, ok := s.C.Overrides[key]; ok {
+			*v = o
+		}
+	}
+	apply("ac", &s.AC)
+	apply("hp", &s.MaxHP)
+	s.MaxHP = max(s.MaxHP, min(s.Level, 1))
+	apply("initiative", &s.Initiative)
+	apply("speed", &s.Speed)
+	apply("passive-perception", &s.Passive)
+	for i := range s.Saves {
+		s.Saves[i].Bonus += s.C.Bonuses["saves"]
+	}
+	for i := range s.Casting {
+		apply("spell-dc", &s.Casting[i].DC)
+		apply("spell-attack", &s.Casting[i].Hit)
+	}
+	if n := s.C.Play.Exhaustion; n > 0 {
+		if s.Edition == model.EditionOne {
+			s.Notes = append(s.Notes, fmt.Sprintf("exhaustion %d: −%d to every d20 roll and −%d ft. speed, not counted above", n, 2*n, 5*n))
+		} else {
+			s.Notes = append(s.Notes, fmt.Sprintf("exhaustion %d: its effects aren't counted above", n))
+		}
+	}
+	attuned := 0
+	for _, it := range s.C.Equipment {
+		if it.Attuned {
+			attuned++
+		}
+	}
+	if attuned > 3 {
+		s.Notes = append(s.Notes, fmt.Sprintf("attuned to %d items; the usual limit is 3", attuned))
+	}
+}
+
+// HP is the current hit points.
+func (s *Sheet) HP() int { return max(s.MaxHP-s.C.Play.Damage, 0) }
+
+// Options lists the optional features the character's classes choose:
+// how many are known now, and their type codes.
+func (c *Character) OptionChoices(cat *catalog.Catalog) []OptionChoice {
+	var out []OptionChoice
+	for _, cl := range c.Classes {
+		var ops []body.OptionProgression
+		if r, ok := ref(model.KindClass, cl.Class); ok {
+			if b, ok := Lookup[body.Class](cat, r); ok {
+				ops = append(ops, b.Options...)
+			}
+		}
+		if r, ok := cl.SubclassRef(); ok {
+			if b, ok := Lookup[body.Subclass](cat, r); ok {
+				ops = append(ops, b.Options...)
+			}
+		}
+		for _, op := range ops {
+			if n := op.Known[clamp(cl.Level, 1, 20)-1]; n > 0 {
+				out = append(out, OptionChoice{Name: op.Name, Types: op.Types, Known: n, Level: cl.Level})
+			}
+		}
+	}
+	return out
+}
+
+// OptionChoice is a number of optional features to choose.
+type OptionChoice struct {
+	Name  string
+	Types []string
+	Known int
+	Level int // of the class
+}
+
+// todo lists the choices that look unfinished. They're reminders: nothing
+// is refused.
+func (s *Sheet) todo(cat *catalog.Catalog, classes []loadedClass) {
+	c := s.C
+	add := func(format string, args ...any) { s.Todo = append(s.Todo, fmt.Sprintf(format, args...)) }
+	if len(classes) == 0 {
+		add("choose a class")
+	}
+	for _, l := range classes {
+		if l.Subclass == "" && l.rules.SubclassLevel > 0 && l.Level >= l.rules.SubclassLevel {
+			add("choose a %s subclass", RefName(l.Class.Class))
+		}
+	}
+	if c.Species == "" {
+		add("choose a species")
+	}
+	if c.Background == "" {
+		add("choose a background")
+	}
+	if c.Abilities == (Scores{10, 10, 10, 10, 10, 10}) {
+		add("set the ability scores")
+	}
+	if c.Rules == "2024" && c.Background != "" && c.Origin.Total() < 3 {
+		add("add the background's ability increases (3 points)")
+	}
+	if len(classes) > 0 && classes[0].rules.SkillCount > 0 {
+		if want := classes[0].rules.SkillCount + len(BackgroundSkills(cat, c.Background)); len(c.Skills) < want {
+			add("choose skills: %d of %d", len(c.Skills), want)
+		}
+	}
+	for _, o := range c.OptionChoices(cat) {
+		if n := c.countOptions(cat, o.Types); n < o.Known {
+			add("%s: %d of %d chosen", o.Name, n, o.Known)
+		}
+	}
+	for _, ca := range s.Casting {
+		cantrips, spells := 0, 0
+		for _, sp := range c.Spells {
+			switch lv := SpellLevel(cat, sp.Spell); {
+			case lv == 0:
+				cantrips++
+			case lv > 0 && !sp.Unprepared:
+				spells++
+			}
+		}
+		if len(s.Casting) == 1 { // which class a spell is from isn't kept
+			if cantrips < ca.Cantrips {
+				add("choose cantrips: %d of %d", cantrips, ca.Cantrips)
+			}
+			if ca.MaxSpell > 0 && spells < ca.Prepared {
+				add("choose spells: %d of %d %s", spells, ca.Prepared, ca.Label)
+			}
+		}
+	}
+}
+
+func (c *Character) countOptions(cat *catalog.Catalog, types []string) int {
+	n := 0
+	for _, o := range c.Options {
+		r, ok := ref(model.KindOptionalFeature, o)
+		if !ok {
+			continue
+		}
+		if id, ok := cat.Resolve(r); ok {
+			for _, t := range cat.Entity(id).Row.Facet("ftype") {
+				if slices.ContainsFunc(types, func(x string) bool { return strings.EqualFold(x, t) }) {
+					n++
+					break
+				}
+			}
+		}
+	}
+	return n
+}
+
+// SpellLevel is a spell's level, or -1 when it isn't loaded.
+func SpellLevel(cat *catalog.Catalog, spell string) int {
+	if r, ok := ref(model.KindSpell, spell); ok {
+		if id, ok := cat.Resolve(r); ok {
+			if v := cat.Entity(id).Row.Facet("level"); len(v) > 0 {
+				if n, err := strconv.Atoi(v[0]); err == nil {
+					return n
+				}
+			}
+		}
+	}
+	return -1
+}
+
+// BackgroundSkills are the skills a background gives outright.
+func BackgroundSkills(cat *catalog.Catalog, background string) []string {
+	r, ok := ref(model.KindBackground, background)
+	if !ok {
+		return nil
+	}
+	b, ok := Lookup[body.Background](cat, r)
+	if !ok {
+		return nil
+	}
+	var out []string
+	for _, k := range Skills {
+		if slices.ContainsFunc(b.Skills, func(s string) bool { return strings.EqualFold(s, k.Name) }) {
+			out = append(out, k.Name)
+		}
+	}
+	return out
+}
+
+var increaseRe = regexp.MustCompile(`^(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) \+(\d)$`)
+
+// SpeciesIncreases are the ability increases a 2014 race gives: those that
+// are fixed, and the text when some are the player's to choose.
+func SpeciesIncreases(sp *body.Species) (fixed Scores, choose string) {
+	for _, n := range sp.Attributes {
+		it, ok := n.(entries.ListItem)
+		if !ok || !strings.HasPrefix(it.Name, "Ability Score") {
+			continue
+		}
+		var text []string
+		for _, ch := range it.Children {
+			text = append(text, nodeText(ch))
+		}
+		full := strings.Join(text, " ")
+		for _, part := range strings.Split(full, ";") {
+			if m := increaseRe.FindStringSubmatch(strings.TrimSpace(part)); m != nil {
+				n, _ := strconv.Atoi(m[2])
+				fixed[slices.Index(AbilityNames[:], m[1])] += n
+			} else {
+				choose = full
+			}
+		}
+	}
+	return fixed, choose
+}

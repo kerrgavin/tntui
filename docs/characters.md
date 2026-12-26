@@ -1,0 +1,81 @@
+# Characters
+
+`:characters` (`:char`, `:pc`, or `C` from the home screen) keeps player characters: a step-by-step builder, a sheet worked out
+from your packs, and a tracker for what gets used up in play. Dice stay at your table: type what you rolled.
+
+## Making one
+
+`n` (or `:new character` from anywhere) asks for a name and opens the builder. The steps are on the left, the step's choices
+beside them, and the card of the highlighted one on the right.
+
+| Key | Action |
+| --- | --- |
+| `n` / `N` | Next / previous step. Any order works |
+| `Enter` | Choose, and go on where there's a single answer |
+| `Space` | Turn a choice on or off: skills (`●` proficient, `◆` expertise), feats, options, spells |
+| `/` | Search the choices |
+| `o` | Also list the other edition's entries |
+| `p`, `a` | Spells: prepared or not; list every class's spells |
+| `h` `l`, `-` `+`, `J` `K`, `a` | Abilities: pick a column, change a score, swap two scores, fill in the standard array |
+| `-` `+`, `t`, `x` | Equipment: how many, attuned, remove. `Enter` equips |
+| `Esc`, `q` | Back to the steps, then the sheet |
+
+- **Every choice is saved when you make it.** There's no save key. Opening the builder on an existing character, or levelling
+  up, first copies its file to `<file>.bak`.
+- **Nothing is refused.** What looks unfinished is listed under "Still to do", on the builder and the sheet.
+- **2014 and 2024 rules** are set per character, whatever edition the other screens show.
+- `U` on the sheet levels up and opens the builder at hit points. `Ctrl-e` opens the builder at any time. `:copy` and
+  `:delete` work here too; a deleted character's file is kept, renamed to `<file>.deleted`.
+
+## In play
+
+| Key | Action |
+| --- | --- |
+| `-` / `+` | Take damage (temporary hit points go first) / heal |
+| `t` | Temporary hit points |
+| `Space` / `Backspace` | In the tracker: use one / give one back |
+| `s` / `S` | Short rest (asks for hit dice and what they rolled) / long rest |
+| `c` | Conditions |
+| `a` / `x` | In the tracker: add a counter of your own (`Breath Weapon 3 long`) / remove it |
+
+On the sheet, spells, features, feats and items are links: `]` then `Enter` opens the card, `Esc` comes back.
+
+## What's worked out, and what isn't
+
+Hit points, armor class, saves, skills, attacks, spell slots, save DCs and most classes' limited uses are worked out for you.
+Books describe most other effects in words only, so these need you:
+- **Other bonuses** from feats, features and items. The Details step has a line for each number: `+1` adds to it, `15` replaces it.
+  Counted already: Defense, Archery, Tough, Alert, Dwarven Toughness, Unarmored Defense, Draconic Resilience, magic weapons,
+  armor and shields, and items that give a bonus to AC and saving throws.
+- **Ability increases** from feats and levels go in the Levels column of the Abilities step.
+- **Proficiencies from a subclass, species or feat** go in the Details step.
+- **Starting equipment** isn't added; the class's and background's cards list it.
+- **Multiclassing** isn't in the builder yet. The file holds several classes, and the sheet adds them up.
+
+## Files and sharing
+
+Each character is one YAML file in `~/.local/share/tntui/characters` (`$XDG_DATA_HOME/tntui/characters`). `-characters DIR` or
+`$TNTUI_CHARACTERS` picks another folder. To share a character, send the file; copied into that folder, it's listed at the next
+key press. You can edit it by hand, even while tntui is running.
+
+The file begins with a header, so you (and tntui) can tell what it needs:
+
+```yaml
+format: tntui-character
+version: 1
+name: Tordek Ironfist
+summary: Dwarf Fighter 5
+level: 5
+rules: "2024"
+sources:
+  - id: XPHB
+    name: Player's Handbook (2024)
+```
+
+- **It holds references, not book text** (`Fighter|XPHB`), so it can be shared freely.
+- **Books you don't have:** the character still opens. The sheet names the missing books and entries, and works out the rest.
+  The SRD packs stand in for the books they cover.
+- **Homebrew** is marked `homebrew: true`. Whoever you share with needs the pack too: see
+  [Packs](packs.md#export-and-import).
+- **A newer `version`** than your tntui knows isn't opened or changed, and the sheet says to update.
+- **Top-level keys tntui doesn't know** are kept when it saves.
