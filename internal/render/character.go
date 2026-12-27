@@ -16,7 +16,7 @@ type SheetSpell struct {
 	Ref        model.Ref
 	Level      int // -1 when it isn't loaded
 	Unprepared bool
-	Note       string // "concentration, ritual"
+	Note       string // "C, R", "always prepared"
 }
 
 // CharacterSheet renders a character: what's missing or still to choose,
@@ -91,7 +91,11 @@ func (r *Renderer) CharacterSheet(s *character.Sheet, spells []SheetSpell, width
 		rule()
 	}
 	if len(s.Todo) > 0 {
-		labelled("Still to do:", strings.Join(s.Todo, " · "))
+		var todo []string
+		for _, t := range s.Todo {
+			todo = append(todo, t.Text)
+		}
+		labelled("Still to do:", strings.Join(todo, " · "))
 		rule()
 	}
 

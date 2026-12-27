@@ -33,6 +33,10 @@ type builder struct {
 	older     bool // list the other edition's entries too
 	all       bool // spells of every class
 	col       int  // of the ability grid
+	sort      int  // of equipment, in gearSorts
+
+	sub     *buildStep // a list opened from a step, shown in its place
+	subFrom int        // the step's row it was opened from
 
 	pager  tui.Pager
 	doc    render.Doc
@@ -45,6 +49,8 @@ type buildRow struct {
 	cells []string
 	id    catalog.EntityID
 	has   bool // id is set: there's a card
+	top   bool // among what's chosen, above the choices
+	stays bool // listed only there, so a search looks at it too
 	pick  func() tea.Cmd
 	keys  map[string]func() tea.Cmd
 }
@@ -86,8 +92,13 @@ func newBuilder(c *Characters, step string) *builder {
 
 func (b *builder) ch() *character.Character { return b.c.entry.C }
 func (b *builder) sheet() *character.Sheet  { return b.c.sheet }
-func (b *builder) step() buildStep          { return buildSteps[b.at] }
-func (b *builder) cat() *catalog.Catalog    { return b.c.env.Catalog }
+func (b *builder) step() buildStep {
+	if b.sub != nil {
+		return *b.sub
+	}
+	return buildSteps[b.at]
+}
+func (b *builder) cat() *catalog.Catalog { return b.c.env.Catalog }
 
 // changed lists the step again after the character changed.
 func (b *builder) changed() { b.rows, b.docFor = nil, "" }
@@ -95,7 +106,10 @@ func (b *builder) changed() { b.rows, b.docFor = nil, "" }
 // goTo opens a step.
 func (b *builder) goTo(i int) {
 	b.at = max(min(i, len(buildSteps)-1), 0)
-	b.filter, b.filtering, b.choices.Cursor, b.rows = "", false, 0, nil
+	b.filter, b.filtering, b.choices.Cursor, b.rows, b.sub = "", false, 0, nil, nil
+	if b.step().key != "equipment" {
+		b.sort = 0
+	}
 	b.pager.Top()
 	b.load()
 	for i, r := range b.rows { // on what's chosen, in steps with one answer
@@ -111,6 +125,7 @@ const (
 	markOff    = " "
 	markHalf   = "○" // a spell not prepared
 	markExpert = "◆"
+	markTodo   = "!" // a step with something still to choose
 )
 
 func mark(on bool) string {
@@ -128,7 +143,16 @@ func (b *builder) load() {
 	rows := b.step().rows(b)
 	if f := strings.ToLower(strings.TrimSpace(b.filter)); f != "" {
 		var starts, rest []buildRow
+		listed := map[string]bool{}
 		for _, r := range rows {
+			if !r.top && len(r.cells) > 1 {
+				listed[r.cells[1]] = true
+			}
+		}
+		for _, r := range rows {
+			if r.top && !r.stays && listed[r.cells[1]] { // it's marked among the choices
+				continue
+			}
 			text := strings.ToLower(strings.Join(r.cells, " "))
 			name := ""
 			if len(r.cells) > 1 {
@@ -241,8 +265,13 @@ func (b *builder) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 	case s == "esc" && b.filter != "":
 		b.filter, b.rows = "", nil
 		b.moveTo(0)
+	case s == "esc" && b.sub != nil:
+		b.closeSub()
 	case s == "esc":
 		return tui.FocusPane("steps")
+	case s == "f" && b.step().key == "equipment":
+		b.sort, b.rows = (b.sort+1)%len(gearSorts), nil
+		b.moveTo(0)
 	case key.Matches(k, tui.ListKeys.Down):
 		b.moveTo(b.choices.Cursor + 1)
 	case key.Matches(k, tui.ListKeys.Up):
@@ -311,13 +340,17 @@ func (b *builder) view(pane string, w, h int, focused bool) string {
 		b.steps.Rows, b.steps.Cursor = nil, b.at
 		for _, s := range buildSteps {
 			v := s.value(b)
-			b.steps.Rows = append(b.steps.Rows, []string{mark(v != ""), s.title, v})
+			m := mark(v != "")
+			if slices.ContainsFunc(b.sheet().Todo, func(t character.Todo) bool { return t.Step == s.key }) {
+				m = markTodo
+			}
+			b.steps.Rows = append(b.steps.Rows, []string{m, s.title, v})
 		}
 		list := b.steps.View(w, min(h, len(buildSteps)), focused)
 		if todo := b.sheet().Todo; len(todo) > 0 && h > len(buildSteps)+2 {
 			list += "\n\n" + pickTitle.Render("Still to do")
 			for _, t := range todo {
-				for _, l := range strings.Split(ansi.Wrap("· "+t, w, ""), "\n") {
+				for _, l := range strings.Split(ansi.Wrap("· "+t.Text, w, ""), "\n") {
 					list += "\n" + filterLabel.Render(l)
 				}
 			}
@@ -329,6 +362,11 @@ func (b *builder) view(pane string, w, h int, focused bool) string {
 		if t := st.help(b); t != "" {
 			top = strings.Split(ansi.Wrap(t, w, ""), "\n")
 		}
+		for _, t := range b.sheet().Todo {
+			if t.Step == st.key {
+				top = append(top, pickTitle.Render(ansi.Truncate(markTodo+" "+t.Text, w, "…")))
+			}
+		}
 		if b.filtering || b.filter != "" {
 			f := "/" + b.filter
 			if b.filtering {
@@ -339,14 +377,17 @@ func (b *builder) view(pane string, w, h int, focused bool) string {
 		if len(top) > 0 {
 			top = append(top, "")
 		}
-		hint := filterLabel.Render(ansi.Truncate(st.hint+" · n next step", w, "…"))
+		hint := filterLabel.Render(ansi.Truncate(st.hint, w, "…"))
+		if b.sub == nil {
+			hint = filterLabel.Render(ansi.Truncate(st.hint+" · n next step", w, "…"))
+		}
 		room := h - len(top) - 2
 		if room < 3 {
 			top, room = nil, h-2
 		}
 		body := filterLabel.Render("nothing here")
 		if len(b.rows) > 0 {
-			b.choices.Columns = []tui.Column{{Title: "", Width: 1}, {Title: "", Min: 14}, {Title: "", Width: 9, Hide: 36}, {Title: "", Width: 9, Hide: 46}}
+			b.choices.Columns = []tui.Column{{Title: "", Width: 1}, {Title: "", Min: 14}, {Title: "", Width: 10, Hide: 38}, {Title: "", Width: 10, Hide: 48}}
 			if st.key == "abilities" {
 				b.choices.Columns = []tui.Column{{Width: 1}, {Min: 4}, {Width: 5, Right: true}, {Width: 6, Right: true}, {Width: 6, Right: true}, {Width: 9, Right: true}}
 			} else if st.key == "details" || st.key == "hp" {
@@ -381,8 +422,26 @@ func (b *builder) view(pane string, w, h int, focused bool) string {
 	return ""
 }
 
-// commit saves a change.
-func (b *builder) commit() tea.Cmd { return b.c.save() }
+// commit saves a change, and keeps the cursor on the row it's on though
+// rows may have come or gone above it.
+func (b *builder) commit() tea.Cmd {
+	var was buildRow
+	if b.choices.Cursor < len(b.rows) {
+		was = b.rows[b.choices.Cursor]
+	}
+	cmd := b.c.save()
+	if b.c.build != b || len(was.cells) < 2 {
+		return cmd
+	}
+	b.load()
+	at := slices.IndexFunc(b.rows, func(r buildRow) bool {
+		return r.top == was.top && r.has == was.has && r.id == was.id && len(r.cells) > 1 && r.cells[1] == was.cells[1]
+	})
+	if at >= 0 {
+		b.choices.Cursor = at
+	}
+	return cmd
+}
 
 // ref is an entry's reference as files keep it.
 func (b *builder) ref(id catalog.EntityID) string {
@@ -489,7 +548,11 @@ func init() { // the steps refer to the builder, which lists them
 			return ""
 		}, rows: levelRows},
 		{key: "hp", title: "Hit points", hint: "enter types a roll · x takes the average", help: func(b *builder) string {
-			return "Each level gives the average unless you type what you rolled. Constitution is added for you."
+			t := "Each level gives the average unless you type what you rolled. Constitution is added for you."
+			if g := b.gains(); g != "" {
+				t += fmt.Sprintf(" Level %d brings: %s.", b.ch().Classes[0].Level, g)
+			}
+			return t
 		}, value: func(b *builder) string {
 			if len(b.ch().Classes) == 0 {
 				return ""
@@ -524,20 +587,9 @@ func init() { // the steps refer to the builder, which lists them
 			}, rows: abilityRows},
 		{key: "skills", title: "Skills", hint: "space: proficient ●, expertise ◆, neither", help: skillHelp,
 			value: func(b *builder) string { return strings.Join(b.ch().Skills, ", ") }, rows: skillRows},
-		{key: "feats", title: "Feats", hint: "space on/off · / searches", help: func(b *builder) string {
-			if n := b.improvements(); n > 0 {
-				return fmt.Sprintf("Its levels have given %d ability score improvement(s): for each, a feat here or +2 under Abilities.", n)
-			}
-			return "A feat's ability increase goes in the Levels column under Abilities."
-		}, value: func(b *builder) string { return names(b.ch().Feats) }, rows: func(b *builder) []buildRow {
-			return b.toggles(model.KindFeat, b.options(model.KindFeat), &b.ch().Feats, func(id catalog.EntityID) string {
-				if v := b.cat().Entity(id).Row.Facet("category"); len(v) > 0 && v[0] != "other" {
-					return v[0]
-				}
-				return ""
-			})
-		}},
-		{key: "options", title: "Options", hint: "space on/off · / searches", help: func(b *builder) string {
+		{key: "feats", title: "Feats", hint: "space on/off · + again · / searches", help: featHelp,
+			value: func(b *builder) string { return names(b.ch().Feats) }, rows: featRows},
+		{key: "options", title: "Options", hint: "space on/off · + again · / searches", help: func(b *builder) string {
 			if len(b.ch().OptionChoices(b.cat())) == 0 {
 				return "Nothing to choose at this level: invocations, maneuvers, metamagic and the like show up here."
 			}
@@ -551,9 +603,7 @@ func init() { // the steps refer to the builder, which lists them
 				}
 				return strings.Join(out, ", ")
 			}, rows: spellRows},
-		{key: "equipment", title: "Equipment", hint: "enter adds, or equips ● · -/+ how many · t attune · x remove", help: func(b *builder) string {
-			return "/ finds something to add. Armor and weapons count once they're equipped."
-		}, value: func(b *builder) string {
+		{key: "equipment", title: "Equipment", hint: "enter adds, or equips ● · f kind · -/+ how many · t attune · x remove", help: equipmentHelp, value: func(b *builder) string {
 			var out []string
 			for _, it := range b.ch().Equipment {
 				out = append(out, it.Label())
@@ -561,7 +611,7 @@ func init() { // the steps refer to the builder, which lists them
 			return strings.Join(out, ", ")
 		}, rows: equipmentRows},
 		{key: "details", title: "Details", hint: "enter edits · x clears", help: func(*builder) string {
-			return "For the numbers at the end, +1 adds to what's worked out and 15 replaces it."
+			return "Enter opens a list or asks for text. For the numbers at the end, +1 adds to what's worked out and 15 replaces it."
 		}, value: func(b *builder) string { return b.ch().Alignment }, rows: detailRows},
 	}
 }
@@ -576,6 +626,7 @@ func rulesRows(b *builder) []buildRow {
 		out = append(out, buildRow{cells: []string{mark(b.ch().Rules == r.rules), r.name}, pick: func() tea.Cmd {
 			if b.ch().Rules != r.rules {
 				b.ch().Rules = r.rules
+				b.toEdition()
 				b.originIncreases()
 			}
 			return b.commit()
@@ -608,7 +659,7 @@ func (b *builder) species() (*body.Species, bool) {
 func classRows(b *builder) []buildRow {
 	ids := slices.DeleteFunc(b.options(model.KindClass), func(id catalog.EntityID) bool { return b.facetHas(id, "flag", "sidekick") })
 	cl, _ := b.firstClass()
-	return b.single(model.KindClass, ids, cl.Class, func(id catalog.EntityID) {
+	rows := b.single(model.KindClass, ids, cl.Class, func(id catalog.EntityID) {
 		c := b.ch()
 		hd := 0
 		if v := b.cat().Entity(id).Row.Facet("hd"); len(v) > 0 {
@@ -621,8 +672,14 @@ func classRows(b *builder) []buildRow {
 			c.Classes[0] = next
 			// The old class's skills go; the background's stay.
 			c.Skills, c.Expertise = character.BackgroundSkills(b.cat(), c.Background), nil
+			for _, s := range b.speciesSkills(c.Species) {
+				if !slices.Contains(c.Skills, s) {
+					c.Skills = append(c.Skills, s)
+				}
+			}
 		}
 	})
+	return b.withNow(model.KindClass, cl.Class, rows, func() { b.ch().Classes = b.ch().Classes[1:] })
 }
 
 func levelRows(b *builder) []buildRow {
@@ -771,25 +828,55 @@ func subclassRows(b *builder) []buildRow {
 			keys: map[string]func() tea.Cmd{"x": clear},
 			pick: func() tea.Cmd { b.ch().Classes[0].Subclass = b.ref(id); return b.commit() }})
 	}
-	return out
+	return b.withSubclass(cl, out, clear)
+}
+
+// withSubclass puts the subclass first when the list lacks it.
+func (b *builder) withSubclass(cl character.Class, rows []buildRow, clear func() tea.Cmd) []buildRow {
+	rows = b.withNow(model.KindSubclass, cl.Subclass, rows, func() { clear() })
+	if len(rows) > 0 && rows[0].top {
+		if r, ok := cl.SubclassRef(); ok {
+			if id, ok := b.cat().Resolve(r); ok {
+				rows[0].id, rows[0].has, rows[0].cells[2] = id, true, b.badge(id)
+			}
+		}
+	}
+	return rows
 }
 
 func speciesRows(b *builder) []buildRow {
 	ids := slices.DeleteFunc(b.options(model.KindSpecies), func(id catalog.EntityID) bool { return b.facetHas(id, "flag", "base") })
-	return b.single(model.KindSpecies, ids, b.ch().Species, func(id catalog.EntityID) {
-		b.ch().Species = b.ref(id)
+	rows := b.single(model.KindSpecies, ids, b.ch().Species, func(id catalog.EntityID) {
+		c := b.ch()
+		bg := character.BackgroundSkills(b.cat(), c.Background)
+		for _, s := range b.speciesSkills(c.Species) {
+			if !slices.Contains(bg, s) {
+				c.Skills, c.Expertise = without(c.Skills, s), without(c.Expertise, s)
+			}
+		}
+		c.Species = b.ref(id)
+		for _, s := range b.speciesSkills(c.Species) {
+			if !slices.Contains(c.Skills, s) {
+				c.Skills = append(c.Skills, s)
+			}
+		}
 		if b.ch().Rules == "2014" {
 			b.originIncreases()
 		}
 	})
+	return b.withNow(model.KindSpecies, b.ch().Species, rows, func() { b.ch().Species = "" })
 }
 
 func backgroundRows(b *builder) []buildRow {
-	return b.single(model.KindBackground, b.options(model.KindBackground), b.ch().Background, func(id catalog.EntityID) {
+	rows := b.single(model.KindBackground, b.options(model.KindBackground), b.ch().Background, func(id catalog.EntityID) {
 		c := b.ch()
 		old := c.Background
 		oldTools, oldFeats := b.backgroundGives(old)
+		sp := b.speciesSkills(c.Species)
 		for _, s := range character.BackgroundSkills(b.cat(), old) {
+			if slices.Contains(sp, s) {
+				continue
+			}
 			c.Skills = without(c.Skills, s)
 			c.Expertise = without(c.Expertise, s)
 		}
@@ -815,6 +902,7 @@ func backgroundRows(b *builder) []buildRow {
 			c.Origin = character.Scores{}
 		}
 	})
+	return b.withNow(model.KindBackground, b.ch().Background, rows, func() { b.ch().Background = "" })
 }
 
 func without(list []string, v string) []string {
@@ -961,9 +1049,20 @@ func skillHelp(b *builder) string {
 	if len(r.SkillFrom) > 0 {
 		from = strings.Join(r.SkillFrom, ", ")
 	}
-	t := fmt.Sprintf("%s: choose %d from %s.", cb.Name, r.SkillCount, from)
+	n := b.sheet().SkillBudget(b.cat())
+	t := fmt.Sprintf("%s in all. %s: choose %d from %s.", have(n), cb.Name, r.SkillCount, from)
 	if bg := character.BackgroundSkills(b.cat(), b.ch().Background); len(bg) > 0 {
 		t += " Background: " + strings.Join(bg, ", ") + "."
+	}
+	sp := b.ch().SpeciesOf(b.cat())
+	if len(sp.Skills) > 0 {
+		t += " Species: " + strings.Join(sp.Skills, ", ") + "."
+	}
+	if sp.SkillChoices > 0 {
+		t += fmt.Sprintf(" Species: %d more, see its card.", sp.SkillChoices)
+	}
+	if e := b.sheet().ExpertiseBudget(); e.Want > 0 {
+		t += " Expertise: " + have(e) + "."
 	}
 	return t
 }
@@ -974,13 +1073,15 @@ func skillRows(b *builder) []buildRow {
 	if _, cb := b.firstClass(); cb != nil {
 		from = character.ReadClass(cb, true).SkillFrom
 	}
-	bg := character.BackgroundSkills(b.cat(), c.Background)
+	bg, sp := character.BackgroundSkills(b.cat(), c.Background), b.speciesSkills(c.Species)
 	var out []buildRow
 	for i, k := range character.Skills {
 		lv := c.SkillLevel(k.Name)
 		src := ""
 		if slices.Contains(bg, k.Name) {
 			src = "backgr."
+		} else if slices.Contains(sp, k.Name) {
+			src = "species"
 		} else if slices.Contains(from, k.Name) {
 			src = "class"
 		}
@@ -1001,44 +1102,22 @@ func skillRows(b *builder) []buildRow {
 	return out
 }
 
-func optionRows(b *builder) []buildRow {
-	var out []buildRow
-	all := b.options(model.KindOptionalFeature)
-	for _, o := range b.ch().OptionChoices(b.cat()) {
-		var ids []catalog.EntityID
-		for _, id := range all {
-			row := &b.cat().Entity(id).Row
-			if lv := row.Facet("level"); len(lv) > 0 && atoi(lv[0]) > o.Level {
-				continue
-			}
-			if slices.ContainsFunc(o.Types, func(t string) bool { return slices.Contains(row.Facet("ftype"), strings.ToLower(t)) }) {
-				ids = append(ids, id)
-			}
-		}
-		rows := b.toggles(model.KindOptionalFeature, ids, &b.ch().Options, nil)
-		n := 0
-		for _, r := range rows {
-			if r.cells[0] == markOn {
-				n++
-			}
-		}
-		if len(rows) > 0 {
-			rows[0].head = fmt.Sprintf("%s: %d of %d", o.Name, n, o.Known)
-		}
-		out = append(out, rows...)
-	}
-	return out
-}
-
 func spellHelp(b *builder) string {
 	var out []string
 	for _, ca := range b.sheet().Casting {
 		t := ca.Class + ":"
+		cantrips, spells, _ := b.sheet().SpellBudget(b.cat(), ca)
+		if len(b.sheet().Casting) > 1 { // which class a spell is from isn't kept
+			cantrips.Have, spells.Have = 0, 0
+		}
 		if ca.Cantrips > 0 {
-			t += fmt.Sprintf(" %d cantrips,", ca.Cantrips)
+			t += " cantrips " + have(cantrips) + ","
 		}
 		if ca.MaxSpell > 0 {
-			t += fmt.Sprintf(" %d %s, up to level %d.", ca.Prepared, ca.Label, ca.MaxSpell)
+			t += fmt.Sprintf(" %s %s, up to level %d.", ca.Label, have(spells), ca.MaxSpell)
+		}
+		for _, lv := range ca.Arcana {
+			t += fmt.Sprintf(" One of level %d.", lv)
 		}
 		out = append(out, strings.TrimSuffix(t, ","))
 	}
@@ -1056,6 +1135,9 @@ func spellRows(b *builder) []buildRow {
 	var lists []string
 	for _, ca := range b.sheet().Casting {
 		most = max(most, ca.MaxSpell)
+		for _, lv := range ca.Arcana {
+			most = max(most, lv)
+		}
 		switch n := strings.ToLower(ca.Class); n {
 		case "fighter", "rogue": // third casters use the wizard's list
 			lists = append(lists, "wizard")
@@ -1079,53 +1161,105 @@ func spellRows(b *builder) []buildRow {
 		return 0
 	}
 	var ids []catalog.EntityID
-	seen := map[catalog.GroupID]bool{}
 	for _, id := range b.options(model.KindSpell) {
 		row := &cat.Entity(id).Row
 		on := slices.ContainsFunc(row.Facet("class"), func(v string) bool { return slices.Contains(lists, v) }) ||
 			slices.ContainsFunc(row.Facet("subclass"), func(v string) bool { return slices.Contains(subs, v) })
-		if b.all || on && level(id) <= most || find(id) >= 0 {
+		if b.all || on && level(id) <= most {
 			ids = append(ids, id)
-			seen[cat.GroupOf(id)] = true
-		}
-	}
-	for _, s := range c.Spells { // chosen from books or an edition not listed now
-		if r, err := model.ParseRef(model.KindSpell, s.Spell); err == nil {
-			if id, ok := cat.Resolve(r); ok && !seen[cat.GroupOf(id)] {
-				ids = append(ids, id)
-			}
 		}
 	}
 	slices.SortStableFunc(ids, func(x, y catalog.EntityID) int { return level(x) - level(y) })
+	prepare := func(i int) func() tea.Cmd {
+		return func() tea.Cmd {
+			if character.SpellLevel(cat, c.Spells[i].Spell) == 0 {
+				return tui.Status("cantrips are always ready")
+			}
+			c.Spells[i].Unprepared = !c.Spells[i].Unprepared
+			return b.commit()
+		}
+	}
+	marks := func(s character.Spell) string {
+		if s.Unprepared {
+			return markHalf
+		}
+		return markOn
+	}
+
+	// What it has: chosen, then given by the subclass.
+	var mine []int
+	for i := range c.Spells {
+		mine = append(mine, i)
+	}
+	slices.SortStableFunc(mine, func(x, y int) int {
+		a, z := c.Spells[x].Spell, c.Spells[y].Spell
+		if n := character.SpellLevel(cat, a) - character.SpellLevel(cat, z); n != 0 {
+			return n
+		}
+		return strings.Compare(a, z)
+	})
+	levelName := func(lv int) string {
+		switch lv {
+		case -1:
+			return ""
+		case 0:
+			return "cantrip"
+		}
+		return "level " + strconv.Itoa(lv)
+	}
 	var out []buildRow
+	for _, i := range mine {
+		s := c.Spells[i]
+		r := b.chosenRow(model.KindSpell, s.Spell, levelName(character.SpellLevel(cat, s.Spell)))
+		r.cells[0] = marks(s)
+		if r.has {
+			if _, ok := b.sheet().Granted(cat, r.id); ok {
+				r.cells[2] = "given too"
+			}
+		}
+		r.pick = func() tea.Cmd { c.Spells = slices.Delete(c.Spells, i, i+1); return b.commit() }
+		r.keys = map[string]func() tea.Cmd{"x": r.pick, "p": prepare(i)}
+		out = append(out, r)
+	}
+	out = under("Chosen", out)
+	var gifts []buildRow
+	from := ""
+	for _, g := range b.sheet().Grants {
+		r := b.chosenRow(model.KindSpell, character.RefTo(g.Ref), levelName(g.Level))
+		r.cells[0], r.stays, from = markExpert, true, g.From
+		gifts = append(gifts, r)
+	}
+	out = append(out, under("Always ready, from "+from, gifts)...)
+
 	last := -1
 	for _, id := range ids {
 		row := &cat.Entity(id).Row
 		i := find(id)
 		m := markOff
 		if i >= 0 {
-			m = markOn
-			if c.Spells[i].Unprepared {
-				m = markHalf
-			}
+			m = marks(c.Spells[i])
+		} else if _, ok := b.sheet().Granted(cat, id); ok {
+			m = markExpert
 		}
 		school := ""
 		if v := row.Facet("school"); len(v) > 0 {
 			school = v[0]
 		}
 		r := buildRow{id: id, has: true, cells: []string{m, row.Name, school, b.badge(id)}, pick: func() tea.Cmd {
-			if i >= 0 {
+			switch {
+			case i >= 0:
 				c.Spells = slices.Delete(c.Spells, i, i+1)
-			} else {
+			case m == markExpert:
+				return tui.Status(row.Name + " is ready already, from the subclass")
+			default:
 				c.Spells = append(c.Spells, character.Spell{Spell: b.ref(id)})
 			}
 			return b.commit()
 		}, keys: map[string]func() tea.Cmd{"p": func() tea.Cmd {
-			if i < 0 {
-				c.Spells = append(c.Spells, character.Spell{Spell: b.ref(id), Unprepared: true})
-			} else {
-				c.Spells[i].Unprepared = !c.Spells[i].Unprepared
+			if i >= 0 {
+				return prepare(i)()
 			}
+			c.Spells = append(c.Spells, character.Spell{Spell: b.ref(id), Unprepared: level(id) > 0})
 			return b.commit()
 		}}}
 		if lv := level(id); lv != last {
@@ -1135,77 +1269,6 @@ func spellRows(b *builder) []buildRow {
 			}
 		}
 		out = append(out, r)
-	}
-	return out
-}
-
-func equipmentRows(b *builder) []buildRow {
-	c, cat := b.ch(), b.cat()
-	var out []buildRow
-	for i := range c.Equipment {
-		it := &c.Equipment[i]
-		note := ""
-		if it.Quantity() > 1 {
-			note = "×" + strconv.Itoa(it.Count)
-		}
-		attuned := ""
-		if it.Attuned {
-			attuned = "attuned"
-		}
-		r := buildRow{cells: []string{mark(it.Equipped), it.Label(), note, attuned}, pick: func() tea.Cmd { it.Equipped = !it.Equipped; return b.commit() }}
-		if ref, err := model.ParseRef(model.KindItem, it.Item); err == nil {
-			r.id, r.has = cat.Resolve(ref)
-		}
-		remove := func() tea.Cmd { c.Equipment = slices.Delete(c.Equipment, i, i+1); return b.commit() }
-		r.keys = map[string]func() tea.Cmd{
-			"x": remove,
-			"t": func() tea.Cmd { it.Attuned = !it.Attuned; return b.commit() },
-			"+": func() tea.Cmd { it.Count = it.Quantity() + 1; return b.commit() },
-			"-": func() tea.Cmd {
-				if it.Quantity() == 1 {
-					return tui.Status("x removes it")
-				}
-				if it.Count--; it.Count == 1 {
-					it.Count = 0
-				}
-				return b.commit()
-			},
-		}
-		if i == 0 {
-			r.head = "Carried"
-		}
-		out = append(out, r)
-	}
-	other := buildRow{head: "Add", cells: []string{"+", "Something not in the books…"}, pick: func() tea.Cmd {
-		b.c.prompt = &linePrompt{title: "Item", then: func(s string) tea.Cmd {
-			if s == "" {
-				return nil
-			}
-			c.Equipment = append(c.Equipment, character.Item{Name: s})
-			return b.commit()
-		}}
-		return nil
-	}}
-	out = append(out, other)
-	ids := b.options(model.KindBaseItem, model.KindItem)
-	slices.SortStableFunc(ids, func(x, y catalog.EntityID) int { // mundane gear first
-		return int(cat.Entity(y).Row.Kind) - int(cat.Entity(x).Row.Kind)
-	})
-	for _, id := range ids {
-		row := &cat.Entity(id).Row
-		rarity := ""
-		if v := row.Facet("rarity"); len(v) > 0 && v[0] != "none" {
-			rarity = v[0]
-		}
-		out = append(out, buildRow{id: id, has: true, cells: []string{"+", row.Name, rarity, b.badge(id)}, pick: func() tea.Cmd {
-			ref := b.ref(id)
-			if i := slices.IndexFunc(c.Equipment, func(it character.Item) bool { return it.Item == ref }); i >= 0 {
-				c.Equipment[i].Count = c.Equipment[i].Quantity() + 1
-			} else {
-				c.Equipment = append(c.Equipment, character.Item{Item: ref})
-			}
-			return tea.Batch(b.commit(), tui.Status("added "+row.Name))
-		}})
 	}
 	return out
 }
@@ -1230,8 +1293,8 @@ func detailRows(b *builder) []buildRow {
 	text := func(head, label string, v *string) {
 		field(head, label, *v, "", func(s string) error { *v = s; return nil })
 	}
-	list := func(head, label string, v *[]string) {
-		field(head, label, strings.Join(*v, ", "), "separated by commas", func(s string) error { *v = splitList(s); return nil })
+	open := func(head, label, now string, st buildStep) {
+		out = append(out, buildRow{head: head, cells: []string{mark(now != ""), label, now}, pick: func() tea.Cmd { return b.open(st) }})
 	}
 	field("", "Name", c.Name, "", func(s string) error {
 		if s == "" {
@@ -1251,21 +1314,32 @@ func detailRows(b *builder) []buildRow {
 		return err
 	})
 	p := &c.Proficiencies
-	list("Proficiencies besides the class's", "Languages", &p.Languages)
-	list("", "Tools", &p.Tools)
-	list("", "Armor", &p.Armor)
-	list("", "Weapons", &p.Weapons)
-	field("", "Saving throws", strings.Join(c.Saves, ", "), "e.g. wis, con", func(s string) error {
-		v := splitList(strings.ToLower(s))
-		for i, a := range v {
-			v[i] = a[:min(len(a), 3)]
-			if !slices.Contains(character.Abilities[:], v[i]) {
-				return fmt.Errorf("%q isn't an ability", a)
-			}
+	open("Equipped", "Armor", b.inUse(1), gearList("Armor", 1))
+	open("", "Weapons", b.inUse(2), gearList("Weapons", 2))
+	sh := b.sheet()
+	all := func(f func(s *character.Sheet) []string, own *[]string) (string, func(b *builder) []string) {
+		return strings.Join(f(sh), ", "), given(f, own)
+	}
+	now, from := all(func(s *character.Sheet) []string { return s.Languages }, &p.Languages)
+	open("Proficiencies", "Languages", now, proficiencyList("Languages", from, &p.Languages, plainRows(languages...)))
+	now, from = all(func(s *character.Sheet) []string { return s.Tools }, &p.Tools)
+	open("", "Tools", now, proficiencyList("Tools", from, &p.Tools, toolRows))
+	now, from = all(func(s *character.Sheet) []string { return s.Armor }, &p.Armor)
+	open("", "Armor training", now, proficiencyList("Armor training", from, &p.Armor, plainRows("Light armor", "Medium armor", "Heavy armor", "Shields")))
+	now, from = all(func(s *character.Sheet) []string { return s.Weapons }, &p.Weapons)
+	open("", "Weapon training", now, proficiencyList("Weapon training", from, &p.Weapons, weaponRows))
+	var saves []string
+	for _, k := range sh.Saves {
+		if k.Prof > 0 {
+			saves = append(saves, k.Name)
 		}
-		c.Saves = v
-		return nil
-	})
+	}
+	open("", "Saving throws", strings.Join(saves, ", "), saveList(b))
+	worked := map[string]string{"ac": strconv.Itoa(sh.AC), "hp": strconv.Itoa(sh.MaxHP), "initiative": fmt.Sprintf("%+d", sh.Initiative),
+		"speed": strconv.Itoa(sh.Speed), "passive-perception": strconv.Itoa(sh.Passive)}
+	if len(sh.Casting) == 1 && sh.Casting[0].DC > 0 {
+		worked["spell-dc"], worked["spell-attack"] = strconv.Itoa(sh.Casting[0].DC), fmt.Sprintf("%+d", sh.Casting[0].Hit)
+	}
 	for i, a := range character.Adjustable {
 		now := ""
 		if n, ok := c.Overrides[a.Key]; ok {
@@ -1300,15 +1374,15 @@ func detailRows(b *builder) []buildRow {
 			(*to)[a.Key] = n
 			return nil
 		})
-	}
-	return out
-}
-
-func splitList(s string) []string {
-	var out []string
-	for _, v := range strings.Split(s, ",") {
-		if v = strings.TrimSpace(v); v != "" {
-			out = append(out, v)
+		if v := worked[a.Key]; v != "" { // what it comes to, beside the change
+			r := &out[len(out)-1]
+			if now == "" {
+				r.cells[2] = v
+			} else if now[0] == '+' || now[0] == '-' {
+				r.cells[2] = now + " = " + v
+			} else {
+				r.cells[2] = "set to " + v
+			}
 		}
 	}
 	return out

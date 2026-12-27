@@ -38,6 +38,8 @@ func fighter() *Character {
 	c.Abilities = Scores{15, 13, 14, 8, 12, 10}
 	c.Origin = Scores{2, 0, 1}
 	c.Skills = []string{"Athletics", "Intimidation", "Perception", "Survival"}
+	c.Feats = []string{"Savage Attacker|XPHB", "Great Weapon Fighting|XPHB", "Grappler|XPHB"}
+	c.Proficiencies.Languages = []string{"Common", "Dwarvish", "Giant"}
 	c.Equipment = []Item{{Item: "Chain Mail|XPHB", Equipped: true}, {Item: "Shield|XPHB", Equipped: true},
 		{Item: "Longsword|XPHB", Equipped: true}, {Item: "Longbow|XPHB", Equipped: true}, {Name: "Lucky coin"}}
 	return c

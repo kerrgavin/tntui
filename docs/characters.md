@@ -6,7 +6,8 @@ from your packs, and a tracker for what gets used up in play. Dice stay at your 
 ## Making one
 
 `n` (or `:new character` from anywhere) asks for a name and opens the builder. The steps are on the left, the step's choices
-beside them, and the card of the highlighted one on the right.
+beside them, and the card of the highlighted one on the right. `!` marks a step with something still to choose. What the
+character has already is listed first, even if it's from the other edition or a book that isn't loaded.
 
 | Key | Action |
 | --- | --- |
@@ -14,16 +15,20 @@ beside them, and the card of the highlighted one on the right.
 | `Enter` | Choose, and go on where there's a single answer |
 | `Space` | Turn a choice on or off: skills (`●` proficient, `◆` expertise), feats, options, spells |
 | `/` | Search the choices |
+| `+` | Feats and options: take one again, where the rules allow it |
 | `o` | Also list the other edition's entries |
-| `p`, `a` | Spells: prepared or not; list every class's spells |
+| `p`, `a` | Spells: prepared or not; list every class's spells. `◆` spells come from the subclass and are always ready |
 | `h` `l`, `-` `+`, `J` `K`, `a` | Abilities: pick a column, change a score, swap two scores, fill in the standard array |
-| `-` `+`, `t`, `x` | Equipment: how many, attuned, remove. `Enter` equips |
+| `f`, `-` `+`, `t`, `x` | Equipment: show only armor, weapons and so on; how many, attuned, remove. `Enter` equips |
 | `Esc`, `q` | Back to the steps, then the sheet |
+
+In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip; on a proficiency it lists what there is to choose.
 
 - **Every choice is saved when you make it.** There's no save key. Opening the builder on an existing character, or levelling
   up, first copies its file to `<file>.bak`.
 - **Nothing is refused.** What looks unfinished is listed under "Still to do", on the builder and the sheet.
-- **2014 and 2024 rules** are set per character, whatever edition the other screens show.
+- **2014 and 2024 rules** are set per character, whatever edition the other screens show. Changing them moves each choice to
+  its other printing, where there is one.
 - `U` on the sheet levels up and opens the builder at hit points. `Ctrl-e` opens the builder at any time. `:copy` and
   `:delete` work here too; a deleted character's file is kept, renamed to `<file>.deleted`.
 
@@ -48,7 +53,8 @@ Books describe most other effects in words only, so these need you:
   Counted already: Defense, Archery, Tough, Alert, Dwarven Toughness, Unarmored Defense, Draconic Resilience, magic weapons,
   armor and shields, and items that give a bonus to AC and saving throws.
 - **Ability increases** from feats and levels go in the Levels column of the Abilities step.
-- **Proficiencies from a subclass, species or feat** go in the Details step.
+- **Proficiencies from a subclass or feat** go in the Details step. A species' own are read from its traits.
+- **Subclass spells** are added, except where the subclass offers several lists (Circle of the Land).
 - **Starting equipment** isn't added; the class's and background's cards list it.
 - **Multiclassing** isn't in the builder yet. The file holds several classes, and the sheet adds them up.
 

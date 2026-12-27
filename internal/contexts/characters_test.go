@@ -3,6 +3,7 @@ package contexts
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -70,7 +71,7 @@ func TestBuildCharacter2024(t *testing.T) {
 	typeKeys(a, "n", "n", "/fire bolt", "enter", " ", "esc", "/fireball", "enter")
 	screenHas(t, screen(a), "nothing here") // level 3 spells are out of reach
 	typeKeys(a, "esc", "/magic missile", "enter", " ")
-	typeKeys(a, "n", "/dagger", "enter", "enter", "esc", "g", "enter", "q")
+	typeKeys(a, "n", "/dagger", "enter", "enter", "q") // equipped at once
 	ch = onlyChar(t, c)
 	if len(ch.Spells) != 2 || ch.Spells[0].Spell != "Fire Bolt|XPHB" || len(ch.Equipment) != 1 || !ch.Equipment[0].Equipped {
 		t.Fatalf("spells %v equipment %v", ch.Spells, ch.Equipment)
@@ -252,5 +253,219 @@ func TestBuilderLatency(t *testing.T) {
 		if best > 16*time.Millisecond || pick > 50*time.Millisecond {
 			t.Errorf("%s: move %v, choose %v", s.key, best, pick)
 		}
+	}
+}
+
+// stepRows opens a builder step and lists its rows.
+func stepRows(b *builder, key string) []buildRow {
+	for i, s := range buildSteps {
+		if s.key == key {
+			b.goTo(i)
+		}
+	}
+	return b.rows
+}
+
+func todoOf(b *builder, step string) []string {
+	var out []string
+	for _, t := range b.sheet().Todo {
+		if t.Step == step {
+			out = append(out, t.Text)
+		}
+	}
+	return out
+}
+
+// pickFor makes the choice a reminder asks for, from the list the step shows
+// for it. It reports whether there was one.
+func pickFor(b *builder, step, todo string) bool {
+	if strings.HasPrefix(todo, "use ability score improvements") {
+		b.ch().Increases[0] += 2
+		b.c.recompute()
+		return true
+	}
+	section, want := "", markOff
+	switch {
+	case strings.HasPrefix(todo, "choose cantrips"):
+		section = "Cantrips"
+	case strings.HasPrefix(todo, "choose spells"):
+		section = "Level "
+	case strings.HasPrefix(todo, "choose a level "):
+		section = "Level " + strings.Fields(todo)[3]
+	case strings.Contains(todo, "fighting style feat"):
+		section = "Fighting style feats"
+	case strings.Contains(todo, "from its origin"):
+		section = "Origin feats"
+	case strings.HasPrefix(todo, "choose expertise"):
+		want = markOn
+	case step == "options":
+		section, _, _ = strings.Cut(todo, ":")
+	}
+	in := section == ""
+	for _, r := range stepRows(b, step) {
+		if r.head != "" && section != "" {
+			in = !r.top && (strings.HasPrefix(r.head, section) || r.head == "Choose from")
+		}
+		if in && !r.top && r.cells[0] == want && r.pick != nil {
+			r.pick()
+			return true
+		}
+	}
+	if want == markOn { // expertise needs more skills to be in
+		return pickFor(b, step, "choose skills")
+	}
+	return false
+}
+
+// Every class of both editions goes up in level through the builder's own
+// lists, choosing until a step asks for nothing more. Each step can be
+// finished, never says there's too much, and shows all that was chosen when
+// the builder is opened again.
+func TestLevelEveryClass(t *testing.T) {
+	for _, packs := range []string{srdDir(t), packsDir(t)} {
+		for _, rules := range []string{"2024", "2014"} {
+			t.Run(filepath.Base(packs)+" "+rules, func(t *testing.T) {
+				t.Parallel()
+				levelEveryClass(t, packs, rules)
+			})
+		}
+	}
+}
+
+func levelEveryClass(t *testing.T, packs, rules string) {
+	_, c := charApp(t, packs)
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '"+rules+"'\nabilities: {int: 16, wis: 16, cha: 16}\n")
+	c.sync()
+	c.command("edit")
+	var classes []string
+	for _, r := range stepRows(c.build, "class") {
+		classes = append(classes, r.cells[1])
+	}
+	for i := range classes {
+		ch := c.entry.C
+		ch.Classes, ch.Spells, ch.Options, ch.Feats, ch.Skills, ch.Expertise, ch.Increases = nil, nil, nil, nil, nil, nil, character.Scores{}
+		c.recompute()
+		stepRows(c.build, "class")[i].pick()
+		for _, lv := range []int{1, 2, 3, 5, 10, 11, 20} {
+			name := classes[i] + " " + strconv.Itoa(lv)
+			stepRows(c.build, "level")[lv-1].pick()
+			if len(todoOf(c.build, "subclass")) > 0 {
+				if rows := stepRows(c.build, "subclass"); len(rows) > 0 {
+					rows[0].pick()
+				}
+			}
+			for _, step := range []string{"skills", "feats", "options", "spells"} {
+				for tries := 0; tries < 60; tries++ {
+					todo := todoOf(c.build, step)
+					if len(todo) == 0 || !pickFor(c.build, step, todo[0]) {
+						break
+					}
+				}
+				if left := todoOf(c.build, step); len(left) > 0 {
+					t.Errorf("%s: %s can't be finished: %v", name, step, left)
+				}
+			}
+			// Closed and opened again, as levelling up does.
+			c.build.leave()
+			c.build = newBuilder(c, "hp")
+			for step, want := range map[string]int{"feats": len(ch.Feats), "options": len(ch.Options), "spells": len(ch.Spells)} {
+				n := 0
+				for _, r := range stepRows(c.build, step) {
+					if r.top && r.cells[0] == markOn {
+						n++
+					}
+				}
+				if n != want {
+					t.Errorf("%s: %d %s listed of %d", name, n, step, want)
+				}
+			}
+		}
+	}
+}
+
+// A choice from the other edition's list still shows, and counts, when the
+// builder is opened again without that list.
+func TestChosenFromTheOtherEdition(t *testing.T) {
+	_, c := charApp(t, srdDir(t))
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '2024'\nclasses: [{class: Warlock|XPHB, level: 2}]\n"+
+		"species: Elf (High)|PHB\noptions: [Beast Speech|PHB, Agonizing Blast|XPHB, Agonizing Blast|XPHB, Gone|HB]\nfeats: [Gone Too|HB]\n")
+	c.sync()
+	c.command("edit")
+	var heads, tops []string
+	for _, r := range stepRows(c.build, "options") {
+		if r.head != "" {
+			heads = append(heads, r.head)
+		}
+		if r.top {
+			tops = append(tops, r.cells[1])
+		}
+	}
+	if heads[0] != "Eldritch Invocations: 3 of 3 chosen" || !strings.HasPrefix(heads[1], "Not from this class") ||
+		strings.Join(tops, ",") != "Beast Speech,Agonizing Blast,Agonizing Blast,Gone" || len(todoOf(c.build, "options")) != 0 {
+		t.Errorf("heads %q, chosen %q, todo %v", heads, tops, todoOf(c.build, "options"))
+	}
+	if r := stepRows(c.build, "species")[0]; r.head != "Chosen" || r.cells[1] != "Elf (High)" || r.cells[0] != markOn {
+		t.Errorf("species: %+v", r)
+	}
+	if r := stepRows(c.build, "feats")[0]; r.cells[1] != "Gone Too" || r.cells[3] != notLoaded {
+		t.Errorf("feats: %+v", r)
+	}
+	// One too many is said, not refused.
+	c.entry.C.Options = append(c.entry.C.Options, "Devil's Sight|XPHB")
+	c.recompute()
+	if got := todoOf(c.build, "options"); len(got) != 1 || !strings.Contains(got[0], "1 more than") {
+		t.Errorf("todo: %v", got)
+	}
+}
+
+// The Details step's armor and weapons are the ones carried, and its
+// proficiencies are chosen from lists.
+func TestDetailsLists(t *testing.T) {
+	a, c := charApp(t, srdDir(t))
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '2024'\nclasses: [{class: Fighter|XPHB, level: 1}]\n"+
+		"equipment: [{item: Chain Mail|XPHB}, {item: Longsword|XPHB, equipped: true}, {name: Coin}]\n")
+	typeKeys(a, "j", ":edit", "enter")
+	stepRows(c.build, "details")
+	typeKeys(a, "2")
+	open := func(label string) {
+		t.Helper()
+		for i, r := range c.build.rows {
+			if r.cells[1] == label {
+				c.build.choices.Cursor = i
+				typeKeys(a, "enter")
+				return
+			}
+		}
+		t.Fatalf("no %s", label)
+	}
+	open("Armor")
+	screenHas(t, screen(a), "Carried: armor", "Chain Mail")
+	typeKeys(a, " ", "esc")
+	if !c.entry.C.Equipment[0].Equipped || c.sheet.AC != 16 {
+		t.Errorf("AC %d, %+v", c.sheet.AC, c.entry.C.Equipment)
+	}
+	if r, _ := c.build.row(); r.cells[1] != "Armor" || r.cells[2] != "Chain Mail" {
+		t.Errorf("back on %v", r.cells)
+	}
+	open("Languages")
+	typeKeys(a, "/elv", "enter", " ", "esc", "esc")
+	open("Saving throws")
+	typeKeys(a, "j", " ", "esc")
+	if ch := c.entry.C; strings.Join(ch.Proficiencies.Languages, ",") != "Elvish" || strings.Join(ch.Saves, ",") != "dex" {
+		t.Errorf("languages %v, saves %v", ch.Proficiencies.Languages, ch.Saves)
+	}
+}
+
+// Changing the rules moves what was chosen to its other printing.
+func TestChangeRules(t *testing.T) {
+	_, c := charApp(t, srdDir(t))
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '2024'\nclasses: [{class: Wizard|XPHB, level: 3}]\n"+
+		"spells: [{spell: Fireball|XPHB}]\nequipment: [{item: Dagger|XPHB}]\n")
+	c.sync()
+	c.command("edit")
+	stepRows(c.build, "rules")[1].pick()
+	ch := c.entry.C
+	if ch.Rules != "2014" || ch.Classes[0].Class != "Wizard|PHB" || ch.Spells[0].Spell != "Fireball|PHB" || ch.Equipment[0].Item != "Dagger|PHB" {
+		t.Errorf("%+v", ch)
 	}
 }

@@ -353,6 +353,11 @@ func (c *Characters) conditions() {
 		p.names, p.on = append(p.names, name), append(p.on, hasName(ch.Play.Conditions, name))
 		p.refs = append(p.refs, ref)
 	}
+	for _, ref := range ch.Play.Conditions { // of the other edition, or typed in the file
+		if name := character.RefName(ref); !slices.Contains(p.names, name) {
+			p.names, p.on, p.refs = append(p.names, name), append(p.on, true), append(p.refs, ref)
+		}
+	}
 	p.toggle = func(i int) {
 		if name := p.names[i]; hasName(ch.Play.Conditions, name) {
 			ch.Play.Conditions = slices.DeleteFunc(ch.Play.Conditions, func(s string) bool { return character.RefName(s) == name })
@@ -663,7 +668,7 @@ func (c *Characters) sheetDoc(w int) render.Doc {
 	r := c.env.Renderer
 	switch {
 	case c.sheet != nil:
-		c.doc = r.CharacterSheet(c.sheet, c.env.sheetSpells(c.entry.C), w)
+		c.doc = r.CharacterSheet(c.sheet, c.env.sheetSpells(c.sheet), w)
 	case c.entry != nil && c.entry.Err != nil:
 		text := c.entry.Path + " can't be opened: " + c.entry.Err.Error() + "."
 		if errors.Is(c.entry.Err, character.ErrNewer) {
@@ -681,9 +686,23 @@ func (c *Characters) sheetDoc(w int) render.Doc {
 }
 
 // sheetSpells reads what the sheet shows of the spells, by name.
-func (env *Env) sheetSpells(ch *character.Character) []render.SheetSpell {
+func (env *Env) sheetSpells(s *character.Sheet) []render.SheetSpell {
 	var out []render.SheetSpell
-	for _, sp := range ch.Spells {
+	spells := slices.Clone(s.C.Spells)
+	for _, g := range s.Grants {
+		id, _ := env.Catalog.Resolve(g.Ref)
+		// Chosen as well, it's still always ready.
+		spells = slices.DeleteFunc(spells, func(sp character.Spell) bool {
+			r, err := model.ParseRef(model.KindSpell, sp.Spell)
+			if err != nil {
+				return false
+			}
+			got, ok := env.Catalog.Resolve(r)
+			return ok && env.Catalog.GroupOf(got) == env.Catalog.GroupOf(id)
+		})
+		spells = append(spells, character.Spell{Spell: character.RefTo(g.Ref)})
+	}
+	for _, sp := range spells {
 		ref, err := model.ParseRef(model.KindSpell, sp.Spell)
 		if err != nil {
 			continue

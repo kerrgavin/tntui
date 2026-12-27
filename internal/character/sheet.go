@@ -16,6 +16,7 @@ import (
 
 // Sheet is what's worked out from a character.
 type Sheet struct {
+	cat     *catalog.Catalog
 	C       *Character
 	Edition model.Edition
 	Level   int
@@ -50,8 +51,12 @@ type Sheet struct {
 
 	Report Report
 	// Todo are the choices still to make; Notes what the numbers leave out.
-	Todo  []string
+	Todo  []Todo
 	Notes []string
+
+	// Grants are the spells its subclasses give.
+	Grants      []Grant
+	classSkills int // how many skills the first class chooses
 }
 
 // Check is a d20 bonus. Prof is 1 for proficiency and 2 for expertise.
@@ -87,6 +92,9 @@ type Casting struct {
 	Prepared int    // prepared or known
 	Label    string // "prepared" or "known"
 	MaxSpell int    // the highest spell level it has slots for
+	// Arcana are the levels of a warlock's Mystic Arcanum spells: one
+	// each, cast without a slot.
+	Arcana []int
 }
 
 // Feature is a class, species or background feature, or a feat.
@@ -143,7 +151,7 @@ func Lookup[T any](cat *catalog.Catalog, r model.Ref) (*T, bool) {
 // Compute works out the sheet. Whatever isn't in the packs loaded is left
 // out and listed in Report; it never fails.
 func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
-	s := &Sheet{C: c, Edition: c.Edition(), Level: c.TotalLevel(), Report: c.Check(cat)}
+	s := &Sheet{cat: cat, C: c, Edition: c.Edition(), Level: c.TotalLevel(), Report: c.Check(cat)}
 	s.PB = 2 + max(s.Level-1, 0)/4
 	for i := range s.Scores {
 		s.Scores[i] = c.Score(i)
@@ -274,6 +282,13 @@ func (s *Sheet) proficiencies(classes []loadedClass) {
 			}
 		}
 	}
+	if len(classes) > 0 {
+		s.classSkills = classes[0].rules.SkillCount
+	}
+	sp := c.SpeciesOf(s.cat)
+	add(&s.Armor, proficiencyText(sp.Armor))
+	add(&s.Weapons, proficiencyText(sp.Weapons))
+	add(&s.Languages, proficiencyText(sp.Languages))
 	add(&s.Armor, c.Proficiencies.Armor...)
 	add(&s.Weapons, c.Proficiencies.Weapons...)
 	add(&s.Tools, c.Proficiencies.Tools...)
@@ -439,6 +454,7 @@ func (s *Sheet) armorClass(items []gear, classes []loadedClass) {
 	dex := s.Mods[Dex]
 	var from []string
 	armored, shield, other := false, 0, 0
+	worn := ""
 	ac := 0
 	for _, g := range items {
 		if g.b == nil {
@@ -463,11 +479,12 @@ func (s *Sheet) armorClass(items []gear, classes []loadedClass) {
 				n += d
 			}
 			n += max(g.bonus, number(acPlus, g.text))
-			if !armored || n > ac {
-				ac = n
+			if !armored || n > ac { // one suit counts: the best
+				if ac, worn = n, g.Label(); armored {
+					s.Notes = append(s.Notes, "more than one suit of armor is equipped; "+worn+" is counted")
+				}
 			}
 			armored = true
-			from = append(from, g.Label())
 			if !armorProficient(s.Armor, kind) {
 				s.Notes = append(s.Notes, "not proficient with "+g.Label())
 			}
@@ -512,9 +529,12 @@ func (s *Sheet) armorClass(items []gear, classes []loadedClass) {
 		if len(from) == 0 || shield > 0 && len(from) == 1 {
 			from = append([]string{"unarmored"}, from...)
 		}
-	} else if s.option("Defense") {
-		other++
-		from = append(from, "Defense")
+	} else {
+		from = append([]string{worn}, from...)
+		if s.option("Defense") {
+			other++
+			from = append(from, "Defense")
+		}
 	}
 	s.AC, s.ACFrom = ac+shield+other, strings.Join(from, ", ")
 }
@@ -591,6 +611,11 @@ func (s *Sheet) casting(cat *catalog.Catalog, classes []loadedClass) {
 		level int
 	}
 	for _, l := range classes {
+		got, choose := l.grants(cat)
+		s.Grants = append(s.Grants, got...)
+		if choose {
+			s.Notes = append(s.Notes, l.sub.Name+" gives one of several lists of spells: add yours in the builder")
+		}
 		if l.cls == nil {
 			continue
 		}
@@ -614,6 +639,11 @@ func (s *Sheet) casting(cat *catalog.Catalog, classes []loadedClass) {
 		if kind == "pact" {
 			s.Pact, s.PactLvl = pactSlots(l.Level)
 			ca.MaxSpell = s.PactLvl
+			for _, f := range l.cls.Features { // at 11, 13, 15 and 17: levels 6 to 9
+				if strings.HasPrefix(f.Name, "Mystic Arcanum") && f.Level <= l.Level {
+					ca.Arcana = append(ca.Arcana, 6+(f.Level-11)/2)
+				}
+			}
 		} else {
 			own := slotTable[clamp(casterLevel(kind, l.Level, true), 0, 20)]
 			for i, n := range own {
@@ -730,6 +760,12 @@ func (s *Sheet) uses(cat *catalog.Catalog, classes []loadedClass) {
 			}
 		case "druid":
 			add("Wild Shape", at(lv, 2, 2), ResetShort)
+		case "warlock":
+			for _, ca := range s.Casting {
+				for _, a := range ca.Arcana {
+					add("Mystic Arcanum (level "+strconv.Itoa(a)+")", 1, ResetLong)
+				}
+			}
 		case "wizard":
 			add("Arcane Recovery", 1, ResetLong)
 		}
@@ -830,6 +866,12 @@ func (c *Character) OptionChoices(cat *catalog.Catalog) []OptionChoice {
 		}
 		for _, op := range ops {
 			if n := op.Known[clamp(cl.Level, 1, 20)-1]; n > 0 {
+				// A subclass can add to its class's own (a Champion's second
+				// fighting style).
+				if i := slices.IndexFunc(out, func(o OptionChoice) bool { return slices.Equal(o.Types, op.Types) }); i >= 0 {
+					out[i].Known += n
+					continue
+				}
 				out = append(out, OptionChoice{Name: op.Name, Types: op.Types, Known: n, Level: cl.Level})
 			}
 		}
@@ -845,63 +887,78 @@ type OptionChoice struct {
 	Level int // of the class
 }
 
-// todo lists the choices that look unfinished. They're reminders: nothing
-// is refused.
+// todo lists the choices that look unfinished, or are more than the rules
+// give. They're reminders: nothing is refused.
 func (s *Sheet) todo(cat *catalog.Catalog, classes []loadedClass) {
 	c := s.C
-	add := func(format string, args ...any) { s.Todo = append(s.Todo, fmt.Sprintf(format, args...)) }
+	add := func(step, format string, args ...any) {
+		s.Todo = append(s.Todo, Todo{step, fmt.Sprintf(format, args...)})
+	}
 	if len(classes) == 0 {
-		add("choose a class")
+		add("class", "choose a class")
 	}
 	for _, l := range classes {
 		if l.Subclass == "" && l.rules.SubclassLevel > 0 && l.Level >= l.rules.SubclassLevel {
-			add("choose a %s subclass", RefName(l.Class.Class))
+			add("subclass", "choose a %s subclass", RefName(l.Class.Class))
 		}
 	}
 	if c.Species == "" {
-		add("choose a species")
+		add("species", "choose a species")
 	}
 	if c.Background == "" {
-		add("choose a background")
+		add("background", "choose a background")
 	}
 	if c.Abilities == (Scores{10, 10, 10, 10, 10, 10}) {
-		add("set the ability scores")
+		add("abilities", "set the ability scores")
 	}
 	if c.Rules == "2024" && c.Background != "" && c.Origin.Total() < 3 {
-		add("add the background's ability increases (3 points)")
+		add("abilities", "add the background's ability increases (%d of 3)", c.Origin.Total())
 	}
-	if len(classes) > 0 && classes[0].rules.SkillCount > 0 {
-		if want := classes[0].rules.SkillCount + len(BackgroundSkills(cat, c.Background)); len(c.Skills) < want {
-			add("choose skills: %d of %d", len(c.Skills), want)
+	if s.classSkills > 0 {
+		if b := s.SkillBudget(cat); b.Left() > 0 {
+			add("skills", "choose skills: %d of %d", b.Have, b.Want)
 		}
+	}
+	if b := s.ExpertiseBudget(); b.Left() > 0 {
+		add("skills", "choose expertise: %d of %d", b.Have, b.Want)
+	}
+	styles, origin, levels := s.FeatBudgets(cat)
+	if styles.Left() > 0 {
+		add("feats", "choose a fighting style feat")
+	}
+	if origin.Left() > 0 {
+		add("feats", "choose feats from its origin: %d of %d", origin.Have, origin.Want)
+	}
+	if levels.Left() > 0 {
+		add("feats", "use ability score improvements (a feat, or +2 under Abilities): %d of %d", levels.Have, levels.Want)
+	}
+	if n := len(c.Proficiencies.Languages); n < 3 && c.Rules == "2024" && c.Species != "" && c.SpeciesOf(cat).Languages == "" {
+		add("details", "choose languages, Common and two more: %d of 3", n)
 	}
 	for _, o := range c.OptionChoices(cat) {
-		if n := c.countOptions(cat, o.Types); n < o.Known {
-			add("%s: %d of %d chosen", o.Name, n, o.Known)
+		if n := c.CountOptions(cat, o.Types); n < o.Known {
+			add("options", "%s: %d of %d chosen", o.Name, n, o.Known)
+		} else if n > o.Known {
+			add("options", "%s: %d chosen, %d more than its level gives", o.Name, n, n-o.Known)
 		}
 	}
-	for _, ca := range s.Casting {
-		cantrips, spells := 0, 0
-		for _, sp := range c.Spells {
-			switch lv := SpellLevel(cat, sp.Spell); {
-			case lv == 0:
-				cantrips++
-			case lv > 0 && !sp.Unprepared:
-				spells++
-			}
+	if len(s.Casting) == 1 { // which class a spell is from isn't kept
+		ca := s.Casting[0]
+		cantrips, spells, arcana := s.SpellBudget(cat, ca)
+		if cantrips.Left() > 0 {
+			add("spells", "choose cantrips: %d of %d", cantrips.Have, cantrips.Want)
 		}
-		if len(s.Casting) == 1 { // which class a spell is from isn't kept
-			if cantrips < ca.Cantrips {
-				add("choose cantrips: %d of %d", cantrips, ca.Cantrips)
-			}
-			if ca.MaxSpell > 0 && spells < ca.Prepared {
-				add("choose spells: %d of %d %s", spells, ca.Prepared, ca.Label)
-			}
+		if spells.Left() > 0 {
+			add("spells", "choose spells: %d of %d %s", spells.Have, spells.Want, ca.Label)
+		}
+		for _, lv := range arcana {
+			add("spells", "choose a level %d spell (Mystic Arcanum)", lv)
 		}
 	}
 }
 
-func (c *Character) countOptions(cat *catalog.Catalog, types []string) int {
+// CountOptions is how many of the optional features chosen are of types.
+func (c *Character) CountOptions(cat *catalog.Catalog, types []string) int {
 	n := 0
 	for _, o := range c.Options {
 		r, ok := ref(model.KindOptionalFeature, o)
