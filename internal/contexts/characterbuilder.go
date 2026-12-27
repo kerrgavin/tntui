@@ -24,7 +24,8 @@ import (
 // it's made. It warns (character.Sheet.Todo) but refuses nothing.
 type builder struct {
 	c         *Characters
-	at        int // step
+	fromPlay  bool // opened from the tracker, where it goes back to
+	at        int  // step
 	steps     tui.Menu
 	choices   tui.Menu
 	rows      []buildRow // nil: to be listed again
@@ -338,6 +339,14 @@ func (b *builder) filterKey(k tea.KeyPressMsg) tea.Cmd {
 func (b *builder) leave() tea.Cmd {
 	b.c.build = nil
 	b.c.docW = 0
+	if b.fromPlay {
+		for i, r := range b.c.rows { // on the last companion
+			if r.friend != nil {
+				b.c.play.Cursor = i
+			}
+		}
+		return tui.FocusPane("play")
+	}
 	return tui.FocusPane("detail")
 }
 
@@ -632,6 +641,9 @@ func init() { // the steps refer to the builder, which lists them
 			}
 			return strings.Join(out, ", ")
 		}, rows: equipmentRows},
+		{key: "companions", title: "Companions", hint: "enter adds, or names · h hit points · l spell level · x remove", help: func(*builder) string {
+			return "Familiars, beasts, mounts and summoned spirits. The tracker keeps their hit points."
+		}, value: companionValue, rows: companionRows},
 		{key: "details", title: "Details", hint: "enter edits · x clears", help: func(*builder) string {
 			return "Enter opens a list or asks for text. For the numbers at the end, +1 adds to what's worked out and 15 replaces it."
 		}, value: func(b *builder) string { return b.ch().Alignment }, rows: detailRows},

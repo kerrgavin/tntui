@@ -20,6 +20,7 @@ character has already is listed first, even if it's from the other edition or a 
 | `p`, `a` | Spells: prepared or not; list every class's spells. `◆` spells come from the subclass and are always ready |
 | `h` `l`, `-` `+`, `J` `K`, `a` | Abilities: pick a column, change a score, swap two scores, fill in the standard array |
 | `f`, `-` `+`, `t`, `x` | Equipment: show only armor, weapons and so on; how many, attuned, remove. `Enter` equips |
+| `h`, `l`, `x` | Companions: set its hit points, the level its spell was cast at, remove. `Enter` names it |
 | `Esc`, `q` | Back to the steps, then the sheet |
 
 Species and backgrounds with three or more variants are one row (`Dragonborn  51 kinds ›`) that `Enter` opens; `/` searches
@@ -61,6 +62,11 @@ the weapons for Weapon Mastery. `Space` opens the list. The choice stays through
 
 Magic items with charges, or that work once a day, are among the limited uses while they're equipped (and attuned, if they need
 it), with the spells that take charges under them.
+
+**Companions** are at the end of the tracker: familiars, a ranger's beast, mounts, summoned spirits. "Add a companion…" opens the
+builder's list, with those of the character's class and spells first. On a companion's line, `-` `+` `t` and `c` are about it, not
+the character, and `Enter` opens its stat block. Hit points and AC that depend on the character's level, abilities or the spell's
+level are worked out from the stat block. A long rest heals companions too.
 
 On the sheet, spells, features, feats and items are links: `]` then `Enter` opens the card, `Esc` comes back.
 

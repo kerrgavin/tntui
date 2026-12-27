@@ -262,6 +262,13 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 	if c.sheet == nil { // a file that can't be opened
 		return nil
 	}
+	if focus == "play" && len(c.rows) > 0 {
+		if x := c.rows[c.play.Cursor].friend; x != nil {
+			if cmd, ok := c.friendKey(k.String(), x); ok {
+				return cmd
+			}
+		}
+	}
 	switch {
 	case key.Matches(k, keys.Damage):
 		c.ask("Damage taken", "", func(n int) { c.sheet.Hurt(n) })
@@ -290,7 +297,7 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 	case key.Matches(k, keys.Dawn):
 		return c.dawn()
 	case key.Matches(k, keys.Conditions):
-		c.conditions()
+		c.conditions("Conditions", &c.entry.C.Play.Conditions)
 		return nil
 	}
 	switch focus {
@@ -392,8 +399,9 @@ func (c *Characters) shortRest() tea.Cmd {
 	return nil
 }
 
-func (c *Characters) conditions() {
-	p := &togglePicker{title: "Conditions"}
+// conditions opens the list of conditions, those in now turned on.
+func (c *Characters) conditions(title string, now *[]string) {
+	p := &togglePicker{title: title}
 	ch := c.entry.C
 	for _, id := range c.env.optionsFor(ch.Edition(), false, model.KindCondition) {
 		ref := character.RefTo(character.BookRef(c.env.Catalog, id))
@@ -401,19 +409,19 @@ func (c *Characters) conditions() {
 		if name == "Exhaustion" {
 			continue // counted, in the tracker
 		}
-		p.names, p.on = append(p.names, name), append(p.on, hasName(ch.Play.Conditions, name))
+		p.names, p.on = append(p.names, name), append(p.on, hasName(*now, name))
 		p.refs = append(p.refs, ref)
 	}
-	for _, ref := range ch.Play.Conditions { // of the other edition, or typed in the file
+	for _, ref := range *now { // of the other edition, or typed in the file
 		if name := character.RefName(ref); !slices.Contains(p.names, name) {
 			p.names, p.on, p.refs = append(p.names, name), append(p.on, true), append(p.refs, ref)
 		}
 	}
 	p.toggle = func(i int) {
-		if name := p.names[i]; hasName(ch.Play.Conditions, name) {
-			ch.Play.Conditions = slices.DeleteFunc(ch.Play.Conditions, func(s string) bool { return character.RefName(s) == name })
+		if name := p.names[i]; hasName(*now, name) {
+			*now = slices.DeleteFunc(*now, func(s string) bool { return character.RefName(s) == name })
 		} else {
-			ch.Play.Conditions = append(ch.Play.Conditions, p.refs[i])
+			*now = append(*now, p.refs[i])
 		}
 		c.save()
 	}
@@ -473,13 +481,15 @@ func hasName(refs []string, name string) bool {
 // playRow is a line of the tracker.
 type playRow struct {
 	head, label, value string
-	use                func(n int)      // uses n, or gives back
-	text               bool             // asks for text rather than counting
-	counter            int              // of the user's own counters, + 1
-	short              string           // why it can't be used now
-	regain             int              // of the sheet's Regains, + 1
-	choice             string           // the ID of one of its Choices, to change
-	pay                *character.Spend // a slot or hit die it takes
+	use                func(n int)               // uses n, or gives back
+	text               bool                      // asks for text rather than counting
+	counter            int                       // of the user's own counters, + 1
+	short              string                    // why it can't be used now
+	regain             int                       // of the sheet's Regains, + 1
+	friend             *character.CompanionSheet // the companion it's about
+	add                bool                      // adds a companion
+	choice             string                    // the ID of one of its Choices, to change
+	pay                *character.Spend          // a slot or hit die it takes
 }
 
 // playRows lists what the character can use up.
@@ -618,6 +628,7 @@ func (c *Characters) playRows() {
 			p.Concentrating = ""
 		}
 	}})
+	c.friendRows(add)
 	c.play.Cursor = max(min(c.play.Cursor, len(c.rows)-1), 0)
 }
 
@@ -672,6 +683,10 @@ func (c *Characters) playKey(k tea.KeyPressMsg) tea.Cmd {
 	case key.Matches(k, keys.Use) && r.pay != nil:
 		return c.askSlots(r.pay.Name, func() (string, string, error) { return c.sheet.PayAsk(*r.pay) },
 			func(answer string) error { return c.sheet.Pay(*r.pay, answer) })
+	case key.Matches(k, keys.Use) && r.add:
+		c.build = newBuilder(c, "companions")
+		c.build.fromPlay = true
+		return tui.FocusPane("choices")
 	case key.Matches(k, keys.Use) && r.choice != "":
 		c.change(r.choice)
 	case key.Matches(k, keys.Back) && r.choice != "":
@@ -1129,6 +1144,11 @@ func (env *Env) card(id catalog.EntityID, w int) render.Doc {
 		var b body.Spell
 		if err = cat.Body(id, &b); err == nil {
 			return r.SpellCard(&b, row.Edition, w)
+		}
+	case model.KindMonster:
+		var b body.Monster
+		if err = cat.Body(id, &b); err == nil {
+			return r.StatBlock(&b, render.StatBlockOptions{Edition: row.Edition}, w)
 		}
 	case model.KindSkill:
 		var b body.Rule

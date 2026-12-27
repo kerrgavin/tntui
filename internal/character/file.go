@@ -96,6 +96,11 @@ func (c *Character) normalize() {
 	for i := range c.Equipment {
 		c.Equipment[i].Count = clamp(c.Equipment[i].Count, 0, 1_000_000)
 	}
+	for i := range c.Companions {
+		x := &c.Companions[i]
+		x.Level, x.HP = clamp(x.Level, 0, 9), clamp(x.HP, 0, 9999)
+		x.Damage, x.TempHP = clamp(x.Damage, 0, 9999), clamp(x.TempHP, 0, 9999)
+	}
 	p := &c.Play
 	p.Damage, p.TempHP = clamp(p.Damage, 0, 10_000), clamp(p.TempHP, 0, 10_000)
 	p.PactSlots, p.Exhaustion = clamp(p.PactSlots, 0, 20), clamp(p.Exhaustion, 0, 6)

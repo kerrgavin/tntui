@@ -59,8 +59,9 @@ type Sheet struct {
 
 	Report Report
 	// Todo are the choices still to make; Notes what the numbers leave out.
-	Todo  []Todo
-	Notes []string
+	Todo       []Todo
+	Companions []*CompanionSheet
+	Notes      []string
 
 	// Grants are the spells its subclasses give.
 	Grants      []Grant
@@ -208,6 +209,7 @@ func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
 	s.attacks(items, classes)
 	s.casting(cat, classes)
 	s.uses(classes)
+	s.companions(cat)
 	s.play()
 	s.adjust()
 	s.notes()

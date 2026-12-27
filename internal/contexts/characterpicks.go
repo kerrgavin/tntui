@@ -576,6 +576,9 @@ func (b *builder) toEdition() {
 	for i := range c.Equipment {
 		move(model.KindItem, &c.Equipment[i].Item)
 	}
+	for i := range c.Companions {
+		move(model.KindMonster, &c.Companions[i].Creature)
+	}
 }
 
 // gains are the features its first class and subclass give at its level now.

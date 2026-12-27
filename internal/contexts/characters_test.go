@@ -231,7 +231,7 @@ func TestBuilderLatency(t *testing.T) {
 	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nclasses: [{class: Wizard|XPHB, level: 20}]\n")
 	typeKeys(a, ":edit", "enter")
 	for i, s := range buildSteps {
-		if s.key != "equipment" && s.key != "spells" {
+		if s.key != "equipment" && s.key != "spells" && s.key != "companions" {
 			continue
 		}
 		c.build.goTo(i)
@@ -711,5 +711,48 @@ func TestChangeChoice(t *testing.T) {
 	typeKeys(a, "S", "enter", "enter", "k", "enter")
 	if got := at(); got != "Hunter's Prey: Colossus Slayer" {
 		t.Errorf("after a rest %q", got)
+	}
+}
+
+// A companion is added from the tracker, and its line has its own damage,
+// conditions and stat block.
+func TestCompanions(t *testing.T) {
+	a, c := charApp(t, srdDir(t))
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '2024'\nclasses: [{class: Wizard|XPHB, level: 3}]\n")
+	typeKeys(a, "j", "enter", "G", "enter")
+	if c.build == nil || c.build.step().key != "companions" {
+		t.Fatal("the builder isn't open on companions")
+	}
+	typeKeys(a, "/owl", "enter", "enter")
+	co := c.entry.C.Companions
+	if len(co) != 1 || !strings.HasPrefix(co[0].Creature, "Owl") {
+		t.Fatalf("added %+v", co)
+	}
+	typeKeys(a, "q")
+	if c.build != nil {
+		t.Fatal("the builder is still open")
+	}
+	if f := a.Focused(); f != "play" || c.rows[c.play.Cursor].friend == nil {
+		t.Fatalf("back in %s, row %d", f, c.play.Cursor)
+	}
+	typeKeys(a, "-")
+	if c.prompt == nil || !strings.HasPrefix(c.prompt.title, "Owl") {
+		t.Fatalf("prompt %+v", c.prompt)
+	}
+	typeKeys(a, "1", "enter")
+	if c.entry.C.Companions[0].Damage != 1 || c.entry.C.Play.Damage != 0 {
+		t.Errorf("%+v, character %+v", c.entry.C.Companions[0], c.entry.C.Play)
+	}
+	if c.key(tea.KeyPressMsg{Code: 'c', Text: "c"}, "play"); c.picker == nil {
+		t.Fatal("no conditions")
+	}
+	typeKeys(a, "enter", "esc")
+	if len(c.entry.C.Companions[0].Conditions) != 1 || len(c.entry.C.Play.Conditions) != 0 {
+		t.Errorf("%+v", c.entry.C.Companions[0])
+	}
+	if cmd := c.key(tea.KeyPressMsg{Code: tea.KeyEnter}, "play"); cmd == nil {
+		t.Error("enter doesn't open the stat block")
+	} else if _, ok := cmd().(tui.FollowMsg); !ok {
+		t.Errorf("enter gives %T", cmd())
 	}
 }

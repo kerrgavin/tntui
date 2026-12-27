@@ -80,6 +80,8 @@ type Character struct {
 	Equipment []Item              `yaml:"equipment,omitempty"`
 	Coins     Coins               `yaml:"coins,omitempty"`
 
+	Companions []Companion `yaml:"companions,omitempty"`
+
 	// Bonuses are added to what's worked out, Overrides replace it. Keys
 	// are listed in Adjustable.
 	Bonuses   map[string]int `yaml:"bonuses,omitempty"`
@@ -276,6 +278,9 @@ func (c *Character) Refs() []model.Ref {
 	}
 	for _, it := range c.Equipment {
 		add(model.KindItem, it.Item)
+	}
+	for _, x := range c.Companions {
+		add(model.KindMonster, x.Creature)
 	}
 	return out
 }

@@ -300,6 +300,9 @@ func (s *Sheet) LongRest() {
 	p.Damage, p.TempHP, p.DeathSuccess, p.DeathFailure = 0, 0, 0, 0
 	p.Slots, p.PactSlots, p.Concentrating, p.Active = nil, 0, "", nil
 	p.Exhaustion = max(p.Exhaustion-1, 0)
+	for _, x := range s.Companions {
+		x.Damage, x.TempHP = 0, 0
+	}
 	for i, u := range s.Uses {
 		if u.Reset != ResetNone && u.Reset != ResetDawn {
 			s.UseFeature(i, -u.Max)

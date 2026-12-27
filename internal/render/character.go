@@ -258,6 +258,43 @@ func (r *Renderer) CharacterSheet(s *character.Sheet, spells []SheetSpell, width
 	}
 	labelled("Coins:", CoinText(c.Coins))
 
+	if len(s.Companions) > 0 {
+		head("Companions")
+	}
+	for _, x := range s.Companions {
+		segs := []Seg{{Text: x.Label(), Style: Bold}}
+		if x.Ref != nil {
+			segs[0].Style, segs[0].Link = Bold|Link, x.Ref
+		}
+		say := func(label, text string) {
+			segs = append(segs, Seg{Text: " · ", Style: Dim}, Seg{Text: label, Style: Accent}, Seg{Text: text})
+		}
+		if name := character.RefName(x.Creature); name != "" && name != x.Label() {
+			say("", name)
+		}
+		if x.AC != "" {
+			say("AC ", x.AC)
+		}
+		if x.MaxHP > 0 {
+			hp := fmt.Sprintf("%d / %d", x.Left(), x.MaxHP)
+			if x.TempHP > 0 {
+				hp += fmt.Sprintf(" +%d temp", x.TempHP)
+			}
+			say("HP ", hp)
+		}
+		if x.Body != nil {
+			say("Speed ", speedText(x.Body, s.Edition == model.EditionOne))
+		}
+		var in []string
+		for _, r := range x.Conditions {
+			in = append(in, character.RefName(r))
+		}
+		if len(in) > 0 {
+			say("", strings.Join(in, ", "))
+		}
+		out = append(out, prefixed(Wrap(segs, max(width-2, 1)), Line{}, TextLine("  ", 0))...)
+	}
+
 	if len(s.Notes) > 0 || c.Notes != "" {
 		head("Notes")
 		for _, n := range s.Notes {
