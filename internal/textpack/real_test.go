@@ -18,7 +18,7 @@ func TestRealRoundTrip(t *testing.T) {
 	if testing.Short() {
 		t.Skip("slow")
 	}
-	paths, _ := filepath.Glob(filepath.Join(testutil.RepoRoot(t), "packs", "*.pack"))
+	paths, _ := filepath.Glob(filepath.Join(testutil.PacksDir(t), "*.pack"))
 	if len(paths) == 0 {
 		t.Skip("no built packs; run make packs")
 	}

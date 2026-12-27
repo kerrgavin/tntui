@@ -16,7 +16,7 @@ import (
 // T66 acceptance: every official pack, copied and unlocked, opens and
 // saves with no changes to its entities: rows, bodies and lore.
 func TestRealOpenSave(t *testing.T) {
-	src := filepath.Join(testutil.RepoRoot(t), "packs")
+	src := testutil.PacksDir(t)
 	paths, _ := filepath.Glob(filepath.Join(src, "*.pack"))
 	if len(paths) == 0 {
 		t.Skip("no built packs; run make packs")

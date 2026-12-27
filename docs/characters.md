@@ -51,15 +51,17 @@ On the sheet, spells, features, feats and items are links: `]` then `Enter` open
 ## What's worked out, and what isn't
 
 Hit points, armor class, saves, skills, attacks, spell slots, save DCs and most classes' limited uses are worked out for you.
-Attacks show how: `+5 to hit (Str +3, proficiency +2)`. Proficiencies from classes, subclasses, feats and options are read from
-their wording, and [effects](effects.md) cover what can't be. Where a feature gives a proficiency tntui can't work out, the
-sheet's Notes name it.
+Attacks show how: `+5 to hit (Str +3, proficiency +2)`. What features, feats,
+species, backgrounds, options and items do comes with them in their packs, as [effects](effects.md). The sheet's Notes name
+what tntui can't work out.
 
 These still need you:
 - **Other bonuses** from feats, features and items. The Details step has a line for each number: `+1` adds to it, `15` replaces it.
-  Counted already: what's in [the table of effects](../internal/effect/official.yaml), magic weapons, armor and shields, and
-  items that give a bonus to AC and saving throws. Bonuses that only last a while, such as Rage's, aren't.
-- **Ability increases** from feats and levels go in the Levels column of the Abilities step.
+  Counted already: most that are always on, and those of magic items you've equipped (and attuned to, if they need it).
+  Bonuses that only last a while, such as Rage's, aren't, nor are charges of magic items.
+- **Ability increases** from levels go in the Levels column of the Abilities step. Those of feats are added for you; if the feat
+  lets you choose the ability, it's in the Features step.
+- **Spells of your choice** from feats and species are yours to add. The ones they name are added.
 - **Subclass spells** are added, except where the subclass offers several lists (Circle of the Land).
 - **Starting equipment** isn't added; the class's and background's cards list it.
 - **Multiclassing** isn't in the builder yet. The file holds several classes, and the sheet adds them up.

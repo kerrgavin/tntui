@@ -15,6 +15,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/model"
 	"tntui/internal/pack"
@@ -42,9 +43,10 @@ type subclassForm struct {
 
 // featureForm is one feature of a subclass (or class).
 type featureForm struct {
-	Name    string        `json:"name"`
-	Level   int           `json:"level"`
-	Entries entries.Nodes `json:"entries"`
+	Name    string          `json:"name"`
+	Level   int             `json:"level"`
+	Entries entries.Nodes   `json:"entries"`
+	Effects []effect.Effect `json:"effects,omitzero"`
 }
 
 var (
@@ -65,6 +67,7 @@ var featureDescs = []schema.Desc{
 	{Name: "name", Label: "Name", Help: "The feature's name.", Required: true},
 	{Name: "level", Label: "Level", Help: "The class level it's gained at.", Min: 1, Max: 20},
 	{Name: "entries", Label: "Text", Help: "What it does."},
+	featureEffects,
 }
 
 func subclassDescsOf(rt reflect.Type) []schema.Desc {
@@ -181,7 +184,7 @@ func (t *subclassTarget) load(sb *body.Subclass, feature func(model.Ref) (*body.
 	for _, fr := range sb.Features {
 		ff := featureForm{Name: fr.Name, Level: fr.Level}
 		if fb, ok := feature(fr.Ref); ok {
-			ff.Entries = fb.Entries
+			ff.Entries, ff.Effects = fb.Entries, fb.Effects
 		}
 		t.f.Features = append(t.f.Features, ff)
 	}
@@ -342,7 +345,7 @@ func (t *subclassTarget) built(cls model.Ref) (model.Ref, *body.Subclass, []stor
 		fname := strings.TrimSpace(f.Name)
 		fr := model.SubclassFeatureRef(fname, cls.Name, cls.Source, short, t.source, f.Level, t.source)
 		fb := &body.SubclassFeature{ClassFeature: body.ClassFeature{Name: fname, Source: t.source, ClassName: cls.Name,
-			ClassSource: cls.Source, Level: f.Level, Entries: f.Entries}, SubclassShortName: short, SubclassSource: t.source}
+			ClassSource: cls.Source, Level: f.Level, Entries: f.Entries, Effects: f.Effects}, SubclassShortName: short, SubclassSource: t.source}
 		out = append(out, store.Entity{Row: pack.IndexRow{Kind: model.KindSubclassFeature, Name: fname, RefName: fr.Name,
 			Source: t.source, Edition: t.edition, Parents: []model.Ref{ref}}, Body: fb})
 		sb.Features = append(sb.Features, body.FeatureRef{Name: fname, Level: f.Level, Ref: fr})
@@ -368,7 +371,7 @@ func (t *subclassTarget) problems(ed *Editor) []schema.Problem {
 	seen := map[string]int{}
 	for i, f := range t.f.Features {
 		p := "features[" + strconv.Itoa(i) + "]"
-		out = append(out, featureProblems(ed, p, f.Name, f.Level, f.Entries)...)
+		out = append(out, featureProblems(ed, p, f.Name, f.Level, f.Entries, f.Effects)...)
 		key := strings.ToLower(strings.TrimSpace(f.Name)) + "|" + strconv.Itoa(f.Level)
 		if j, dup := seen[key]; dup {
 			out = append(out, schema.Problem{Path: p + ".name", Msg: "feature " + strconv.Itoa(j+1) + " has this name at this level"})
@@ -462,7 +465,7 @@ func savePack(ed *Editor, p *store.Pack) ([]schema.Problem, error) {
 }
 
 // featureProblems checks one feature of a form at path p.
-func featureProblems(ed *Editor, p, name string, level int, es entries.Nodes) []schema.Problem {
+func featureProblems(ed *Editor, p, name string, level int, es entries.Nodes, effects []effect.Effect) []schema.Problem {
 	var out []schema.Problem
 	if strings.TrimSpace(name) == "" {
 		out = append(out, schema.Problem{Path: p + ".name", Msg: "required"})
@@ -472,9 +475,9 @@ func featureProblems(ed *Editor, p, name string, level int, es entries.Nodes) []
 	if level < 1 || level > 20 {
 		out = append(out, schema.Problem{Path: p + ".level", Msg: "a level from 1 to 20"})
 	}
-	fb := &body.ClassFeature{Name: "x", Source: "x", ClassName: "x", ClassSource: "x", Level: 1, Entries: es}
+	fb := &body.ClassFeature{Name: "x", Source: "x", ClassName: "x", ClassSource: "x", Level: 1, Entries: es, Effects: effects}
 	for _, pr := range schema.Validate(model.KindClassFeature, fb, schema.Options{Resolve: ed.resolve}) {
-		if strings.HasPrefix(pr.Path, "entries") {
+		if strings.HasPrefix(pr.Path, "entries") || strings.HasPrefix(pr.Path, "effects") {
 			out = append(out, schema.Problem{Path: p + "." + pr.Path, Msg: pr.Msg})
 		}
 	}

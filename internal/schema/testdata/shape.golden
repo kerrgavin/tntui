@@ -264,6 +264,49 @@ cursed bool omitempty
 aliases []string omitempty
 baseItem string omitempty
 variant string omitempty
+effects []object omitempty
+effects[].part string omitempty
+effects[].from int omitempty
+effects[].when []string omitempty
+effects[].grant object? omitempty
+effects[].grant.armor []string omitempty
+effects[].grant.weapons []string omitempty
+effects[].grant.tools []string omitempty
+effects[].grant.languages []string omitempty
+effects[].grant.skills []string omitempty
+effects[].grant.expertise []string omitempty
+effects[].grant.saves []string omitempty
+effects[].grant.resist []string omitempty
+effects[].grant.senses []string omitempty
+effects[].grant.speeds []string omitempty
+effects[].grant.spells []string omitempty
+effects[].choose object? omitempty
+effects[].choose.what string
+effects[].choose.count string omitempty
+effects[].choose.from []string omitempty
+effects[].choose.add int omitempty
+effects[].choose.max int omitempty
+effects[].attack object? omitempty
+effects[].attack.weapons []string omitempty
+effects[].attack.pick bool omitempty
+effects[].attack.use string omitempty
+effects[].attack.proficient bool omitempty
+effects[].attack.hit string omitempty
+effects[].attack.damage string omitempty
+effects[].bonus object? omitempty
+effects[].bonus.to []string
+effects[].bonus.add string
+effects[].ability object? omitempty
+effects[].ability.of []string
+effects[].ability.add int omitempty
+effects[].ability.set int omitempty
+effects[].ability.max int omitempty
+effects[].armorClass string omitempty
+effects[].use object? omitempty
+effects[].use.name string
+effects[].use.max string
+effects[].use.reset string
+effects[].note string omitempty
 tags []string omitempty
 ## body.Feat [feat]
 name string
@@ -278,6 +321,49 @@ prereqLevels []int omitempty
 requires []string omitempty
 abilities []string omitempty
 repeats bool omitempty
+effects []object omitempty
+effects[].part string omitempty
+effects[].from int omitempty
+effects[].when []string omitempty
+effects[].grant object? omitempty
+effects[].grant.armor []string omitempty
+effects[].grant.weapons []string omitempty
+effects[].grant.tools []string omitempty
+effects[].grant.languages []string omitempty
+effects[].grant.skills []string omitempty
+effects[].grant.expertise []string omitempty
+effects[].grant.saves []string omitempty
+effects[].grant.resist []string omitempty
+effects[].grant.senses []string omitempty
+effects[].grant.speeds []string omitempty
+effects[].grant.spells []string omitempty
+effects[].choose object? omitempty
+effects[].choose.what string
+effects[].choose.count string omitempty
+effects[].choose.from []string omitempty
+effects[].choose.add int omitempty
+effects[].choose.max int omitempty
+effects[].attack object? omitempty
+effects[].attack.weapons []string omitempty
+effects[].attack.pick bool omitempty
+effects[].attack.use string omitempty
+effects[].attack.proficient bool omitempty
+effects[].attack.hit string omitempty
+effects[].attack.damage string omitempty
+effects[].bonus object? omitempty
+effects[].bonus.to []string
+effects[].bonus.add string
+effects[].ability object? omitempty
+effects[].ability.of []string
+effects[].ability.add int omitempty
+effects[].ability.set int omitempty
+effects[].ability.max int omitempty
+effects[].armorClass string omitempty
+effects[].use object? omitempty
+effects[].use.name string
+effects[].use.max string
+effects[].use.reset string
+effects[].note string omitempty
 tags []string omitempty
 ## body.Condition [condition disease status]
 name string
@@ -365,6 +451,49 @@ className string
 classSource string
 level int
 entries entries omitempty
+effects []object omitempty
+effects[].part string omitempty
+effects[].from int omitempty
+effects[].when []string omitempty
+effects[].grant object? omitempty
+effects[].grant.armor []string omitempty
+effects[].grant.weapons []string omitempty
+effects[].grant.tools []string omitempty
+effects[].grant.languages []string omitempty
+effects[].grant.skills []string omitempty
+effects[].grant.expertise []string omitempty
+effects[].grant.saves []string omitempty
+effects[].grant.resist []string omitempty
+effects[].grant.senses []string omitempty
+effects[].grant.speeds []string omitempty
+effects[].grant.spells []string omitempty
+effects[].choose object? omitempty
+effects[].choose.what string
+effects[].choose.count string omitempty
+effects[].choose.from []string omitempty
+effects[].choose.add int omitempty
+effects[].choose.max int omitempty
+effects[].attack object? omitempty
+effects[].attack.weapons []string omitempty
+effects[].attack.pick bool omitempty
+effects[].attack.use string omitempty
+effects[].attack.proficient bool omitempty
+effects[].attack.hit string omitempty
+effects[].attack.damage string omitempty
+effects[].bonus object? omitempty
+effects[].bonus.to []string
+effects[].bonus.add string
+effects[].ability object? omitempty
+effects[].ability.of []string
+effects[].ability.add int omitempty
+effects[].ability.set int omitempty
+effects[].ability.max int omitempty
+effects[].armorClass string omitempty
+effects[].use object? omitempty
+effects[].use.name string
+effects[].use.max string
+effects[].use.reset string
+effects[].note string omitempty
 ## body.SubclassFeature [subclassfeature]
 name string
 source string
@@ -373,6 +502,49 @@ className string
 classSource string
 level int
 entries entries omitempty
+effects []object omitempty
+effects[].part string omitempty
+effects[].from int omitempty
+effects[].when []string omitempty
+effects[].grant object? omitempty
+effects[].grant.armor []string omitempty
+effects[].grant.weapons []string omitempty
+effects[].grant.tools []string omitempty
+effects[].grant.languages []string omitempty
+effects[].grant.skills []string omitempty
+effects[].grant.expertise []string omitempty
+effects[].grant.saves []string omitempty
+effects[].grant.resist []string omitempty
+effects[].grant.senses []string omitempty
+effects[].grant.speeds []string omitempty
+effects[].grant.spells []string omitempty
+effects[].choose object? omitempty
+effects[].choose.what string
+effects[].choose.count string omitempty
+effects[].choose.from []string omitempty
+effects[].choose.add int omitempty
+effects[].choose.max int omitempty
+effects[].attack object? omitempty
+effects[].attack.weapons []string omitempty
+effects[].attack.pick bool omitempty
+effects[].attack.use string omitempty
+effects[].attack.proficient bool omitempty
+effects[].attack.hit string omitempty
+effects[].attack.damage string omitempty
+effects[].bonus object? omitempty
+effects[].bonus.to []string
+effects[].bonus.add string
+effects[].ability object? omitempty
+effects[].ability.of []string
+effects[].ability.add int omitempty
+effects[].ability.set int omitempty
+effects[].ability.max int omitempty
+effects[].armorClass string omitempty
+effects[].use object? omitempty
+effects[].use.name string
+effects[].use.max string
+effects[].use.reset string
+effects[].note string omitempty
 subclassShortName string
 subclassSource string
 ## body.ItemProperty [itemproperty]
@@ -402,6 +574,49 @@ level int omitempty
 prereqClasses []string omitempty
 consumes string omitempty
 prereqSummary string omitempty
+effects []object omitempty
+effects[].part string omitempty
+effects[].from int omitempty
+effects[].when []string omitempty
+effects[].grant object? omitempty
+effects[].grant.armor []string omitempty
+effects[].grant.weapons []string omitempty
+effects[].grant.tools []string omitempty
+effects[].grant.languages []string omitempty
+effects[].grant.skills []string omitempty
+effects[].grant.expertise []string omitempty
+effects[].grant.saves []string omitempty
+effects[].grant.resist []string omitempty
+effects[].grant.senses []string omitempty
+effects[].grant.speeds []string omitempty
+effects[].grant.spells []string omitempty
+effects[].choose object? omitempty
+effects[].choose.what string
+effects[].choose.count string omitempty
+effects[].choose.from []string omitempty
+effects[].choose.add int omitempty
+effects[].choose.max int omitempty
+effects[].attack object? omitempty
+effects[].attack.weapons []string omitempty
+effects[].attack.pick bool omitempty
+effects[].attack.use string omitempty
+effects[].attack.proficient bool omitempty
+effects[].attack.hit string omitempty
+effects[].attack.damage string omitempty
+effects[].bonus object? omitempty
+effects[].bonus.to []string
+effects[].bonus.add string
+effects[].ability object? omitempty
+effects[].ability.of []string
+effects[].ability.add int omitempty
+effects[].ability.set int omitempty
+effects[].ability.max int omitempty
+effects[].armorClass string omitempty
+effects[].use object? omitempty
+effects[].use.name string
+effects[].use.max string
+effects[].use.reset string
+effects[].note string omitempty
 tags []string omitempty
 ## body.Species [species]
 name string
@@ -422,6 +637,49 @@ creatureTypes []string omitempty
 lineage bool omitempty
 base bool omitempty
 subrace bool omitempty
+effects []object omitempty
+effects[].part string omitempty
+effects[].from int omitempty
+effects[].when []string omitempty
+effects[].grant object? omitempty
+effects[].grant.armor []string omitempty
+effects[].grant.weapons []string omitempty
+effects[].grant.tools []string omitempty
+effects[].grant.languages []string omitempty
+effects[].grant.skills []string omitempty
+effects[].grant.expertise []string omitempty
+effects[].grant.saves []string omitempty
+effects[].grant.resist []string omitempty
+effects[].grant.senses []string omitempty
+effects[].grant.speeds []string omitempty
+effects[].grant.spells []string omitempty
+effects[].choose object? omitempty
+effects[].choose.what string
+effects[].choose.count string omitempty
+effects[].choose.from []string omitempty
+effects[].choose.add int omitempty
+effects[].choose.max int omitempty
+effects[].attack object? omitempty
+effects[].attack.weapons []string omitempty
+effects[].attack.pick bool omitempty
+effects[].attack.use string omitempty
+effects[].attack.proficient bool omitempty
+effects[].attack.hit string omitempty
+effects[].attack.damage string omitempty
+effects[].bonus object? omitempty
+effects[].bonus.to []string
+effects[].bonus.add string
+effects[].ability object? omitempty
+effects[].ability.of []string
+effects[].ability.add int omitempty
+effects[].ability.set int omitempty
+effects[].ability.max int omitempty
+effects[].armorClass string omitempty
+effects[].use object? omitempty
+effects[].use.name string
+effects[].use.max string
+effects[].use.reset string
+effects[].note string omitempty
 tags []string omitempty
 ## body.Background [background]
 name string
@@ -434,6 +692,49 @@ skills []string omitempty
 tools []string omitempty
 feats []string omitempty
 abilities []string omitempty
+effects []object omitempty
+effects[].part string omitempty
+effects[].from int omitempty
+effects[].when []string omitempty
+effects[].grant object? omitempty
+effects[].grant.armor []string omitempty
+effects[].grant.weapons []string omitempty
+effects[].grant.tools []string omitempty
+effects[].grant.languages []string omitempty
+effects[].grant.skills []string omitempty
+effects[].grant.expertise []string omitempty
+effects[].grant.saves []string omitempty
+effects[].grant.resist []string omitempty
+effects[].grant.senses []string omitempty
+effects[].grant.speeds []string omitempty
+effects[].grant.spells []string omitempty
+effects[].choose object? omitempty
+effects[].choose.what string
+effects[].choose.count string omitempty
+effects[].choose.from []string omitempty
+effects[].choose.add int omitempty
+effects[].choose.max int omitempty
+effects[].attack object? omitempty
+effects[].attack.weapons []string omitempty
+effects[].attack.pick bool omitempty
+effects[].attack.use string omitempty
+effects[].attack.proficient bool omitempty
+effects[].attack.hit string omitempty
+effects[].attack.damage string omitempty
+effects[].bonus object? omitempty
+effects[].bonus.to []string
+effects[].bonus.add string
+effects[].ability object? omitempty
+effects[].ability.of []string
+effects[].ability.add int omitempty
+effects[].ability.set int omitempty
+effects[].ability.max int omitempty
+effects[].armorClass string omitempty
+effects[].use object? omitempty
+effects[].use.name string
+effects[].use.max string
+effects[].use.reset string
+effects[].note string omitempty
 tags []string omitempty
 ## body.Reference [reference]
 name string

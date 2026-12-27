@@ -1,0 +1,140 @@
+package extract
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+
+	"tntui/internal/body"
+	"tntui/internal/effect"
+	"tntui/internal/entries"
+)
+
+// The sentences are made up, in the way the books put it.
+func TestReadProficiencies(t *testing.T) {
+	for text, want := range map[string]string{
+		"When you join the lamplighters, you gain proficiency with light armor, shields, and the whip.":  "armor [Light armor Shields] weapons [Whip]",
+		"You gain proficiency with Heavy armor and Glassblower's Tools. You like lamps.":                 "armor [Heavy armor] tools [Glassblower's Tools]",
+		"You gain proficiency with martial weapons and training with medium armor.":                      "weapons [Martial weapons] armor [Medium armor]",
+		"You gain proficiency in the Arcana and Stealth skills, and you learn a lamp's true name.":       "skills [Arcana Stealth]",
+		"You gain proficiency in one of the following skills of your choice: Stealth or Sleight of Hand": "choose 1 skill [Sleight of Hand Stealth]",
+		"You gain proficiency in the Nature or Survival skill (your choice).":                            "choose 1 skill [Nature Survival]",
+		"You gain proficiency with two skills of your choice.":                                           "choose 2 skill []",
+		"You gain proficiency in a skill of your choice from the skills available to Lamplighters.":      "choose 1 skill [class]",
+		"You gain proficiency in Wisdom and Charisma saving throws.":                                     "saves [wis cha]",
+		"You gain proficiency with one type of artisan's tools of your choice.":                          "choose 1 tool [artisan's tools]",
+		// Not given, or not always.
+		"While the lamp is lit, you have proficiency with martial weapons.":               "",
+		"If you already have this proficiency, you gain proficiency with a set of wicks.": "",
+		"You can throw a lamp with which you have proficiency.":                           "",
+		// Given, in words that aren't known: said, not guessed.
+		"You gain proficiency with whatever the lamp shows you.": "unread",
+		"You have proficiency with it.":                          "unread",
+	} {
+		list, unread := readProficiencies(text)
+		var got []string
+		for _, e := range list {
+			if c := e.Choose; c != nil {
+				n := 1
+				if c.Count != "" {
+					n = c.Count.At(effect.Env{})
+				}
+				got = append(got, fmt.Sprintf("choose %d %s %v", n, c.What, c.From))
+				continue
+			}
+			for _, x := range []struct {
+				name string
+				list []string
+			}{{"armor", e.Grant.Armor}, {"weapons", e.Grant.Weapons}, {"tools", e.Grant.Tools}, {"skills", e.Grant.Skills}, {"saves", e.Grant.Saves}} {
+				if len(x.list) > 0 {
+					got = append(got, fmt.Sprint(x.name, " ", x.list))
+				}
+			}
+		}
+		if len(unread) > 0 {
+			got = append(got, "unread")
+		}
+		if s := strings.Join(got, " "); s != want {
+			t.Errorf("%s\n got %q\nwant %q", text, s, want)
+		}
+	}
+}
+
+// How often, in made-up features.
+func TestReadUse(t *testing.T) {
+	for text, want := range map[string]string{
+		"You can light a lamp a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.": "wis min 1 long rest",
+		"You can do so a number of times equal to your proficiency bonus. You regain them when you finish a short or long rest.":                                "pb short rest",
+		"Once you use this feature, you can't use it again until you finish a short rest.":                                                                      "1 short rest",
+		"Once you light the lamp, a creature can't put it out until you finish a long rest.":                                                                    "",
+		"You can't use this feature again until you finish a short or long rest.":                                                                               "1 short rest",
+		"After you light the lamp, you can't do so again until you complete a long rest.":                                                                       "1 long rest",
+		"You can light it for free, and you must finish a Long Rest before you can light it in this way again.":                                                 "1 long rest",
+		"You can light it once with this trait, and you regain the ability to do so when you finish a long rest.":                                               "1 long rest",
+		"If the moth succeeds, you can't use this feature on it again until you finish a long rest.":                                                            "",
+		"You light a number of lamps equal to your Wisdom modifier.":                                                                                            "",
+	} {
+		got := ""
+		if u := readUse("Lamp", text); u != nil {
+			got = string(u.Max) + " " + u.Reset
+		}
+		if got != want {
+			t.Errorf("%s: %q, want %q", text, got, want)
+		}
+	}
+}
+
+func block1(name, text string) entries.Node {
+	return entries.Entries{Name: name, Children: entries.Nodes{entries.Text(text)}}
+}
+
+func show(list []effect.Effect) string {
+	b, _ := json.Marshal(list)
+	return string(b)
+}
+
+// What's written by hand counts over the data's fields, and those over the
+// wording, about the same thing.
+func TestSources(t *testing.T) {
+	ft := &body.Feat{Name: "Lamplighter", Entries: entries.Nodes{
+		entries.Text("You gain proficiency in the Arcana skill and with Glassblower's Tools."), block1("Wick", "You gain proficiency with shields.")}}
+	given := []effect.Effect{{Grant: &effect.Grant{Skills: []string{"Stealth"}}}}
+	hand := func(name string) ([]effect.Effect, bool) {
+		if name == "Wick" {
+			return []effect.Effect{{Bonus: &effect.Bonus{To: []string{"ac"}, Add: "1"}}}, true
+		}
+		return nil, false
+	}
+	list, ok := Of(ft, hand, given)
+	want := `[{"part":"Wick","bonus":{"to":["ac"],"add":"1"}},{"grant":{"skills":["Stealth"]}}]`
+	if got := show(list); !ok || got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+	if ft.Effects = []effect.Effect{}; len(Effects(ft)) != 0 {
+		t.Error("an empty list was taken as none given")
+	}
+	if ft.Effects = nil; len(Effects(ft)) == 0 {
+		t.Error("the wording wasn't read")
+	}
+}
+
+// An option's effects count when it's chosen.
+func TestOptions(t *testing.T) {
+	f := &body.ClassFeature{Name: "Trade", Entries: entries.Nodes{entries.Text("You gain one of the following options of your choice."),
+		entries.Entries{Children: entries.Nodes{block1("Snuffer", "You gain proficiency with shields."), block1("Trimmer", "You see well.")}}}}
+	list, _ := Of(f, nil, nil)
+	want := `[{"choose":{"what":"option","from":["Snuffer","Trimmer"]}},{"part":"Snuffer","when":["chose Snuffer"],"grant":{"armor":["Shields"]}}]`
+	if got := show(list); got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}
+
+func TestReadLanguages(t *testing.T) {
+	sp := &body.Species{Name: "Mothfolk", Entries: entries.Nodes{block1("Languages", "You can speak, read, and write Common and Moth and one extra language of your choice.")}}
+	list, _ := Of(sp, nil, nil)
+	want := `[{"part":"Languages","grant":{"languages":["Common","Moth"]}},{"part":"Languages","choose":{"what":"language"}}]`
+	if got := show(list); got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}

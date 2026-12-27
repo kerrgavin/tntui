@@ -1,0 +1,7 @@
+# What features of this book do, where the 5etools data and their wording
+# don't say enough. Names and numbers only: no book text. See docs/effects.md.
+
+Demon Hunter/Expertise:
+  - choose: {what: expertise, count: 2}
+Rogue/Rakish Audacity:
+  - bonus: {to: [initiative], add: cha}

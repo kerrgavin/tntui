@@ -40,7 +40,12 @@ func featureRows(b *builder) []buildRow {
 			head += fmt.Sprintf(" (level %d)", ch.Level)
 		}
 		head += fmt.Sprintf(": %d of %d", len(ch.Picked), ch.Count)
-		if ch.What == effect.Weapon {
+		switch ch.What {
+		case effect.Score, effect.ScoreSave:
+			head += ", an ability to increase"
+		case effect.Resistance:
+			head += ", a damage type to resist"
+		case effect.Weapon:
 			head += ", which weapon"
 			if len(ch.From) == 0 {
 				head += "? Equip one it can be"
@@ -50,7 +55,7 @@ func featureRows(b *builder) []buildRow {
 		for _, r := range b.pickable(ch) {
 			name := r.cells[1]
 			val := name
-			if ch.What == effect.Save {
+			if ofAbility(ch) {
 				val = character.Abilities[slices.Index(character.AbilityNames[:], name)]
 			}
 			r.cells[0] = mark(slices.Contains(ch.Picked, val))
@@ -63,7 +68,7 @@ func featureRows(b *builder) []buildRow {
 		// Picked, but not on offer: say, a weapon put away since.
 		var gone []buildRow
 		for _, p := range ch.Picked {
-			if !slices.ContainsFunc(rows, func(r buildRow) bool { return r.cells[0] == markOn && (r.cells[1] == p || ch.What == effect.Save) }) {
+			if !slices.ContainsFunc(rows, func(r buildRow) bool { return r.cells[0] == markOn && (r.cells[1] == p || ofAbility(ch)) }) {
 				gone = append(gone, buildRow{cells: []string{markOn, p, "not here now", ""}, pick: func() tea.Cmd { c.Pick(ch, p); return b.commit() }})
 			}
 		}
@@ -80,6 +85,11 @@ func featureRows(b *builder) []buildRow {
 			pick: func() tea.Cmd { c.SetChoice(id, nil); return b.commit() }})
 	}
 	return append(out, under("Not from this class or level: space removes", old)...)
+}
+
+// ofAbility reports whether a choice is of an ability, kept by its code.
+func ofAbility(ch *character.Choice) bool {
+	return ch.What == effect.Save || ch.What == effect.Score || ch.What == effect.ScoreSave
 }
 
 // pickable lists what a choice offers.
@@ -129,7 +139,7 @@ func (b *builder) pickable(ch *character.Choice) []buildRow {
 		if len(ch.From) == 0 {
 			return named(languages)
 		}
-	case effect.Save:
+	case effect.Save, effect.Score, effect.ScoreSave:
 		var out []string
 		for i, a := range character.Abilities {
 			if len(ch.From) == 0 || slices.Contains(ch.From, a) {

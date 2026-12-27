@@ -8,7 +8,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"tntui/internal/body"
 	"tntui/internal/catalog"
 	"tntui/internal/character"
 	"tntui/internal/model"
@@ -592,14 +591,4 @@ func (b *builder) gains() string {
 }
 
 // speciesSkills are the skills the species gives outright.
-func (b *builder) speciesSkills(ref string) []string {
-	id, ok := b.resolve(model.KindSpecies, ref)
-	if !ok {
-		return nil
-	}
-	sp := new(body.Species)
-	if b.cat().Body(id, sp) != nil {
-		return nil
-	}
-	return character.ReadSpecies(sp).Skills
-}
+func (b *builder) speciesSkills(ref string) []string { return character.SpeciesSkills(b.cat(), ref) }

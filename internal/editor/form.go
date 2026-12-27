@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/model"
 	"tntui/internal/schema"
@@ -69,7 +70,8 @@ type row struct {
 	ref   refHint    // rowRefs: what it names
 	block *blockForm // rowBlock; on a list, all of it as text, for $EDITOR
 	// part is set on the rows of a named entry in a list of them (T79):
-	// "name" or "text", the part of the entries.Entries at the locator.
+	// "name" or "text", the part of the entries.Entries at the locator; or
+	// partDoes, what the effect there does.
 	part string
 	// blank makes a new item for the list the row is in; nil: a zero item.
 	blank func() reflect.Value
@@ -291,6 +293,13 @@ func walk(t reflect.Type, cur reflect.Value, prefix, labelPrefix string, depth i
 				ip := path + "[" + strconv.Itoa(i) + "]"
 				here := &inList{path: path, at: fieldAt, item: i}
 				itemDepth, itemLabel := depth+1, full
+				if ft.Elem() == effectType {
+					num := strconv.Itoa(i + 1)
+					does := row{path: ip, label: num, full: full + " " + num, depth: depth + 1, at: itemAt, listPath: path, list: fieldAt, item: i}
+					out = append(out, effectRows(does, fv.Index(i).Interface().(effect.Effect),
+						walk(ft.Elem(), fv.Index(i), ip, does.full, depth+2, itemAt, h, descs, here))...)
+					continue
+				}
 				if n > 1 {
 					num := strconv.Itoa(i + 1)
 					out = append(out, row{path: ip, label: num, full: full + " " + num, kind: rowItem,
@@ -418,6 +427,9 @@ func (r *row) value(body any) reflect.Value {
 	if !ok {
 		return reflect.Value{}
 	}
+	if r.part == partDoes {
+		return reflect.ValueOf(doesOf(v.Interface().(effect.Effect)))
+	}
 	if r.part != "" { // a copy: write goes through write
 		e, ok := v.Interface().(entries.Entries)
 		if !ok {
@@ -443,6 +455,12 @@ func (r *row) write(body any, f func(v reflect.Value)) {
 	}
 	slot, ok := r.at(reflect.ValueOf(body).Elem(), true)
 	if !ok {
+		return
+	}
+	if e, ok := slot.Addr().Interface().(*effect.Effect); ok {
+		kind := reflect.New(reflect.TypeFor[string]()).Elem()
+		f(kind)
+		setDoes(e, kind.String())
 		return
 	}
 	e, _ := slot.Interface().(entries.Entries)
@@ -518,6 +536,9 @@ func (r *row) display(body any) string {
 	case rowItems:
 		switch v.Len() {
 		case 0:
+			if v.Type() == effectsType && v.IsNil() {
+				return "" // read from the text: its note says
+			}
 			return "none"
 		case 1:
 			return ""
@@ -783,7 +804,7 @@ func (r *row) deleteItem(body any) (next int, ok bool) {
 	n := reflect.MakeSlice(l.Type(), 0, l.Len()-1)
 	n = reflect.AppendSlice(n, l.Slice(0, r.item))
 	n = reflect.AppendSlice(n, l.Slice(r.item+1, l.Len()))
-	if n.Len() == 0 {
+	if n.Len() == 0 && l.Type() != effectsType { // no effects is something to say
 		n = reflect.Zero(l.Type()) // an empty list is left out of the JSON
 	}
 	l.Set(n)

@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"tntui/internal/body"
+	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/model"
 )
@@ -44,6 +45,7 @@ func init() {
 	describeItem()
 	describeClass()
 	describeOther()
+	describeEffects()
 }
 
 func describeMonster() {
@@ -514,5 +516,71 @@ func describeOther() {
 	describe[body.Lore](
 		f("entries", "Text", "Ecology, history and culture text."),
 		f("images", "Pictures", "How many pictures the source has, which aren't kept."),
+	)
+}
+
+// effectsF describes the effects of the entries a character can have.
+func effectsF() Desc {
+	return f("effects", "Effects", "What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none.")
+}
+
+func describeEffects() {
+	codes := suggest(abilities...)
+	amount := "A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level."
+	describe[effect.Effect](
+		f("part", "Part", "The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself."),
+		f("from", "From level", "The level it starts at, if later than the entry's own.", rng(0, 20)),
+		f("when", "When", "All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry.", suggest(effect.Conditions...)),
+		f("grant", "Gives", "Proficiencies and the like, given outright."),
+		f("choose", "Lets you choose", "Something the player picks in the character builder."),
+		f("attack", "Changes attacks", "What it does to attacks with some weapons."),
+		f("bonus", "Adds to numbers", "An amount added to numbers of the sheet."),
+		f("ability", "Raises abilities", "An increase of ability scores."),
+		f("armorClass", "Armor Class unarmored", "The Armor Class without armor: 10 + dex + con. The best one counts."),
+		f("use", "Limited uses", "Something with a number of uses, tracked on the sheet."),
+		f("note", "Note", "Something the sheet can't work out, for the player to see to."),
+	)
+	describe[effect.Grant](
+		f("armor", "Armor", "Armor training.", suggest("Light armor", "Medium armor", "Heavy armor", "Shields")),
+		f("weapons", "Weapons", "Weapon proficiencies: kinds, or weapons by name.", suggest("Simple weapons", "Martial weapons")),
+		f("tools", "Tools", "Tool proficiencies: Thieves' Tools."),
+		f("languages", "Languages", "Languages."),
+		f("skills", "Skills", "Skill proficiencies.", enum(effect.Skills...)),
+		f("expertise", "Expertise", "Skills with expertise.", enum(effect.Skills...)),
+		f("saves", "Saving throws", "Saving throw proficiencies.", enum(abilities...)),
+		f("resist", "Resistances", "Damage resistances.", suggest(damageTypes...)),
+		f("senses", "Senses", "Senses with their range: darkvision 60 ft."),
+		f("speeds", "Speeds", "Other ways to move: climb, fly 60 ft."),
+		f("spells", "Spells", "Spells it always has ready, as Name|Source.", as(RefString)),
+	)
+	describe[effect.Choose](
+		f("what", "What", "What the player chooses.", req, enum(effect.Kinds...)),
+		f("count", "How many", "1 if empty. "+amount),
+		f("from", "From", "The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha."),
+		f("add", "Increase", "For abilities: by how much; 1 if 0.", rng(0, 10)),
+		f("max", "Up to", "For abilities: the highest score it can reach; 20 if 0.", rng(0, 30)),
+	)
+	describe[effect.Attack](
+		f("weapons", "Weapons", "What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon."),
+		f("pick", "One weapon", "It's for one such weapon, which the player picks."),
+		f("use", "Ability", "An ability to attack with instead, if it's better.", codes),
+		f("proficient", "Proficient", "It gives proficiency with them."),
+		f("hit", "To hit", "Added to attack rolls. "+amount),
+		f("damage", "Damage", "Added to damage. "+amount),
+	)
+	describe[effect.Bonus](
+		f("to", "To", "The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency.", req, enum(append(append([]string{}, effect.Bonuses...), effect.Skills...)...)),
+		f("add", "Amount", amount, req),
+	)
+	describe[effect.Ability](
+		f("of", "Abilities", "The abilities.", req, enum(abilities...)),
+		f("add", "Increase", "By how much.", rng(-10, 10)),
+		f("set", "Set to", "The score they become, if they're lower.", rng(0, 30)),
+		f("max", "Up to", "The highest score it can reach; 20 if 0.", rng(0, 30)),
+	)
+	describe[effect.Use](
+		f("name", "Name", "What it's called on the sheet.", req),
+		f("max", "Uses", amount, req),
+		f("reset", "Comes back", "When its uses come back.", req, enum(effect.Resets...)),
 	)
 }

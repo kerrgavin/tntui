@@ -64,9 +64,10 @@ type session struct {
 	area     *textArea // a text area for the current row (T70)
 	pick     *picker
 	confirm  *confirm
-	help     bool             // the markup help is up
-	pendingD bool             // d was pressed: dd deletes an item
-	problems []schema.Problem // live validation
+	help     bool              // the markup help is up
+	pendingD bool              // d was pressed: dd deletes an item
+	effects  map[string]string // what effects come to, by row path
+	problems []schema.Problem  // live validation
 	saveErr  string
 	preview  tui.Pager
 	done     bool // saved or closed: a snapshot of it restores nothing
@@ -227,6 +228,7 @@ func (ed *Editor) refreshAt(path string) {
 	}
 	s.cur = cur
 	s.problems = s.t.problems(ed)
+	s.effects = ed.effectNotes()
 	s.doubts = nil
 	if t, ok := s.t.(*entityTarget); ok {
 		s.doubts = t.doubts()
@@ -521,6 +523,8 @@ func (ed *Editor) key(k tea.KeyPressMsg) tea.Cmd {
 		}
 	case "v":
 		ed.nextPrinting()
+	case "s":
+		return ed.suggestEffects()
 	case "d":
 		if s.rows[s.cur].item >= 0 {
 			s.pendingD = true
@@ -621,10 +625,13 @@ func (ed *Editor) editRow() tea.Cmd {
 		row := s.cur
 		p.onChoose = func(values []string) tea.Cmd {
 			rr := &ed.s.rows[row]
-			v := rr.target(ed.s.t.body())
 			if rr.kind == rowEnum {
-				v.SetString(values[0])
-			} else if len(values) == 0 {
+				rr.write(ed.s.t.body(), func(v reflect.Value) { v.SetString(values[0]) })
+				ed.refresh()
+				return nil
+			}
+			v := rr.target(ed.s.t.body())
+			if len(values) == 0 {
 				v.Set(reflect.Zero(v.Type()))
 			} else {
 				v.Set(reflect.ValueOf(values))
@@ -889,7 +896,11 @@ func (ed *Editor) formView(w, h int) string {
 		label := mark + pad + r.label
 		label += strings.Repeat(" ", max(labelW-ansi.StringWidth(label), 0))
 		val := r.display(b)
-		if n := s.t.note(ed, r.path); n != "" && r.pending == "" {
+		n := s.t.note(ed, r.path)
+		if n == "" {
+			n = s.effects[r.path]
+		}
+		if n != "" && r.pending == "" {
 			if val != "" {
 				val += "  "
 			}
@@ -1038,6 +1049,9 @@ func (ed *Editor) addItem(r *row, before bool) {
 	ed.toItemStart(list, i)
 	ed.pickAdded(list, i)
 	ed.startRow(list, i)
+	if ed.s.rows[ed.s.cur].part == partDoes {
+		ed.editRow() // what it does comes first
+	}
 }
 
 // jumpItem moves to the next list item (dir 1) or the one before (-1),
@@ -1111,6 +1125,8 @@ func (ed *Editor) keyHints() string {
 	switch {
 	case r.item >= 0 && r.kind == rowRefs && r.ref.kind == model.KindMonster:
 		return "enter pick · v other printing · o add · dd delete · J/K move · ctrl+s save"
+	case r.inEffects(s.t.body()) && r.item < 0:
+		return "o add · s suggest from the text · x leave it to the text · E as JSON · ctrl+s save"
 	case r.item >= 0:
 		return "o/O add · dd delete · J/K move · { } skip · enter edit · ctrl+s save · esc close"
 	case r.inItems() && r.block != nil:

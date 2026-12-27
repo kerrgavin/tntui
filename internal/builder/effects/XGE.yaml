@@ -1,0 +1,18 @@
+# What features of this book do, where the 5etools data and their wording
+# don't say enough. Names and numbers only: no book text. See docs/effects.md.
+
+Barbarian/Raging Storm: []
+Barbarian/Storm Soul: []
+Monk/Kensei Weapons:
+  - choose: {what: weapon training, count: 2 at 3 then 3 at 6 then 4 at 11 then 5 at 17}
+  - when: [no armor, no shield]
+    attack: {weapons: [chosen], use: dex}
+Paladin/Channel Divinity:
+  - use: {name: Channel Divinity, max: 1, reset: short rest}
+Ranger/Dread Ambusher:
+  - bonus: {to: [initiative], add: wis}
+Rogue/Rakish Audacity:
+  - bonus: {to: [initiative], add: cha}
+Warlock/Hex Warrior:
+  - grant: {armor: [Medium armor, Shields], weapons: [Martial weapons]}
+  - attack: {weapons: [not two-handed], pick: true, use: cha}

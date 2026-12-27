@@ -8,91 +8,58 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
-	"tntui/internal/markup"
+	"tntui/internal/effect/extract"
 	"tntui/internal/model"
 )
 
-// SpeciesGives is what a species' traits give besides their effects, read
-// from their text.
-type SpeciesGives struct {
-	Skills       []string // outright
-	SkillChoices int
-	Feats        int
-	Languages    string // "Common and Dwarvish"
-	Weapons      string
-	Armor        string
+// speciesSpeaks reports whether the species says which languages it gives.
+func (s *Sheet) speciesSpeaks() bool {
+	return slices.ContainsFunc(s.effects, func(e active) bool { return e.group == "Species" && e.Grant != nil && len(e.Grant.Languages) > 0 })
 }
 
-var (
-	skillChoiceRe = regexp.MustCompile(`(?i)proficiency in (one|two|three|\d+) skills?(?: proficienc(?:y|ies))? of your choice`)
-	skillGiveRe   = regexp.MustCompile(`(?i)proficiency (?:in|with) the ([^.]*?) skills?\b`)
-	featRe        = regexp.MustCompile(`(?i)you gain (?:an|one) [^.]*?\bfeat\b`)
-	languageRe    = regexp.MustCompile(`(?i)you can speak, read, and write ([^.]+)\.`)
-	proficientRe  = regexp.MustCompile(`(?i)you have proficiency with (?:the )?([^.]+)\.`)
-)
+// SpeciesSkills are the skills a species gives outright.
+func SpeciesSkills(cat *catalog.Catalog, species string) []string {
+	r, ok := ref(model.KindSpecies, species)
+	if !ok {
+		return nil
+	}
+	b, ok := Lookup[body.Species](cat, r)
+	if !ok {
+		return nil
+	}
+	var out []string
+	for _, e := range extract.Effects(b) {
+		if e.Grant != nil {
+			out = append(out, e.Grant.Skills...)
+		}
+	}
+	return out
+}
 
-// ReadSpecies reads what a species gives.
-func ReadSpecies(sp *body.Species) SpeciesGives {
-	var g SpeciesGives
-	for _, t := range traits(sp.Entries) {
-		var b strings.Builder
-		for _, n := range t.Children {
-			b.WriteString(nodeText(n) + " ")
+// givenSpells adds the spells that feats, species and options give.
+func (s *Sheet) givenSpells(cat *catalog.Catalog) {
+	for _, e := range s.effects {
+		if e.Grant == nil || !s.applies(e) {
+			continue
 		}
-		text := b.String()
-		if m := skillChoiceRe.FindStringSubmatch(text); m != nil {
-			n := numberWords[strings.ToLower(m[1])]
-			if n == 0 {
-				n, _ = strconv.Atoi(m[1])
+		for _, x := range e.Grant.Spells {
+			r, ok := ref(model.KindSpell, x)
+			if !ok {
+				continue
 			}
-			g.SkillChoices += n
-		} else if m := skillGiveRe.FindStringSubmatch(text); m != nil {
-			var named []string
-			for _, k := range Skills {
-				if strings.Contains(m[1], k.Name) {
-					named = append(named, k.Name)
-				}
+			id, ok := cat.Linked(r)
+			if !ok {
+				continue
 			}
-			if len(named) > 1 && strings.Contains(m[1], " or ") {
-				g.SkillChoices++
-			} else {
-				g.Skills = append(g.Skills, named...)
-			}
-		}
-		if featRe.MatchString(text) {
-			g.Feats++
-		}
-		name := strings.ToLower(t.Name)
-		if m := languageRe.FindStringSubmatch(text); m != nil && strings.Contains(name, "language") {
-			if g.Languages != "" {
-				g.Languages += "; "
-			}
-			g.Languages += m[1]
-		}
-		if m := proficientRe.FindStringSubmatch(text); m != nil {
-			switch {
-			case strings.Contains(name, "weapon") || strings.Contains(name, "combat training"):
-				g.Weapons = m[1]
-			case strings.Contains(name, "armor"):
-				g.Armor = m[1]
+			if _, has := s.Granted(cat, id); !has {
+				r = BookRef(cat, id)
+				s.Grants = append(s.Grants, Grant{Ref: r, Level: SpellLevel(cat, RefTo(r)), From: e.from})
 			}
 		}
 	}
-	return g
 }
 
-// SpeciesOf reads what the character's species gives; nothing when it isn't
-// loaded.
-func (c *Character) SpeciesOf(cat *catalog.Catalog) SpeciesGives {
-	if r, ok := ref(model.KindSpecies, c.Species); ok {
-		if sp, ok := Lookup[body.Species](cat, r); ok {
-			return ReadSpecies(sp)
-		}
-	}
-	return SpeciesGives{}
-}
-
-// Grant is a spell a subclass gives, which doesn't count against the number
+// Grant is a spell a subclass, feat, species or option gives, which doesn't count against the number
 // the class chooses.
 type Grant struct {
 	Ref   model.Ref
@@ -193,7 +160,7 @@ func (s *Sheet) FeatBudgets(cat *catalog.Catalog) (styles, origin, levels Budget
 			bgFeats = len(b.Feats)
 		}
 	}
-	origin.Want = bgFeats + c.SpeciesOf(cat).Feats
+	origin.Want = bgFeats + s.moreFeats
 	rest := 0
 	for _, f := range c.Feats {
 		category := strings.Join(facetOf(cat, model.KindFeat, f, "category"), " ")
@@ -221,14 +188,8 @@ func (s *Sheet) FeatBudgets(cat *catalog.Catalog) (styles, origin, levels Budget
 func (s *Sheet) SkillBudget(cat *catalog.Catalog) Budget {
 	c := s.C
 	given := BackgroundSkills(cat, c.Background)
-	sp := c.SpeciesOf(cat)
-	for _, k := range sp.Skills {
-		if !slices.Contains(given, k) {
-			given = append(given, k)
-		}
-	}
 	byFeature := func(k string) bool { return s.givenSkills[k] != "" }
-	b := Budget{Want: s.classSkills + sp.SkillChoices + budget(s.MoreSkills)}
+	b := Budget{Want: s.classSkills + budget(s.MoreSkills)}
 	for _, k := range given {
 		if !byFeature(k) {
 			b.Want++
@@ -275,6 +236,3 @@ func (s *Sheet) SpellBudget(cat *catalog.Catalog, ca Casting) (cantrips, spells 
 	}
 	return cantrips, spells, arcana
 }
-
-// proficiencyText is a plain line without its links' marks.
-func proficiencyText(s string) string { return strings.TrimSpace(markup.Plain(s)) }

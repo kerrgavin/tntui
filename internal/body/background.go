@@ -1,6 +1,9 @@
 package body
 
-import "tntui/internal/entries"
+import (
+	"tntui/internal/effect"
+	"tntui/internal/entries"
+)
 
 // Background is a character background as its card shows it (T48). Its
 // entries start with the data's own summary list (ability scores, feat,
@@ -21,5 +24,8 @@ type Background struct {
 	Feats     []string `json:"feats,omitempty"`
 	Abilities []string `json:"abilities,omitempty"`
 
-	Tags []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
+	// Effects are what it does to a character sheet. None at all (null)
+	// means they're read from the text; an empty list, that there are none.
+	Effects []effect.Effect `json:"effects,omitzero"`
+	Tags    []string        `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
 }

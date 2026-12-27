@@ -547,6 +547,49 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `aliases` | []string |  | **Aliases.** Other names search finds it by. |
 | `baseItem` | ref (Name\|Source) |  | **Base item.** For an item made in the app: the base item whose stats it copies, as Name\|Source. |
 | `variant` | ref (Name\|Source) |  | **Variant.** For an item made in the app: the generic variant whose rarity and text it copies, as Name\|Source. |
+| `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
+| `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
+| `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
+| `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
+| `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
+| `effects[].grant.tools` | []string |  | **Tools.** Tool proficiencies: Thieves' Tools. |
+| `effects[].grant.languages` | []string |  | **Languages.** Languages. |
+| `effects[].grant.skills` | []string |  | **Skills.** Skill proficiencies. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.expertise` | []string |  | **Expertise.** Skills with expertise. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
+| `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
+| `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
+| `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
+| `effects[].choose.count` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
+| `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
+| `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
+| `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
+| `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
+| `effects[].attack.use` | string |  | **Ability.** An ability to attack with instead, if it's better. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
+| `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
+| `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].ability` | object? |  | **Raises abilities.** An increase of ability scores. |
+| `effects[].ability.of` | []string | yes | **Abilities.** The abilities. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].ability.add` | int |  | **Increase.** By how much. -10–10. |
+| `effects[].ability.set` | int |  | **Set to.** The score they become, if they're lower. 0–30. |
+| `effects[].ability.max` | int |  | **Up to.** The highest score it can reach; 20 if 0. 0–30. |
+| `effects[].armorClass` | string |  | **Armor Class unarmored.** The Armor Class without armor: 10 + dex + con. The best one counts. |
+| `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
+| `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Feat
@@ -567,6 +610,49 @@ Kinds: `feat`.
 | `requires` | []string |  | **Prerequisite kinds.** What the prerequisite asks for, for filters. One of: `level`, `ability`, `feat`, `background`, `proficiency`, `campaign`, `feature`, `species`, `spellcasting`, `category`, `other`. |
 | `abilities` | []string |  | **Ability increases.** Abilities it can increase. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
 | `repeats` | bool |  | **Repeatable.** It can be taken more than once. |
+| `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
+| `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
+| `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
+| `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
+| `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
+| `effects[].grant.tools` | []string |  | **Tools.** Tool proficiencies: Thieves' Tools. |
+| `effects[].grant.languages` | []string |  | **Languages.** Languages. |
+| `effects[].grant.skills` | []string |  | **Skills.** Skill proficiencies. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.expertise` | []string |  | **Expertise.** Skills with expertise. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
+| `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
+| `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
+| `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
+| `effects[].choose.count` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
+| `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
+| `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
+| `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
+| `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
+| `effects[].attack.use` | string |  | **Ability.** An ability to attack with instead, if it's better. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
+| `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
+| `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].ability` | object? |  | **Raises abilities.** An increase of ability scores. |
+| `effects[].ability.of` | []string | yes | **Abilities.** The abilities. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].ability.add` | int |  | **Increase.** By how much. -10–10. |
+| `effects[].ability.set` | int |  | **Set to.** The score they become, if they're lower. 0–30. |
+| `effects[].ability.max` | int |  | **Up to.** The highest score it can reach; 20 if 0. 0–30. |
+| `effects[].armorClass` | string |  | **Armor Class unarmored.** The Armor Class without armor: 10 + dex + con. The best one counts. |
+| `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
+| `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Condition
@@ -684,6 +770,49 @@ Kinds: `classfeature`.
 | `classSource` | string | yes | **Class source.** The class's source. |
 | `level` | int |  | **Level.** The class level it's gained at. 1–20. |
 | `entries` | entries |  | **Text.** What the feature does. |
+| `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
+| `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
+| `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
+| `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
+| `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
+| `effects[].grant.tools` | []string |  | **Tools.** Tool proficiencies: Thieves' Tools. |
+| `effects[].grant.languages` | []string |  | **Languages.** Languages. |
+| `effects[].grant.skills` | []string |  | **Skills.** Skill proficiencies. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.expertise` | []string |  | **Expertise.** Skills with expertise. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
+| `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
+| `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
+| `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
+| `effects[].choose.count` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
+| `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
+| `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
+| `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
+| `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
+| `effects[].attack.use` | string |  | **Ability.** An ability to attack with instead, if it's better. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
+| `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
+| `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].ability` | object? |  | **Raises abilities.** An increase of ability scores. |
+| `effects[].ability.of` | []string | yes | **Abilities.** The abilities. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].ability.add` | int |  | **Increase.** By how much. -10–10. |
+| `effects[].ability.set` | int |  | **Set to.** The score they become, if they're lower. 0–30. |
+| `effects[].ability.max` | int |  | **Up to.** The highest score it can reach; 20 if 0. 0–30. |
+| `effects[].armorClass` | string |  | **Armor Class unarmored.** The Armor Class without armor: 10 + dex + con. The best one counts. |
+| `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
+| `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 
 #### body.SubclassFeature
 
@@ -698,6 +827,49 @@ Kinds: `subclassfeature`.
 | `classSource` | string | yes | **Class source.** The class's source. |
 | `level` | int |  | **Level.** The class level it's gained at. 1–20. |
 | `entries` | entries |  | **Text.** What the feature does. |
+| `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
+| `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
+| `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
+| `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
+| `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
+| `effects[].grant.tools` | []string |  | **Tools.** Tool proficiencies: Thieves' Tools. |
+| `effects[].grant.languages` | []string |  | **Languages.** Languages. |
+| `effects[].grant.skills` | []string |  | **Skills.** Skill proficiencies. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.expertise` | []string |  | **Expertise.** Skills with expertise. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
+| `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
+| `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
+| `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
+| `effects[].choose.count` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
+| `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
+| `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
+| `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
+| `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
+| `effects[].attack.use` | string |  | **Ability.** An ability to attack with instead, if it's better. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
+| `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
+| `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].ability` | object? |  | **Raises abilities.** An increase of ability scores. |
+| `effects[].ability.of` | []string | yes | **Abilities.** The abilities. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].ability.add` | int |  | **Increase.** By how much. -10–10. |
+| `effects[].ability.set` | int |  | **Set to.** The score they become, if they're lower. 0–30. |
+| `effects[].ability.max` | int |  | **Up to.** The highest score it can reach; 20 if 0. 0–30. |
+| `effects[].armorClass` | string |  | **Armor Class unarmored.** The Armor Class without armor: 10 + dex + con. The best one counts. |
+| `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
+| `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `subclassShortName` | string | yes | **Subclass.** The subclass's short name. |
 | `subclassSource` | string | yes | **Subclass source.** The subclass's source. |
 
@@ -745,6 +917,49 @@ Kinds: `optionalfeature`.
 | `prereqClasses` | []string |  | **Prerequisite classes.** Classes its prerequisite names, in lower case. |
 | `consumes` | string |  | **Consumes.** The resource it uses: Superiority Die, Sorcery Point. |
 | `prereqSummary` | string |  | **Prerequisite summary.** A short prerequisite for the list; empty for none. |
+| `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
+| `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
+| `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
+| `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
+| `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
+| `effects[].grant.tools` | []string |  | **Tools.** Tool proficiencies: Thieves' Tools. |
+| `effects[].grant.languages` | []string |  | **Languages.** Languages. |
+| `effects[].grant.skills` | []string |  | **Skills.** Skill proficiencies. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.expertise` | []string |  | **Expertise.** Skills with expertise. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
+| `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
+| `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
+| `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
+| `effects[].choose.count` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
+| `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
+| `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
+| `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
+| `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
+| `effects[].attack.use` | string |  | **Ability.** An ability to attack with instead, if it's better. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
+| `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
+| `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].ability` | object? |  | **Raises abilities.** An increase of ability scores. |
+| `effects[].ability.of` | []string | yes | **Abilities.** The abilities. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].ability.add` | int |  | **Increase.** By how much. -10–10. |
+| `effects[].ability.set` | int |  | **Set to.** The score they become, if they're lower. 0–30. |
+| `effects[].ability.max` | int |  | **Up to.** The highest score it can reach; 20 if 0. 0–30. |
+| `effects[].armorClass` | string |  | **Armor Class unarmored.** The Armor Class without armor: 10 + dex + con. The best one counts. |
+| `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
+| `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Species
@@ -771,6 +986,49 @@ Kinds: `species`.
 | `lineage` | bool |  | **Lineage.** A lineage (custom origin) rather than a species. |
 | `base` | bool |  | **Base race.** A race with subraces, listed with them. |
 | `subrace` | bool |  | **Subrace.** A subrace merged with its race. |
+| `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
+| `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
+| `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
+| `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
+| `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
+| `effects[].grant.tools` | []string |  | **Tools.** Tool proficiencies: Thieves' Tools. |
+| `effects[].grant.languages` | []string |  | **Languages.** Languages. |
+| `effects[].grant.skills` | []string |  | **Skills.** Skill proficiencies. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.expertise` | []string |  | **Expertise.** Skills with expertise. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
+| `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
+| `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
+| `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
+| `effects[].choose.count` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
+| `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
+| `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
+| `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
+| `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
+| `effects[].attack.use` | string |  | **Ability.** An ability to attack with instead, if it's better. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
+| `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
+| `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].ability` | object? |  | **Raises abilities.** An increase of ability scores. |
+| `effects[].ability.of` | []string | yes | **Abilities.** The abilities. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].ability.add` | int |  | **Increase.** By how much. -10–10. |
+| `effects[].ability.set` | int |  | **Set to.** The score they become, if they're lower. 0–30. |
+| `effects[].ability.max` | int |  | **Up to.** The highest score it can reach; 20 if 0. 0–30. |
+| `effects[].armorClass` | string |  | **Armor Class unarmored.** The Armor Class without armor: 10 + dex + con. The best one counts. |
+| `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
+| `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Background
@@ -789,6 +1047,49 @@ Kinds: `background`.
 | `tools` | []string |  | **Tools.** Tool proficiencies it grants, for filters. |
 | `feats` | []string |  | **Feats.** Feats it grants, for filters. |
 | `abilities` | []string |  | **Ability scores.** Abilities it can increase. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
+| `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
+| `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
+| `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
+| `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
+| `effects[].grant.tools` | []string |  | **Tools.** Tool proficiencies: Thieves' Tools. |
+| `effects[].grant.languages` | []string |  | **Languages.** Languages. |
+| `effects[].grant.skills` | []string |  | **Skills.** Skill proficiencies. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.expertise` | []string |  | **Expertise.** Skills with expertise. One of: `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
+| `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
+| `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
+| `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
+| `effects[].choose.count` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
+| `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
+| `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
+| `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
+| `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
+| `effects[].attack.use` | string |  | **Ability.** An ability to attack with instead, if it's better. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
+| `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
+| `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].ability` | object? |  | **Raises abilities.** An increase of ability scores. |
+| `effects[].ability.of` | []string | yes | **Abilities.** The abilities. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].ability.add` | int |  | **Increase.** By how much. -10–10. |
+| `effects[].ability.set` | int |  | **Set to.** The score they become, if they're lower. 0–30. |
+| `effects[].ability.max` | int |  | **Up to.** The highest score it can reach; 20 if 0. 0–30. |
+| `effects[].armorClass` | string |  | **Armor Class unarmored.** The Armor Class without armor: 10 + dex + con. The best one counts. |
+| `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
+| `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Reference

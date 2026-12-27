@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/markup"
 	"tntui/internal/model"
@@ -129,6 +130,17 @@ func (c *checker) field(v reflect.Value, path string, d Desc) {
 			return
 		}
 		c.object(v, path)
+		if e, ok := v.Interface().(effect.Effect); ok {
+			for _, p := range e.Check() {
+				at := join(path, p.Path)
+				if p.Path == "" {
+					at = path
+				}
+				if !slices.ContainsFunc(c.out, func(q Problem) bool { return q.Path == at }) { // said already
+					c.add(at, "%s", p.Msg)
+				}
+			}
+		}
 	}
 }
 

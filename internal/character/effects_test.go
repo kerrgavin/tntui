@@ -7,57 +7,10 @@ import (
 	"testing"
 
 	"tntui/internal/body"
-	"tntui/internal/catalog"
 	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/model"
 )
-
-// The sentences are made up, in the way the books put it.
-func TestReadWording(t *testing.T) {
-	for text, want := range map[string]string{
-		"When you join the lamplighters, you gain proficiency with light armor, shields, and the whip.":  "armor [Light armor Shields] weapons [Whip]",
-		"You gain proficiency with Heavy armor and Glassblower's Tools. You like lamps.":                 "armor [Heavy armor] tools [Glassblower's Tools]",
-		"You gain proficiency with martial weapons and training with medium armor.":                      "weapons [Martial weapons] armor [Medium armor]",
-		"You gain proficiency in the Arcana and Stealth skills, and you learn a lamp's true name.":       "skills [Arcana Stealth]",
-		"You gain proficiency in one of the following skills of your choice: Stealth or Sleight of Hand": "choose 1 skill [Sleight of Hand Stealth]",
-		"You gain proficiency in the Nature or Survival skill (your choice).":                            "choose 1 skill [Nature Survival]",
-		"You gain proficiency with two skills of your choice.":                                           "choose 2 skill []",
-		"You gain proficiency in a skill of your choice from the skills available to Lamplighters.":      "choose 1 skill [class]",
-		"You gain proficiency in Wisdom and Charisma saving throws.":                                     "saves [wis cha]",
-		"You gain proficiency with one type of artisan's tools of your choice.":                          "choose 1 tool [artisan's tools]",
-		// Not given, or not always.
-		"While the lamp is lit, you have proficiency with martial weapons.":               "",
-		"If you already have this proficiency, you gain proficiency with a set of wicks.": "",
-		"You can throw a lamp with which you have proficiency.":                           "",
-		// Given, in words that aren't known: said, not guessed.
-		"You gain proficiency with whatever the lamp shows you.": "unread",
-		"You have proficiency with it.":                          "unread",
-	} {
-		list, unread := readWording(text)
-		var got []string
-		for _, e := range list {
-			if c := e.Choose; c != nil {
-				got = append(got, fmt.Sprintf("choose %d %s %v", c.Count.At(effect.Env{}), c.What, c.From))
-				continue
-			}
-			for _, x := range []struct {
-				name string
-				list []string
-			}{{"armor", e.Grant.Armor}, {"weapons", e.Grant.Weapons}, {"tools", e.Grant.Tools}, {"skills", e.Grant.Skills}, {"saves", e.Grant.Saves}} {
-				if len(x.list) > 0 {
-					got = append(got, fmt.Sprint(x.name, " ", x.list))
-				}
-			}
-		}
-		if len(unread) > 0 {
-			got = append(got, "unread")
-		}
-		if s := strings.Join(got, " "); s != want {
-			t.Errorf("%s\n got %q\nwant %q", text, s, want)
-		}
-	}
-}
 
 func attack(s *Sheet, name string) Attack {
 	for _, a := range s.Attacks {
@@ -215,77 +168,70 @@ func TestOfficialNumbers(t *testing.T) {
 	}
 }
 
-// Every entry of the table names a feature of the books, and its numbers
-// are ones the sheet has.
-func TestOfficialKeys(t *testing.T) {
+// What the packs' own fields give: a feat's increase and save, an item's
+// score, and spells with their uses.
+func TestGivenEffects(t *testing.T) {
 	cat := load(t, "packs")
-	have := map[string]bool{}
-	var note func(group, rules string, b block)
-	note = func(group, rules string, b block) {
-		for _, g := range []string{group, "*"} {
-			for _, r := range []string{"", "|" + rules} {
-				have[strings.ToLower(g+"/"+b.name+r)] = true
-			}
-		}
-		for _, o := range b.options {
-			note(group, rules, readBlock(o.Name, o.Children))
-		}
-		for _, in := range b.inner {
-			note(group, rules, in)
+	c := New("x", "2024")
+	c.Classes = []Class{{Class: "Rogue|XPHB", Level: 5}}
+	c.Abilities = Scores{10, 15, 14, 10, 13, 10}
+	c.Feats = []string{"Resilient|XPHB", "Fey-Touched|XPHB", "Skulker|XPHB"}
+	s := c.Compute(cat)
+	if s.Scores[Dex] != 16 || !slices.ContainsFunc(s.Grants, func(g Grant) bool { return g.Ref.Name == "Misty Step" && g.From == "Fey-Touched" }) {
+		t.Errorf("Dexterity %d, spells %+v", s.Scores[Dex], s.Grants)
+	}
+	i := slices.IndexFunc(s.Choices, func(c *Choice) bool { return c.ID == "Feat/Resilient" })
+	if i < 0 {
+		t.Fatalf("choices %+v", s.Choices)
+	}
+	c.Pick(s.Choices[i], "wis")
+	if s = c.Compute(cat); s.Scores[Wis] != 14 || s.Saves[Wis].Bonus != 5 {
+		t.Errorf("Resilient: Wisdom %d, save %+d", s.Scores[Wis], s.Saves[Wis].Bonus)
+	}
+	c.Equipment = []Item{{Item: "Amulet of Health|XDMG", Equipped: true, Attuned: true}, {Item: "Ring of Protection|XDMG", Equipped: true, Attuned: true},
+		{Item: "+1 Leather Armor|XDMG", Equipped: true}, {Item: "+2 Shield|XDMG"}, {Item: "+1 Shortsword|XDMG", Equipped: true}}
+	before := s.MaxHP
+	s = c.Compute(cat)
+	if s.Scores[Con] != 19 || s.MaxHP != before+2*5 {
+		t.Errorf("Amulet of Health: Constitution %d, %d hit points from %d", s.Scores[Con], s.MaxHP, before)
+	}
+	if s.AC != 11+1+3+1 || s.Saves[Str].Bonus != 1 {
+		t.Errorf("AC %d (%s), Strength save %+d", s.AC, s.ACFrom, s.Saves[Str].Bonus)
+	}
+	if a := attack(s, "+1 Shortsword"); a.Hit != 7 || a.Why != "Dex +3, proficiency +3, magic +1" {
+		t.Errorf("%+v", a)
+	}
+	c.Equipment[1].Attuned = false
+	if s = c.Compute(cat); s.AC != 15 {
+		t.Errorf("unattuned, AC %d", s.AC)
+	}
+	for _, n := range s.Notes {
+		if strings.Contains(n, "packed before") {
+			t.Error(n)
 		}
 	}
-	s := &Sheet{cat: cat, C: New("x", "2024")}
-	for i := range cat.Entities {
-		id := catalog.EntityID(i)
-		row := &cat.Entities[i].Row
-		rules := s.rulesOf(row.Ref())
-		read := func(group string, b any, get func() (string, entries.Nodes)) {
-			if err := cat.Body(id, b); err != nil {
-				t.Fatal(err)
-			}
-			name, ns := get()
-			note(group, rules, readBlock(name, ns))
-		}
-		switch row.Kind {
-		case model.KindClassFeature, model.KindSubclassFeature:
-			var b body.ClassFeature
-			if err := cat.Body(id, &b); err != nil {
-				t.Fatal(err)
-			}
-			note(b.ClassName, rules, readBlock(b.Name, b.Entries))
-		case model.KindFeat:
-			var b body.Feat
-			read("Feat", &b, func() (string, entries.Nodes) { return b.Name, b.Entries })
-		case model.KindOptionalFeature:
-			var b body.OptionalFeature
-			read("Option", &b, func() (string, entries.Nodes) { return b.Name, b.Entries })
-		case model.KindSpecies:
-			var b body.Species
-			if err := cat.Body(id, &b); err != nil {
-				t.Fatal(err)
-			}
-			for _, x := range traits(b.Entries) {
-				note("Species", rules, readBlock(x.Name, x.Children))
-			}
-		}
+}
+
+// A book's entry that doesn't say what it does is from an old pack: the
+// sheet reads its text, and says so. Homebrew needn't say.
+func TestOldPack(t *testing.T) {
+	cat := load(t, "srd-packs")
+	c := New("x", "2024")
+	c.Classes = []Class{{Class: "Cleric|XPHB", Level: 1}}
+	s := c.Compute(cat)
+	r, ok := ref(model.KindFeat, "Grappler|XPHB")
+	if !ok || len(s.old) > 0 {
+		t.Fatalf("a new pack is taken for an old one: %v", s.old)
 	}
-	numbers := slices.Clone(effect.Bonuses)
-	for _, k := range Skills {
-		numbers = append(numbers, strings.ToLower(k.Name))
+	s.effectsOf(r, &body.Feat{Name: "Grappler", Effects: []effect.Effect{}})
+	if len(s.old) > 0 {
+		t.Error("no effects was taken for not said")
 	}
-	for k, list := range effect.Official() {
-		if !have[k] {
-			t.Errorf("%s: no such feature", k)
-		}
-		for _, e := range list {
-			for b := range e.Bonus {
-				if !slices.Contains(numbers, b) {
-					t.Errorf("%s adds to %q, which isn't on the sheet", k, b)
-				}
-			}
-			if e.Use != nil && !slices.Contains(Resets, e.Use.Reset) {
-				t.Errorf("%s resets on %q", k, e.Use.Reset)
-			}
-		}
+	got := s.effectsOf(r, &body.Feat{Name: "Grappler", Entries: entries.Nodes{entries.Text("You gain proficiency with shields.")}})
+	if len(got) != 1 || len(s.old) != 1 {
+		t.Errorf("%+v, old packs %v", got, s.old)
+	}
+	if s.notes(); !slices.ContainsFunc(s.Notes, func(n string) bool { return strings.Contains(n, "packed before") }) {
+		t.Errorf("notes %v", s.Notes)
 	}
 }

@@ -1,4 +1,4 @@
-package character
+package extract
 
 import (
 	"regexp"
@@ -11,9 +11,9 @@ import (
 	"tntui/internal/markup"
 )
 
-// The books word proficiencies alike ("you gain proficiency with medium
-// armor, shields, and martial weapons"), so those are read from the text.
-// Anything not understood in full is reported rather than guessed at.
+// Proficiencies: "you gain proficiency with medium armor, shields, and
+// martial weapons". Anything not understood in full is reported rather than
+// guessed at.
 
 var (
 	gainRe = regexp.MustCompile(`(?i)\b(?:gains?|have|has|become|becomes)\s+(?:also\s+)?(?:proficien(?:cy|t)|training)\s+(?:with|in)\s`)
@@ -40,6 +40,8 @@ var (
 	speakRe      = regexp.MustCompile(`(?i)\blearn to speak, read, and write ([A-Z]\w+)`)
 )
 
+var numberWords = map[string]int{"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+
 func countOf(s string) int {
 	if n, ok := numberWords[strings.ToLower(s)]; ok {
 		return n
@@ -50,9 +52,9 @@ func countOf(s string) int {
 	return 1 // "another", "a"
 }
 
-// readWording reads the proficiencies a feature's text gives. unread are
+// readProficiencies reads the proficiencies a feature's text gives. unread are
 // the sentences that give one in words it doesn't understand.
-func readWording(text string) (out []effect.Effect, unread []string) {
+func readProficiencies(text string) (out []effect.Effect, unread []string) {
 	for _, s := range sentences(text) {
 		if m := speakRe.FindStringSubmatch(s); m != nil && !notGivenRe.MatchString(s) {
 			out = append(out, effect.Effect{Grant: &effect.Grant{Languages: []string{m[1]}}})
@@ -101,9 +103,9 @@ func sentences(text string) []string {
 
 func skillsIn(s string) []string {
 	var out []string
-	for _, k := range Skills {
-		if strings.Contains(strings.ToLower(s), strings.ToLower(k.Name)) {
-			out = append(out, k.Name)
+	for _, k := range effect.Skills {
+		if strings.Contains(strings.ToLower(s), strings.ToLower(k)) {
+			out = append(out, k)
 		}
 	}
 	return out
@@ -113,15 +115,11 @@ func skillsIn(s string) []string {
 // any of it isn't understood.
 func readObject(o string, in bool) ([]effect.Effect, bool) {
 	choose := func(what string, n int, from []string) ([]effect.Effect, bool) {
-		return []effect.Effect{{Choose: &effect.Choose{What: what, Count: effect.Number(n), From: from}}}, true
+		return []effect.Effect{{Choose: &effect.Choose{What: what, Count: count(n), From: from}}}, true
 	}
 	grant := func(g effect.Grant) ([]effect.Effect, bool) { return []effect.Effect{{Grant: &g}}, true }
 	if strings.EqualFold(o, "all skills") {
-		var all []string
-		for _, k := range Skills {
-			all = append(all, k.Name)
-		}
-		return grant(effect.Grant{Skills: all})
+		return grant(effect.Grant{Skills: slices.Clone(effect.Skills)})
 	}
 	if m := skillClassRe.FindStringSubmatch(o); m != nil {
 		return choose(effect.Skill, countOf(m[1]), []string{effect.FromClass})
@@ -155,9 +153,9 @@ func readObject(o string, in bool) ([]effect.Effect, bool) {
 	}
 	if m := saveRe.FindStringSubmatch(o); m != nil {
 		var saves []string
-		for i, a := range AbilityNames {
+		for i, a := range abilityNames {
 			if strings.EqualFold(m[1], "all") || strings.Contains(m[1], a) {
-				saves = append(saves, Abilities[i])
+				saves = append(saves, effect.Abilities[i])
 			}
 		}
 		switch {
@@ -225,6 +223,14 @@ func sentenceCase(s string) string {
 		return s
 	}
 	return strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
+}
+
+// count leaves out a count of 1, which is what none means.
+func count(n int) effect.Amount {
+	if n == 1 {
+		return ""
+	}
+	return effect.Number(n)
 }
 
 // titled is "Smith's Tools", as tools are named.

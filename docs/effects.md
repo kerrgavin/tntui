@@ -1,51 +1,87 @@
 # Effects
 
-An effect is something a feature, feat, trait or invocation does to a character sheet, written as data. The sheet applies them all
-the same way, and the builder shows the choices they offer. They come from two places:
+An effect is something a feature, feat, trait, option or item does to a character sheet, written as data. The sheet applies them
+all the same way, and the builder shows the choices they offer. They're part of each entry, in its pack: features, feats, options,
+species, backgrounds and items have an `effects` list.
 
-1. **The feature's wording.** Books put simple proficiencies alike, so those are read from the text, as are the features
-   that say to choose one of several options (`internal/character/wording.go`). What isn't understood in full is reported in the
-   sheet's Notes, not guessed at.
-2. **The table** in [`internal/effect/official.yaml`](../internal/effect/official.yaml), for the rest. It holds names and numbers
-   only: no book text may go in it.
+| An entry's list | Means |
+| --- | --- |
+| has effects | These are what it does; its text isn't read |
+| is empty (`[]`) | It does nothing the sheet can count |
+| is left out | They're read from its text each time, as far as that's understood |
 
-Homebrew packs can't hold effects yet. Their wording is read like any other.
+## In your own packs
 
-## The table
+**In the editor,** the Effects row of the form says what's read from the text.
+- `s` puts those in the list for you to check and change. `o` adds one of your own, first asking what it does.
+- `dd` deletes one. Deleting the last leaves the list empty: it does nothing. `x` on the Effects row goes back to reading the text.
+
+**In YAML,** put them beside the entry's text, and `tntui-pack import` checks them:
 
 ```yaml
-Warlock/Hex Warrior:
-  - grant: {armor: [Medium armor, Shields], weapons: [Martial weapons]}
-  - attack: {weapons: [not two-handed], pick: true, use: cha}
-Feat/Alert|2014:
-  - bonus: {initiative: 5}
+feat:
+  - name: Lamplighter
+    source: Brew
+    entries: You can use shields, and light a lamp a few times a day.
+    effects:
+      - grant: {armor: [Shields]}
+      - use: {name: Light a Lamp, max: 1 + cha min 1, reset: long rest}
+      - when: [no armor]
+        bonus: {to: [ac, Stealth], add: 1}
 ```
 
-A key is `Class/Feature`, or `Species/`, `Feat/` or `Option/` (invocations, fighting styles, maneuvers). `*/Feature` is any class's.
-`|2014` or `|2024` after it limits it to books of those rules. An entry covers the whole feature, so its wording isn't read;
-`[]` means there's nothing to do. A subclass's features go under its class.
+**5etools homebrew** gets them when it's imported, as the books do.
 
-Each effect does one of these:
+## What an effect holds
+
+Each does one of these:
 
 | Effect | Fields |
 | --- | --- |
-| `grant` | Proficiencies: `armor`, `weapons`, `tools`, `languages`, `skills`, `saves` (`wis`) |
-| `choose` | `what`: `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training` or `skill or tool`; `count` (1 if left out); `from`: names, a type of tools, or `class` for the class's skills |
+| `grant` | What it gives outright: `armor`, `weapons`, `tools`, `languages`, `skills`, `expertise`, `saves` (`wis`), `resist`, `senses` (`darkvision 60 ft.`), `speeds` (`climb`), `spells` (`Light\|XPHB`) |
+| `choose` | What the player picks. `what`: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance` or `feat`; `count` (1 if left out); `from`: names, a type of tools, or `class` for the class's skills. For abilities, `add` (1) and `max` (20) |
 | `attack` | `weapons` it covers (any, if left out); `pick: true` for one the player names; `use`: an ability to use if it's better; `proficient: true`; `hit` and `damage` to add |
-| `bonus` | Adds to `ac`, `hp`, `initiative`, `speed`, `saves`, `passive-perception`, `spell-dc`, `spell-attack`, `cantrips`, `untrained` (skills without proficiency), or a skill by name |
-| `armor-class` | The armor class without armor. The best one counts |
+| `bonus` | Adds `add` to each of `to`: `ac`, `hp`, `initiative`, `speed`, `saves`, `passive-perception`, `spell-dc`, `spell-attack`, `cantrips`, `checks` (every skill, and initiative), `untrained` (skills without proficiency), or a skill by name |
+| `ability` | Raises the scores in `of` by `add`, up to `max` (20), or makes them at least `set` |
+| `armorClass` | The armor class without armor. The best one counts |
 | `use` | Limited uses: `name`, `max` and `reset` (`short rest`, `long rest`, `one per short rest`, `never`) |
+| `note` | Words for the sheet's Notes, about something it can't work out |
 
-and can be limited by `from: 5`, the class level it starts at, and `when`, a list that must all hold: `armor`, `no armor`,
-`no heavy armor`, `no shield`, `one weapon`, `feature NAME`.
+and can have:
+- `from: 5`, the level it starts at: the class's for a feature, the character's for the rest.
+- `when`, a list that must all hold: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`, `feature NAME`, `chose NAME`.
+- `part`, the trait of a species or option of a feature it belongs to.
 
-- **`weapons`** is a list of alternatives. The words of each must all fit: `melee`, `ranged`, `simple`, `martial`, `magic`, `unarmed`, a
-  property (`light`), a word of the weapon's name, or `chosen` for the feature's own `weapon training`. `not` turns the next one around.
-- **Amounts** are arithmetic on numbers, `level` (of the class; the character's for feats and species), `pb` and abilities
-  (`str` … `cha`), with `min` for the least: `1 + cha min 1`. `table NAME` is a column of the class table, and `{2: 1, 17: 2}` changes at
-  those levels.
+**Options.** A feature that lets the player pick one of several has a `choose` of `what: option`, and each option's effects say
+`when: [chose NAME]`:
 
-A mistake in the table fails the tests, and so does a key that names no feature of the books in `packs/`.
+```yaml
+effects:
+  - choose: {what: option, from: [Snuffer, Trimmer]}
+  - {part: Snuffer, when: [chose Snuffer], grant: {armor: [Shields]}}
+```
+
+**Weapons** are a list of alternatives. The words of each must all fit: `melee`, `ranged`, `simple`, `martial`, `magic`, `unarmed`,
+a property (`light`), a word of the weapon's name, `chosen` for the entry's own `weapon training`, or `this` for the item itself. `not`
+turns the next one around.
+
+**Amounts** are arithmetic on numbers, `level`, `pb` and abilities (`str` … `cha`), with `min` for the least: `1 + cha min 1`.
+`table NAME` is a column of the class table, and `1 at 2 then 2 at 17` changes at those levels.
 
 **Conditions and amounts are kept this simple on purpose.** What needs logic beyond them should come from a script that returns
 the same effects, not from more syntax here.
+
+## Where the books' effects come from
+
+`tntui-pack build` works them out for each entry, from three places. For the same thing, a later one counts over an earlier:
+1. **The text.** Books put simple proficiencies, options and limited uses alike (`internal/effect/extract`).
+2. **5etools' own fields:** a feat's ability increase, a species' languages, an item's bonus.
+3. **Written by hand,** in [`internal/builder/effects`](../internal/builder/effects), a file for each book. A key is `Class/Feature`
+   (a subclass's features go under its class), `Species/Trait`, `Feat/`, `Option/`, `Background/` or `Item/` and a name. These hold
+   names and numbers only: **no book text may go in them.**
+
+The build report's "Effects on a character sheet" lists features that give a proficiency in words that weren't understood, and
+hand-written keys that name nothing. In the first case the entry has a `note`, so the sheet says so too.
+
+A book pack built before packs held effects still works, with what can be read from its text. The sheet's Notes say to build it
+again.

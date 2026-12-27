@@ -11,6 +11,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/effect/extract"
 	"tntui/internal/markup"
 	"tntui/internal/model"
 	"tntui/internal/testutil"
@@ -18,7 +19,11 @@ import (
 
 func load(tb testing.TB, dir string) *catalog.Catalog {
 	tb.Helper()
-	dir = filepath.Join(testutil.RepoRoot(tb), dir)
+	if dir == "packs" {
+		dir = testutil.PacksDir(tb)
+	} else {
+		dir = filepath.Join(testutil.RepoRoot(tb), dir)
+	}
 	if m, _ := filepath.Glob(filepath.Join(dir, "*.pack")); len(m) == 0 {
 		tb.Skipf("no packs in %s", dir)
 	}
@@ -27,6 +32,11 @@ func load(tb testing.TB, dir string) *catalog.Catalog {
 		tb.Fatal(err)
 	}
 	tb.Cleanup(func() { c.Close() })
+	if r, ok := ref(model.KindFeat, "Alert|XPHB"); ok {
+		if b, ok := Lookup[body.Feat](c, r); ok && b.Effects == nil {
+			tb.Skipf("%s was built before packs held effects: run make packs", dir)
+		}
+	}
 	return c
 }
 
@@ -40,7 +50,8 @@ func fighter() *Character {
 	c.Skills = []string{"Athletics", "Intimidation", "Perception", "Survival"}
 	c.Feats = []string{"Savage Attacker|XPHB", "Great Weapon Fighting|XPHB", "Grappler|XPHB"}
 	c.Proficiencies.Languages = []string{"Common", "Dwarvish", "Giant"}
-	c.Choices = map[string][]string{"Fighter/Weapon Mastery": {"Longsword", "Greataxe", "Javelin", "Longbow"}}
+	c.Choices = map[string][]string{"Fighter/Weapon Mastery": {"Longsword", "Greataxe", "Javelin", "Longbow"},
+		"Background/Soldier": {"Dice Set"}, "Feat/Grappler": {"dex"}}
 	c.Equipment = []Item{{Item: "Chain Mail|XPHB", Equipped: true}, {Item: "Shield|XPHB", Equipped: true},
 		{Item: "Longsword|XPHB", Equipped: true}, {Item: "Longbow|XPHB", Equipped: true}, {Name: "Lucky coin"}}
 	return c
@@ -56,7 +67,8 @@ func TestFighter2024(t *testing.T) {
 			}
 			// 10+2 at level 1, 6+2 at four more, Dwarven Toughness 5.
 			got := []int{s.PB, s.MaxHP, s.AC, s.Initiative, s.Speed, s.Passive, s.Saves[Str].Bonus, s.Saves[Con].Bonus, s.Saves[Dex].Bonus, s.Darkvision}
-			want := []int{3, 49, 18, 1, 30, 14, 6, 5, 1, 120}
+			// Dexterity is 13, and 14 with Grappler.
+			want := []int{3, 49, 18, 2, 30, 14, 6, 5, 2, 120}
 			if !reflect.DeepEqual(got, want) {
 				t.Errorf("PB, HP, AC, init, speed, passive, saves, darkvision = %v, want %v", got, want)
 			}
@@ -64,7 +76,7 @@ func TestFighter2024(t *testing.T) {
 				!strings.Contains(a.Note, "mastery: Sap") || a.Why != "Str +3, proficiency +3" {
 				t.Errorf("longsword: %+v", a)
 			}
-			if a := s.Attacks[1]; a.Hit != 4 || a.Damage != "1d8+1 piercing" {
+			if a := s.Attacks[1]; a.Hit != 5 || a.Damage != "1d8+2 piercing" {
 				t.Errorf("longbow: %+v", a)
 			}
 			uses := map[string]int{}
@@ -201,7 +213,7 @@ func tableSlots(gs []body.ClassTableGroup, lv int) (out [9]int, ok bool) {
 		}
 		for i, n := range g.Rows[lv-1] {
 			if i < 9 {
-				out[i], _ = strconv.Atoi(markup.Plain(nodeText(n)))
+				out[i], _ = strconv.Atoi(markup.Plain(extract.Text(n)))
 			}
 		}
 		return out, true

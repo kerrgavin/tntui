@@ -22,9 +22,7 @@ func TestOracle(t *testing.T) {
 		t.Skip("oracle comparison is slow")
 	}
 	data := testutil.DataDir(t)
-	if _, err := exec.LookPath("node"); err != nil {
-		t.Skip("node not installed")
-	}
+	testutil.NeedOracle(t)
 	glob := func(pattern string) []string {
 		files, _ := filepath.Glob(filepath.Join(data, pattern))
 		return files
@@ -68,9 +66,7 @@ func TestOracleVersions(t *testing.T) {
 		t.Skip("oracle comparison is slow")
 	}
 	data := testutil.DataDir(t)
-	if _, err := exec.LookPath("node"); err != nil {
-		t.Skip("node not installed")
-	}
+	testutil.NeedOracle(t)
 	monsters, _ := filepath.Glob(filepath.Join(data, "bestiary", "bestiary-*.json"))
 	tests := []struct {
 		prop  string

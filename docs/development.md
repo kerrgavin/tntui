@@ -22,7 +22,7 @@ The only requirement is Go 1.27 or newer. Many tests check the app against every
 | `internal/catalog` | The loaded packs: versions, links, editions and sources in use |
 | `internal/search` | The search index and the `key:value` filters |
 | `internal/encounter` | XP and difficulty, and finding monsters and items in table text |
-| `internal/effect` | What features do to a character sheet, as data: see [effects.md](effects.md) |
+| `internal/effect` | What features do to a character sheet, as data, and reading it from their text (`extract`): see [effects.md](effects.md) |
 | `internal/character` | Character files, the numbers on a sheet, and rests, damage and uses |
 | `internal/model`, `body`, `entries`, `markup` | What an entry is: refs and kinds, a body per kind, card text, the `{@tag}` markup |
 | `internal/schema`, `textpack` | The content schema: field descriptions, validation, migrations, the YAML form |
@@ -64,4 +64,7 @@ python3 tools/srdcheck.py srd52.json srd52.txt
 
 It lists the sentences it can't find in the SRD, and with `--short` the table cells and names. Most are errata or 5etools' own phrasing; a paragraph of new text isn't.
 
-`tools/oracle` runs 5etools' own JavaScript (Node), to check that the Go builder resolves its data the same way.
+**Trying new packs.** Tests that need the books use `packs/`, or the folder in `$TNTUI_TEST_PACKS`. Build into another folder
+(`tntui-pack build --out DIR`) to test packs before replacing yours.
+
+`tools/oracle` runs 5etools' own JavaScript (Node 18 or later, with its `js/` and `node/` folders in `5etools-src/`), to check that the Go builder resolves its data the same way.

@@ -1077,12 +1077,8 @@ func skillHelp(b *builder) string {
 	if bg := character.BackgroundSkills(b.cat(), b.ch().Background); len(bg) > 0 {
 		t += " Background: " + strings.Join(bg, ", ") + "."
 	}
-	sp := b.ch().SpeciesOf(b.cat())
-	if len(sp.Skills) > 0 {
-		t += " Species: " + strings.Join(sp.Skills, ", ") + "."
-	}
-	if sp.SkillChoices > 0 {
-		t += fmt.Sprintf(" Species: %d more, see its card.", sp.SkillChoices)
+	if sp := b.speciesSkills(b.ch().Species); len(sp) > 0 {
+		t += " Species: " + strings.Join(sp, ", ") + "."
 	}
 	more := func(m character.SkillChoice) {
 		t += fmt.Sprintf(" %s: %d", m.Name, m.Count)
@@ -1265,13 +1261,12 @@ func spellRows(b *builder) []buildRow {
 	}
 	out = under("Chosen", out)
 	var gifts []buildRow
-	from := ""
 	for _, g := range b.sheet().Grants {
 		r := b.chosenRow(model.KindSpell, character.RefTo(g.Ref), levelName(g.Level))
-		r.cells[0], r.stays, from = markExpert, true, g.From
+		r.cells[0], r.cells[2], r.stays = markExpert, g.From, true
 		gifts = append(gifts, r)
 	}
-	out = append(out, under("Always ready, from "+from, gifts)...)
+	out = append(out, under("Always ready, from its features", gifts)...)
 
 	last := -1
 	for _, id := range ids {

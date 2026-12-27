@@ -1,0 +1,102 @@
+# What features of this book do, where the 5etools data and their wording
+# don't say enough. Names and numbers only: no book text. See docs/effects.md.
+
+Barbarian/Fast Movement:
+  - when: [no heavy armor]
+    bonus: {to: [speed], add: 10}
+Barbarian/Unarmored Defense:
+  - armorClass: 10 + dex + con
+Barbarian/Weapon Mastery:
+  - choose: {what: mastery, count: table Weapon Mastery}
+Bard/Bardic Inspiration:
+  - use: {name: Bardic Inspiration, max: cha min 1, reset: long rest}
+  - from: 5
+    use: {name: Bardic Inspiration, max: cha min 1, reset: short rest}
+Bard/Expertise:
+  - choose: {what: expertise, count: 2}
+Bard/Jack of All Trades:
+  - bonus: {to: [untrained], add: pb / 2}
+Bard/Unarmored Defense:
+  - when: [no shield]
+    armorClass: 10 + dex + cha
+Cleric/Thaumaturge:
+  - bonus: {to: [cantrips], add: 1}
+  - bonus: {to: [Arcana, Religion], add: wis min 1}
+Druid/Magician:
+  - bonus: {to: [cantrips], add: 1}
+  - bonus: {to: [Arcana, Nature], add: wis min 1}
+Feat/Alert:
+  - bonus: {to: [initiative], add: pb}
+Feat/Archery:
+  - attack: {weapons: [ranged], hit: 2}
+Feat/Defense:
+  - when: [armor]
+    bonus: {to: [ac], add: 1}
+Feat/Dueling:
+  - when: [one weapon]
+    attack: {weapons: [melee not two-handed], damage: 2}
+Feat/Lucky:
+  - use: {name: Luck Points, max: pb, reset: long rest}
+Feat/Mastery Property:
+  - choose: {what: mastery}
+Feat/Resilient:
+  - choose: {what: ability and save}
+Feat/Speedy:
+  - bonus: {to: [speed], add: 10}
+Feat/Tool Proficiency:
+  - choose: {what: tool, count: 3, from: [artisan's tools]}
+Feat/Tough:
+  - bonus: {to: [hp], add: 2 * level}
+Fighter/Action Surge:
+  - use: {name: Action Surge, max: 1 at 2 then 2 at 17, reset: short rest}
+Fighter/Indomitable:
+  - use: {name: Indomitable, max: 1 at 9 then 2 at 13 then 3 at 17, reset: long rest}
+Fighter/Weapon Mastery:
+  - choose: {what: mastery, count: table Weapon Mastery}
+Monk/Martial Arts:
+  - when: [no armor, no shield]
+    attack: {weapons: [simple melee, martial melee light, unarmed], use: dex}
+Monk/Unarmored Defense:
+  - when: [no shield]
+    armorClass: 10 + dex + wis
+Monk/Unarmored Movement:
+  - when: [no armor, no shield]
+    bonus: {to: [speed], add: table Unarmored Movement}
+Option/Pact of the Blade:
+  - attack: {weapons: [melee], pick: true, proficient: true, use: cha}
+Paladin/Aura of Protection:
+  - bonus: {to: [saves], add: cha min 1}
+Paladin/Lay On Hands:
+  - use: {name: Lay On Hands, max: 5 * level, reset: long rest}
+Paladin/Weapon Mastery:
+  - choose: {what: mastery, count: 2}
+Ranger/Deft Explorer:
+  - choose: {what: expertise}
+  - choose: {what: language, count: 2}
+Ranger/Dread Ambusher:
+  - bonus: {to: [initiative], add: wis}
+Ranger/Expertise:
+  - choose: {what: expertise, count: 2}
+Ranger/Roving:
+  - when: [no heavy armor]
+    bonus: {to: [speed], add: 10}
+Ranger/Weapon Mastery:
+  - choose: {what: mastery, count: 2}
+Rogue/Assassin's Tools:
+  - grant: {tools: [Disguise Kit, Poisoner's Kit]}
+Rogue/Expertise:
+  - choose: {what: expertise, count: 2}
+Rogue/Weapon Mastery:
+  - choose: {what: mastery, count: 2}
+Sorcerer/Draconic Resilience:
+  - armorClass: 10 + dex + cha
+  - bonus: {to: [hp], add: level}
+Species/Dwarven Toughness:
+  - bonus: {to: [hp], add: level}
+Wizard/Arcane Recovery:
+  - use: {name: Arcane Recovery, max: 1, reset: long rest}
+Wizard/Scholar:
+  - choose: {what: expertise, from: [Arcana, History, Investigation, Medicine, Nature, Religion]}
+Warlock/Mystic Arcanum: []
+Wizard/Signature Spells:
+  - use: {name: Signature Spells, max: 2, reset: short rest}

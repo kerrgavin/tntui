@@ -21,7 +21,7 @@ type listDetail struct {
 }
 
 func newListDetail(tb testing.TB) *listDetail {
-	dir := filepath.Join(testutil.RepoRoot(tb), "packs")
+	dir := testutil.PacksDir(tb)
 	if d := os.Getenv("TNTUI_PACKS"); d != "" {
 		dir = d
 	}

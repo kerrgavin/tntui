@@ -73,6 +73,7 @@ type Result struct {
 	Problems []Problem
 	Timings  []StageTiming
 	Store    *Store      // the resolved raw entities, for reports
+	Effects  EffectScan  // what entries do to a character sheet
 	Text     TextScan    // links and unknown markup in the written bodies
 	SRD      *SRDSummary // SRD builds only (T54)
 	// Kept lists packs in the output directory that tntui-pack build didn't
@@ -243,8 +244,16 @@ func (b *Builder) Build(outDir string) (*Result, error) {
 	stage("lore", start)
 
 	start = time.Now()
-	groups, problems := b.convert(store, fluff)
+	hand, err := handEffects()
+	if err != nil {
+		return nil, err
+	}
+	effects := &effectSetter{hand: hand, used: map[string]bool{}, scan: &res.Effects}
+	groups, problems := b.convert(store, fluff, effects)
 	res.Problems = append(res.Problems, problems...)
+	if b.DataDir != "" && len(b.Homebrew) == 0 {
+		effects.unused(store)
+	}
 	stage("convert", start)
 
 	if len(b.SRD) > 0 {
@@ -338,7 +347,7 @@ type converted struct {
 }
 
 // convert converts every entity and groups the results by pack id.
-func (b *Builder) convert(store *Store, fluff *Fluff) (map[string][]converted, []Problem) {
+func (b *Builder) convert(store *Store, fluff *Fluff, effects *effectSetter) (map[string][]converted, []Problem) {
 	groups := map[string][]converted{}
 	var problems []Problem
 	unknownSources := map[string]bool{}
@@ -371,6 +380,7 @@ func (b *Builder) convert(store *Store, fluff *Fluff) (map[string][]converted, [
 		if row.UpdatedAs == nil {
 			row.UpdatedAs = e.UpdatedAs
 		}
+		effects.set(e, body)
 		schema.Index(&row, body) // page, aliases and facets come from the body (T63)
 		if info, ok := b.Sources.Lookup(row.Source); !ok || info.Kind == model.SourceUnknown {
 			unknownSources[row.Source] = true

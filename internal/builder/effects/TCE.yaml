@@ -1,0 +1,13 @@
+# What features of this book do, where the 5etools data and their wording
+# don't say enough. Names and numbers only: no book text. See docs/effects.md.
+
+Artificer/Battle Ready:
+  - grant: {weapons: [Martial weapons]}
+  - attack: {weapons: [magic], use: int}
+Expert Sidekick/Expertise:
+  - choose: {what: expertise, count: 2}
+Paladin/Channel Divinity:
+  - use: {name: Channel Divinity, max: 1, reset: short rest}
+Wizard/Training in War and Song (Bladesinging):
+  - grant: {armor: [Light armor], skills: [Performance]}
+  - choose: {what: weapon training}

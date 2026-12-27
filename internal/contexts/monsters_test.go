@@ -20,7 +20,7 @@ import (
 // packsDir is ./packs, or $TNTUI_PACKS; the test is skipped without packs.
 func packsDir(tb testing.TB) string {
 	tb.Helper()
-	dir := filepath.Join(testutil.RepoRoot(tb), "packs")
+	dir := testutil.PacksDir(tb)
 	if d := os.Getenv("TNTUI_PACKS"); d != "" {
 		dir = d
 	}

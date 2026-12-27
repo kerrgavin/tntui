@@ -59,6 +59,7 @@ make install     # install them
 ```
 
 - It expects the data in `5etools-src/data`; `make packs DATA=DIR` reads it from elsewhere.
+- It works out what features do to a character sheet, their [effects](effects.md), and puts them in the packs.
 - It takes a few seconds, and writes `packs/build-report.md` (anything the builder couldn't handle, and links that don't
   resolve) and `packs/.catalog-cache`, which makes launch fast.
 - Run `make packs install` again after updating the data. Homebrew packs are left alone.
@@ -78,6 +79,7 @@ each source in its `_meta.sources`. It reads the file with the same code as the 
   `5etools-src/data`). Without the data, they're reported and skipped, and the rest is imported.
 - **Edition:** a source's rules edition is the one the file gives, or follows its release date.
   With neither, it's 2014 unless `--edition 2024`.
+- **[Effects](effects.md)** on character sheets are worked out as for the books.
 - **Problems** in the file are listed, as for a book build. Each entry is also checked against the
   content schema.
 

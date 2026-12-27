@@ -177,6 +177,7 @@ func (b *Builder) srdGroups(groups map[string][]converted) (map[string][]convert
 					return false
 				})
 			}
+			trimEffects(items[i].body, in)
 			if m, ok := items[i].body.(*body.Monster); ok && len(m.Treasure) > 0 && !inRelease(lootTheme, in) {
 				m.Treasure = nil // its themes link the 2024 DMG's tables (T96); the SRD prints none
 			}

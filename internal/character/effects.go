@@ -9,7 +9,7 @@ import (
 	"tntui/internal/body"
 	"tntui/internal/catalog"
 	"tntui/internal/effect"
-	"tntui/internal/entries"
+	"tntui/internal/effect/extract"
 	"tntui/internal/markup"
 	"tntui/internal/model"
 )
@@ -43,11 +43,14 @@ type source struct {
 	group string // "Cleric", "Feat"
 	name  string // the feature: "Divine Order"
 	from  string // whose it is on the sheet: "War Domain"
-	rules string
 	ref   model.Ref
 	gain  int // the class level it came at
 	level int // the class's level now, or the character's
 	table []body.ClassTableGroup
+	// item is the piece of equipment it is, from 1; armor that it's armor
+	// or a shield, whose bonus counts only when it's the one worn.
+	item  int
+	armor bool
 }
 
 func (s source) id() string { return s.group + "/" + s.name }
@@ -62,108 +65,124 @@ func (s *Sheet) env(x source) effect.Env {
 	return effect.Env{Level: x.level, PB: s.PB, Mods: s.Mods, Column: func(name string) int { return columnInt(x.table, x.level, name) }}
 }
 
-// gather collects the effects of all the character's features, feats,
-// options and traits, and of what was picked in them.
-func (s *Sheet) gather(classes []loadedClass) {
-	table := effect.Official()
-	seen := map[string]bool{}
-	var read func(x source, b block, words bool)
-	var add func(x source, list []effect.Effect)
+// effectsOf are an entry's effects. One that doesn't say, such as homebrew
+// without any or a book packed before there were effects, has those its
+// wording gives.
+func (s *Sheet) effectsOf(r model.Ref, b any) []effect.Effect {
+	if f := extract.Field(b); f != nil && *f == nil {
+		if id, ok := s.cat.Linked(r); ok {
+			if m := s.cat.Entity(id).Pack.Manifest; !m.Homebrew() && !slices.Contains(s.old, m.ID) {
+				s.old = append(s.old, m.ID)
+			}
+		}
+	}
+	return extract.Effects(b)
+}
 
-	add = func(x source, list []effect.Effect) {
-		// The table's amounts already grow with level, so a feature listed
-		// again at a higher one adds only what it lets the player choose.
-		again := seen[x.id()]
-		seen[x.id()] = true
+// take adds an entry's effects, and the choices they offer. A feature
+// listed again at a higher level adds only what it gives or lets the
+// player choose: the rest grows with the level by itself.
+func (s *Sheet) take(x source, list []effect.Effect, seen map[string]bool, classes []loadedClass) {
+	entry := x.name
+	var mine []string
+	picked := map[string]bool{}
+	// Which options were picked comes first: what they do depends on it,
+	// wherever in the list it's written.
+	options := func(e effect.Effect) bool { return e.Choose != nil && e.Choose.What == effect.Option }
+	var ordered []effect.Effect
+	for _, first := range []bool{true, false} {
 		for _, e := range list {
-			if e.From > x.level {
-				continue
-			}
-			c := e.Choose
-			if c == nil {
-				if !again || e.Grant != nil {
-					s.effects = append(s.effects, active{e, x})
-				}
-				continue
-			}
-			n := 1
-			if !c.Count.IsZero() {
-				n = c.Count.At(s.env(x))
-			}
-			switch c.What {
-			case effect.Skill:
-				from := c.From
-				if slices.Contains(from, effect.FromClass) {
-					from = nil
-					for _, l := range classes {
-						if RefName(l.Class.Class) == x.group {
-							from = l.rules.SkillFrom
-						}
-					}
-				}
-				s.MoreSkills = append(s.MoreSkills, SkillChoice{x.name, n, from})
-			case effect.Expertise:
-				s.MoreExpertise = append(s.MoreExpertise, SkillChoice{x.name, n, c.From})
-			default:
-				ch := s.choice(x, c.What, n, c.From)
-				for _, p := range ch.Picked {
-					g := effect.Grant{}
-					switch c.What {
-					case effect.Tool:
-						g.Tools = []string{p}
-					case effect.Language:
-						g.Languages = []string{p}
-					case effect.Training:
-						g.Weapons = []string{p}
-					case effect.SkillTool:
-						if slices.Contains(skillsIn(p), p) {
-							g.Skills = []string{p}
-						} else {
-							g.Tools = []string{p}
-						}
-					case effect.Save:
-						g.Saves = []string{p}
-					case effect.Mastery:
-						s.masteries = append(s.masteries, p)
-					}
-					s.effects = append(s.effects, active{effect.Effect{Grant: &g}, x})
-				}
+			if options(e) == first {
+				ordered = append(ordered, e)
 			}
 		}
 	}
-	read = func(x source, b block, words bool) {
-		x.name = b.name
-		if list, ok := table.Find(x.group, b.name, x.rules); ok {
-			add(x, list)
-			return
+	for _, e := range ordered {
+		x.name = entry
+		if e.Part != "" {
+			x.name = e.Part
 		}
-		if b.optional {
-			return
+		if !slices.Contains(mine, x.id()) {
+			mine = append(mine, x.id())
 		}
-		if len(b.options) > 0 {
-			var names []string
-			for _, o := range b.options {
-				names = append(names, o.Name)
+		if e.From > x.level || slices.ContainsFunc(e.When, func(w string) bool { o, ok := effect.Chosen(w); return ok && !picked[o] }) {
+			continue
+		}
+		c := e.Choose
+		if c == nil {
+			if !seen[x.id()] || e.Grant != nil {
+				s.effects = append(s.effects, active{e, x})
 			}
-			ch := s.choice(x, effect.Option, b.count, names)
-			for _, o := range b.options {
-				if slices.Contains(ch.Picked, o.Name) {
-					read(x, readBlock(o.Name, o.Children), words)
+			continue
+		}
+		n := 1
+		if c.Count != "" {
+			n = c.Count.At(s.env(x))
+		}
+		switch c.What {
+		case effect.Skill:
+			from := c.From
+			if slices.Contains(from, effect.FromClass) {
+				from = nil
+				for _, l := range classes {
+					if RefName(l.Class.Class) == x.group {
+						from = l.rules.SkillFrom
+					}
 				}
 			}
-		}
-		if words {
-			list, unread := readWording(b.text)
-			add(x, list)
-			if len(unread) > 0 {
-				s.Notes = append(s.Notes, b.name+" gives a proficiency this can't work out: set it under Details")
+			s.MoreSkills = append(s.MoreSkills, SkillChoice{x.name, n, from})
+		case effect.Expertise:
+			s.MoreExpertise = append(s.MoreExpertise, SkillChoice{x.name, n, c.From})
+		case effect.Feat:
+			s.moreFeats += n
+		default:
+			ch := s.choice(x, c.What, n, c.From)
+			for _, p := range ch.Picked {
+				picked[p] = c.What == effect.Option
+				var got effect.Effect
+				give := func(g effect.Grant) { got.Grant = &g }
+				raise := func() { got.Ability = &effect.Ability{Of: []string{p}, Add: max(c.Add, 1), Max: c.Max} }
+				switch c.What {
+				case effect.Tool:
+					give(effect.Grant{Tools: []string{p}})
+				case effect.Language:
+					give(effect.Grant{Languages: []string{p}})
+				case effect.Training:
+					give(effect.Grant{Weapons: []string{p}})
+				case effect.Resistance:
+					give(effect.Grant{Resist: []string{p}})
+				case effect.SkillTool:
+					if slices.Contains(effect.Skills, p) {
+						give(effect.Grant{Skills: []string{p}})
+					} else {
+						give(effect.Grant{Tools: []string{p}})
+					}
+				case effect.Save:
+					give(effect.Grant{Saves: []string{p}})
+				case effect.Score:
+					raise()
+				case effect.ScoreSave:
+					raise()
+					s.effects = append(s.effects, active{effect.Effect{Grant: &effect.Grant{Saves: []string{p}}}, x})
+				case effect.Mastery:
+					s.masteries = append(s.masteries, p)
+					continue
+				default:
+					continue
+				}
+				s.effects = append(s.effects, active{got, x})
 			}
 		}
-		for _, in := range b.inner {
-			read(x, in, words)
-		}
 	}
+	for _, id := range mine {
+		seen[id] = true
+	}
+}
 
+// gather collects the effects of all the character's features, feats,
+// options, species and background, and of what was picked in them.
+func (s *Sheet) gather(classes []loadedClass) {
+	seen := map[string]bool{}
 	for _, l := range classes {
 		name := RefName(l.Class.Class)
 		feature := func(f body.FeatureRef, from string) {
@@ -174,11 +193,11 @@ func (s *Sheet) gather(classes []loadedClass) {
 			if !ok {
 				return
 			}
-			x := source{group: name, from: from, rules: s.rulesOf(f.Ref), ref: f.Ref, gain: f.Level, level: l.Level}
+			x := source{group: name, name: b.Name, from: from, ref: f.Ref, gain: f.Level, level: l.Level}
 			if l.cls != nil {
 				x.table = l.cls.Table
 			}
-			read(x, readBlock(b.Name, b.Entries), true)
+			s.take(x, s.effectsOf(f.Ref, b), seen, classes)
 		}
 		if l.cls != nil {
 			for _, f := range l.cls.Features {
@@ -191,56 +210,89 @@ func (s *Sheet) gather(classes []loadedClass) {
 			}
 		}
 	}
-	other := source{level: s.Level}
+	take := func(group, name string, r model.Ref, b any) {
+		s.take(source{group: group, name: name, from: name, ref: r, level: s.Level}, s.effectsOf(r, b), seen, classes)
+	}
 	if r, ok := ref(model.KindSpecies, s.C.Species); ok {
-		if sp, ok := Lookup[body.Species](s.cat, r); ok {
-			x := other
-			x.group, x.from, x.rules, x.ref = "Species", sp.Name, s.rulesOf(r), r
-			for _, t := range traits(sp.Entries) { // SpeciesOf reads their wording
-				read(x, readBlock(t.Name, t.Children), false)
+		if b, ok := Lookup[body.Species](s.cat, r); ok {
+			take("Species", b.Name, r, b)
+		}
+	}
+	if r, ok := ref(model.KindBackground, s.C.Background); ok {
+		if b, ok := Lookup[body.Background](s.cat, r); ok {
+			take("Background", b.Name, r, b)
+		}
+	}
+	for _, f := range s.C.Feats {
+		if r, ok := ref(model.KindFeat, f); ok {
+			if b, ok := Lookup[body.Feat](s.cat, r); ok {
+				take("Feat", b.Name, r, b)
 			}
 		}
 	}
-	each := func(k model.Kind, group string, refs []string, entriesOf func(r model.Ref) (string, entries.Nodes, bool)) {
-		for _, f := range refs {
-			r, ok := ref(k, f)
-			if !ok {
-				continue
-			}
-			if name, ns, ok := entriesOf(r); ok {
-				x := other
-				x.group, x.from, x.rules, x.ref = group, name, s.rulesOf(r), r
-				read(x, readBlock(name, ns), true)
+	for _, f := range s.C.Options {
+		if r, ok := ref(model.KindOptionalFeature, f); ok {
+			if b, ok := Lookup[body.OptionalFeature](s.cat, r); ok {
+				take("Option", b.Name, r, b)
 			}
 		}
 	}
-	each(model.KindFeat, "Feat", s.C.Feats, func(r model.Ref) (string, entries.Nodes, bool) {
-		b, ok := Lookup[body.Feat](s.cat, r)
-		if !ok {
-			return "", nil, false
-		}
-		return b.Name, b.Entries, true
-	})
-	each(model.KindOptionalFeature, "Option", s.C.Options, func(r model.Ref) (string, entries.Nodes, bool) {
-		b, ok := Lookup[body.OptionalFeature](s.cat, r)
-		if !ok {
-			return "", nil, false
-		}
-		return b.Name, b.Entries, true
-	})
 }
 
-// rulesOf is the edition of the book an entry is from; the character's own
-// when the book doesn't say.
-func (s *Sheet) rulesOf(r model.Ref) string {
-	info, _ := s.cat.Source(r.Source)
-	switch info.Edition {
-	case model.EditionClassic:
-		return "2014"
-	case model.EditionOne:
-		return "2024"
+// scores works out the ability scores, with what raises them.
+func (s *Sheet) scores() {
+	for i := range s.Scores {
+		s.Scores[i] = s.C.Score(i)
 	}
-	return s.C.Rules
+	for _, set := range []bool{false, true} { // increases, then the scores items set
+		for _, e := range s.effects {
+			a := e.Ability
+			if a == nil || (a.Set > 0) != set {
+				continue
+			}
+			for _, k := range a.Of {
+				i := slices.Index(Abilities[:], k)
+				if i < 0 {
+					continue
+				}
+				top := a.Max
+				if top == 0 {
+					top = 20
+				}
+				switch {
+				case set:
+					s.Scores[i] = max(s.Scores[i], a.Set)
+				case a.Add < 0:
+					s.Scores[i] += a.Add
+				default:
+					s.Scores[i] = max(s.Scores[i], min(s.Scores[i]+a.Add, top))
+				}
+			}
+		}
+	}
+	for i := range s.Mods {
+		s.Mods[i] = Mod(s.Scores[i])
+	}
+}
+
+// notes says what the effects leave to the player.
+func (s *Sheet) notes() {
+	for _, e := range s.effects {
+		if e.Note == "" {
+			continue
+		}
+		n := e.name + " " + e.Note
+		if e.Note == extract.Unread {
+			n += ": set it under Details"
+		}
+		if !slices.Contains(s.Notes, n) {
+			s.Notes = append(s.Notes, n)
+		}
+	}
+	if len(s.old) > 0 {
+		s.Notes = append(s.Notes, strings.Join(s.old, ", ")+" was packed before packs held effects, so less of what its features do is counted: "+
+			"build it again (tntui-pack build)")
+	}
 }
 
 // choice lists a choice, with what's picked for it. A second one of a
@@ -321,6 +373,9 @@ func (s *Sheet) wearing(items []gear) worn {
 
 func (s *Sheet) applies(e active) bool {
 	for _, c := range e.When {
+		if _, option := effect.Chosen(c); option {
+			continue // seen to by take
+		}
 		ok := false
 		switch c {
 		case "armor":
@@ -334,7 +389,7 @@ func (s *Sheet) applies(e active) bool {
 		case "one weapon":
 			ok = s.worn.weapons == 1
 		default:
-			name, is := strings.CutPrefix(c, "feature ")
+			name, is := effect.NeedsFeature(c)
 			ok = is && slices.ContainsFunc(s.effects, func(x active) bool { return strings.EqualFold(x.name, name) })
 		}
 		if !ok {
@@ -348,11 +403,10 @@ func (s *Sheet) applies(e active) bool {
 func (s *Sheet) plus(key string, each func(from string, n int)) int {
 	total := 0
 	for _, e := range s.effects {
-		a, ok := e.Bonus[key]
-		if !ok || !s.applies(e) {
+		if e.Bonus == nil || e.armor || !slices.ContainsFunc(e.Bonus.To, func(k string) bool { return strings.EqualFold(k, key) }) || !s.applies(e) {
 			continue
 		}
-		n := a.At(s.env(e.source))
+		n := e.Bonus.Add.At(s.env(e.source))
 		total += n
 		if each != nil && n != 0 {
 			each(e.name, n)
@@ -374,6 +428,9 @@ func (s *Sheet) fits(a active, g gear) bool {
 				continue
 			}
 			fits := g.fits(w)
+			if w == effect.ThisWeapon {
+				fits = a.item > 0 && a.item == g.n
+			}
 			if w == "chosen" {
 				fits = g.kindIn(s.C.Choices[a.id()])
 			}
@@ -405,7 +462,7 @@ func (g gear) fits(w string) bool {
 	case "simple", "martial":
 		return g.is(w + " weapon")
 	case "magic":
-		return g.b != nil && (g.bonus > 0 || g.b.Rarity != "" && g.b.Rarity != "none" && g.b.Rarity != "unknown")
+		return g.b != nil && (g.b.Rarity != "" && g.b.Rarity != "none" && g.b.Rarity != "unknown")
 	}
 	return hasProperty(g.props(), w) || slices.Contains(strings.Fields(strings.ToLower(g.Label())), w)
 }

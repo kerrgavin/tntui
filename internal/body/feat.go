@@ -1,6 +1,9 @@
 package body
 
-import "tntui/internal/entries"
+import (
+	"tntui/internal/effect"
+	"tntui/internal/entries"
+)
 
 // Feat is a feat as its card shows it. The adapter writes every field in
 // the feat's edition wording, as 5etools does for its style.
@@ -29,5 +32,8 @@ type Feat struct {
 	Abilities     []string `json:"abilities,omitempty"`
 	Repeats       bool     `json:"repeats,omitempty"`
 
-	Tags []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
+	// Effects are what it does to a character sheet. None at all (null)
+	// means they're read from the text; an empty list, that there are none.
+	Effects []effect.Effect `json:"effects,omitzero"`
+	Tags    []string        `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
 }

@@ -1,6 +1,9 @@
 package body
 
-import "tntui/internal/entries"
+import (
+	"tntui/internal/effect"
+	"tntui/internal/entries"
+)
 
 // Item is the body of an item, a base (mundane) item or an item group.
 //
@@ -55,7 +58,10 @@ type Item struct {
 	BaseItem string `json:"baseItem,omitempty"`
 	Variant  string `json:"variant,omitempty"`
 
-	Tags []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
+	// Effects are what it does to a character sheet. None at all (null)
+	// means they're read from the text; an empty list, that there are none.
+	Effects []effect.Effect `json:"effects,omitzero"`
+	Tags    []string        `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
 }
 
 // ItemProperty is a weapon property ("Versatile") or other item property.

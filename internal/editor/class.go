@@ -13,6 +13,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/model"
 	"tntui/internal/pack"
@@ -55,10 +56,11 @@ type columnForm struct {
 // classFeatureForm is one class feature. Subclass marks a level where the
 // subclass gives a feature.
 type classFeatureForm struct {
-	Name     string        `json:"name"`
-	Level    int           `json:"level"`
-	Subclass bool          `json:"subclass,omitempty"`
-	Entries  entries.Nodes `json:"entries"`
+	Name     string          `json:"name"`
+	Level    int             `json:"level"`
+	Subclass bool            `json:"subclass,omitempty"`
+	Entries  entries.Nodes   `json:"entries"`
+	Effects  []effect.Effect `json:"effects,omitzero"`
 }
 
 var (
@@ -104,11 +106,22 @@ var columnDescs = []schema.Desc{
 	{Name: "values", Label: "Values", Help: "One value per level, 1 to 20, separated by commas: 2, 2, 3, 3, … Use — for none."},
 }
 
+// featureEffects describes a feature's effects, as its body does.
+var featureEffects = func() schema.Desc {
+	for _, d := range schema.Fields(reflect.TypeFor[body.ClassFeature]()) {
+		if d.Name == "effects" {
+			return d
+		}
+	}
+	return schema.Desc{}
+}()
+
 var classFeatureDescs = []schema.Desc{
 	{Name: "name", Label: "Name", Help: "The feature's name.", Required: true},
 	{Name: "level", Label: "Level", Help: "The class level it's gained at.", Min: 1, Max: 20},
 	{Name: "subclass", Label: "Subclass level", Help: "Its subclass gives a feature at this level; :classes shows the subclass's features here."},
 	{Name: "entries", Label: "Text", Help: "What it does."},
+	featureEffects,
 }
 
 func classDescsOf(rt reflect.Type) []schema.Desc {
@@ -188,17 +201,14 @@ func (ed *Editor) editClass(id catalog.EntityID, from string) tea.Cmd {
 		return tui.Status("can't edit " + e.Row.Name + ": not found in " + filepath.Base(e.Pack.Path))
 	}
 	t := &classTarget{path: e.Pack.Path, packID: e.Pack.Manifest.ID, source: e.Row.Source, edition: ed.editionOf(id), old: &ref}
-	t.load(got.Body.(*body.Class), func(r model.Ref) (entries.Nodes, bool) {
+	t.load(got.Body.(*body.Class), func(r model.Ref) (*body.ClassFeature, bool) {
 		fe, ok, err := p.Get(r)
 		if err != nil || !ok {
 			return nil, false
 		}
 		t.oldFeatures = append(t.oldFeatures, r)
 		fb, ok := fe.Body.(*body.ClassFeature)
-		if !ok {
-			return nil, false
-		}
-		return fb.Entries, true
+		return fb, ok
 	})
 	t.orig = mustJSON(&t.f)
 	return ed.start(t, from, &ref)
@@ -213,16 +223,13 @@ func (ed *Editor) copyClass(id catalog.EntityID, p *catalog.Pack, from string, v
 		return tui.Status("can't copy " + e.Row.Name + ": " + err.Error())
 	}
 	t := &classTarget{path: p.Path, packID: p.Manifest.ID, source: p.Manifest.Sources[0].ID, edition: ed.editionOf(id)}
-	t.load(&cb, func(r model.Ref) (entries.Nodes, bool) {
+	t.load(&cb, func(r model.Ref) (*body.ClassFeature, bool) {
 		fid, ok := ed.cat.Resolve(r)
 		if !ok {
 			return nil, false
 		}
 		var fb body.ClassFeature
-		if ed.cat.Body(fid, &fb) != nil {
-			return nil, false
-		}
-		return fb.Entries, true
+		return &fb, ed.cat.Body(fid, &fb) == nil
 	})
 	ref := e.Row.Ref()
 	if version {
@@ -238,7 +245,7 @@ func (ed *Editor) copyClass(id catalog.EntityID, p *catalog.Pack, from string, v
 }
 
 // load fills the form from a class body and its features' text.
-func (t *classTarget) load(cb *body.Class, text func(model.Ref) (entries.Nodes, bool)) {
+func (t *classTarget) load(cb *body.Class, feature func(model.Ref) (*body.ClassFeature, bool)) {
 	t.rest = *cb
 	t.f = classForm{Name: cb.Name, Tags: cb.Tags, HitDie: cb.HitDie, Primary: cb.Primary, Caster: cb.Caster,
 		SubclassTitle: cb.SubclassTitle, Sidebar: cb.Sidebar}
@@ -262,7 +269,9 @@ func (t *classTarget) load(cb *body.Class, text func(model.Ref) (entries.Nodes, 
 	}
 	for _, fr := range cb.Features {
 		ff := classFeatureForm{Name: fr.Name, Level: fr.Level, Subclass: fr.GainSubclass}
-		ff.Entries, _ = text(fr.Ref)
+		if fb, ok := feature(fr.Ref); ok {
+			ff.Entries, ff.Effects = fb.Entries, fb.Effects
+		}
 		t.f.Features = append(t.f.Features, ff)
 	}
 }
@@ -393,7 +402,7 @@ func (t *classTarget) built() (model.Ref, *body.Class, []store.Entity) {
 	for _, f := range t.sortedFeatures() {
 		name := strings.TrimSpace(f.Name)
 		fr := model.ClassFeatureRef(name, ref.Name, t.source, f.Level, t.source)
-		fb := &body.ClassFeature{Name: name, Source: t.source, ClassName: ref.Name, ClassSource: t.source, Level: f.Level, Entries: f.Entries}
+		fb := &body.ClassFeature{Name: name, Source: t.source, ClassName: ref.Name, ClassSource: t.source, Level: f.Level, Entries: f.Entries, Effects: f.Effects}
 		out = append(out, store.Entity{Row: pack.IndexRow{Kind: model.KindClassFeature, Name: name, RefName: fr.Name,
 			Source: t.source, Edition: t.edition, Parents: []model.Ref{ref}}, Body: fb})
 		cb.Features = append(cb.Features, body.FeatureRef{Name: name, Level: f.Level, Ref: fr, GainSubclass: f.Subclass})
@@ -438,7 +447,7 @@ func (t *classTarget) problems(ed *Editor) []schema.Problem {
 	seen := map[string]int{}
 	for i, f := range t.f.Features {
 		p := "features[" + strconv.Itoa(i) + "]"
-		out = append(out, featureProblems(ed, p, f.Name, f.Level, f.Entries)...)
+		out = append(out, featureProblems(ed, p, f.Name, f.Level, f.Entries, f.Effects)...)
 		key := strings.ToLower(strings.TrimSpace(f.Name)) + "|" + strconv.Itoa(f.Level)
 		if j, dup := seen[key]; dup {
 			out = append(out, schema.Problem{Path: p + ".name", Msg: "feature " + strconv.Itoa(j+1) + " has this name at this level"})

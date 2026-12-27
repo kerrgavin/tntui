@@ -1,13 +1,13 @@
 package character
 
 import (
-	"fmt"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
 	"tntui/internal/body"
+	"tntui/internal/effect/extract"
 	"tntui/internal/entries"
 	"tntui/internal/markup"
 )
@@ -159,7 +159,7 @@ func column(groups []body.ClassTableGroup, names ...string) func(level int) stri
 				if level < 1 || level > len(g.Rows) || i >= len(g.Rows[level-1]) {
 					return ""
 				}
-				return nodeText(g.Rows[level-1][i])
+				return extract.Text(g.Rows[level-1][i])
 			}
 		}
 	}
@@ -177,23 +177,6 @@ func columnInt(groups []body.ClassTableGroup, level int, names ...string) int {
 }
 
 var numberRe = regexp.MustCompile(`\d+`)
-
-// nodeText is the plain text of a node and those under it.
-func nodeText(n entries.Node) string {
-	var b strings.Builder
-	entries.Walk([]entries.Node{n}, func(n entries.Node) bool {
-		if t, ok := n.(entries.Text); ok {
-			if b.Len() > 0 {
-				b.WriteByte(' ')
-			}
-			b.WriteString(markup.Plain(string(t)))
-		} else if t, ok := n.(entries.Bonus); ok { // "+10 ft." in a class table
-			fmt.Fprintf(&b, "%+d", t.Value)
-		}
-		return true
-	})
-	return b.String()
-}
 
 // Caster progressions: how many of a class's levels count for its slots.
 // Alone, a half caster rounds up from the level it gets the feature; with

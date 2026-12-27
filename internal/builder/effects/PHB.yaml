@@ -1,0 +1,89 @@
+# What features of this book do, where the 5etools data and their wording
+# don't say enough. Names and numbers only: no book text. See docs/effects.md.
+
+Barbarian/Fast Movement:
+  - when: [no heavy armor]
+    bonus: {to: [speed], add: 10}
+Barbarian/Unarmored Defense:
+  - armorClass: 10 + dex + con
+Bard/Bardic Inspiration:
+  - use: {name: Bardic Inspiration, max: cha min 1, reset: long rest}
+  - from: 5
+    use: {name: Bardic Inspiration, max: cha min 1, reset: short rest}
+Bard/Expertise:
+  - choose: {what: expertise, count: 2}
+Bard/Jack of All Trades:
+  - bonus: {to: [untrained, initiative], add: pb / 2}
+Cleric/Blessings of Knowledge:
+  - choose: {what: language, count: 2}
+  - choose: {what: skill, count: 2, from: [Arcana, History, Nature, Religion]}
+  - choose: {what: expertise, count: 2}
+Cleric/Channel Divinity:
+  - use: {name: Channel Divinity, max: 1 at 2 then 2 at 6 then 3 at 18, reset: short rest}
+Druid/Wild Shape:
+  - use: {name: Wild Shape, max: 2, reset: short rest}
+Feat/Alert:
+  - bonus: {to: [initiative], add: 5}
+Feat/Lucky:
+  - use: {name: Luck Points, max: 3, reset: long rest}
+Feat/Mobile:
+  - bonus: {to: [speed], add: 10}
+Feat/Observant:
+  - bonus: {to: [passive-perception], add: 5}
+Feat/Resilient:
+  - choose: {what: ability and save}
+Feat/Tough:
+  - bonus: {to: [hp], add: 2 * level}
+Feat/Weapon Master:
+  - choose: {what: weapon training, count: 4}
+Fighter/Action Surge:
+  - use: {name: Action Surge, max: 1 at 2 then 2 at 17, reset: short rest}
+Fighter/Indomitable:
+  - use: {name: Indomitable, max: 1 at 9 then 2 at 13 then 3 at 17, reset: long rest}
+Fighter/Second Wind:
+  - use: {name: Second Wind, max: 1, reset: short rest}
+Monk/Martial Arts:
+  - when: [no armor, no shield]
+    attack: {weapons: [simple melee not two-handed not heavy, shortsword, unarmed], use: dex}
+Monk/Unarmored Defense:
+  - when: [no shield]
+    armorClass: 10 + dex + wis
+Monk/Unarmored Movement:
+  - when: [no armor, no shield]
+    bonus: {to: [speed], add: table Unarmored Movement}
+Option/Archery:
+  - attack: {weapons: [ranged], hit: 2}
+Option/Defense:
+  - when: [armor]
+    bonus: {to: [ac], add: 1}
+Option/Dueling:
+  - when: [one weapon]
+    attack: {weapons: [melee not two-handed], damage: 2}
+Option/Pact of the Blade:
+  - attack: {weapons: [melee], pick: true, proficient: true}
+  - when: [feature Hex Warrior]
+    attack: {weapons: [melee], pick: true, use: cha}
+Paladin/Aura of Protection:
+  - bonus: {to: [saves], add: cha min 1}
+Paladin/Channel Divinity:
+  - use: {name: Channel Divinity, max: 1, reset: short rest}
+Paladin/Divine Sense:
+  - use: {name: Divine Sense, max: 1 + cha min 1, reset: long rest}
+Paladin/Lay On Hands:
+  - use: {name: Lay On Hands, max: 5 * level, reset: long rest}
+Rogue/Expertise:
+  - choose: {what: expertise, count: 2}
+Sorcerer/Draconic Resilience:
+  - armorClass: 13 + dex
+  - bonus: {to: [hp], add: level}
+Species/Dwarven Toughness:
+  - bonus: {to: [hp], add: level}
+Wizard/Arcane Recovery:
+  - use: {name: Arcane Recovery, max: 1, reset: long rest}
+Barbarian/Rage: []
+Warlock/Mystic Arcanum (6th level): []
+Warlock/Mystic Arcanum (7th level): []
+Warlock/Mystic Arcanum (8th level): []
+Warlock/Mystic Arcanum (9th level): []
+Wizard/Signature Spells:
+  - use: {name: Signature Spells, max: 2, reset: short rest}

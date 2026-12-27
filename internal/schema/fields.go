@@ -3,6 +3,8 @@ package schema
 import (
 	"reflect"
 	"strings"
+
+	"tntui/internal/effect"
 )
 
 // Type is what a field holds, as the editor and the validator see it,
@@ -67,6 +69,9 @@ func describe[T any](ds ...Desc) {
 	t := reflect.TypeFor[T]()
 	if _, dup := descs[t]; dup {
 		panic("schema: " + t.String() + " described twice")
+	}
+	if f, ok := t.FieldByName("Effects"); ok && len(f.Index) == 1 && f.Type == reflect.TypeFor[[]effect.Effect]() {
+		ds = append(ds, effectsF())
 	}
 	if f, ok := t.FieldByName("Tags"); ok && f.Type == reflect.TypeFor[[]string]() && isBody(t) {
 		ds = append(ds, tagsF()) // every entry kind's last field (T74)

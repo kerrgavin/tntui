@@ -106,7 +106,7 @@ func (r *Renderer) CharacterSheet(s *character.Sheet, spells []SheetSpell, width
 	}
 	speed := strconv.Itoa(s.Speed) + " ft."
 	if len(s.Speeds) > 0 {
-		speed += " (" + strings.Join(s.Speeds, ", ") + ": see species)"
+		speed += " (also " + strings.Join(s.Speeds, ", ") + ")"
 	}
 	var facts []Seg
 	for i, f := range [][2]string{{"AC", strconv.Itoa(s.AC)}, {"HP", hp}, {"Initiative", signedInt(s.Initiative)},
@@ -128,6 +128,9 @@ func (r *Renderer) CharacterSheet(s *character.Sheet, spells []SheetSpell, width
 	}
 	if s.Darkvision > 0 {
 		labelled("Darkvision", strconv.Itoa(s.Darkvision)+" ft.")
+	}
+	if len(s.Senses) > 0 {
+		labelled("Senses", strings.Join(s.Senses, ", "))
 	}
 	labelled("Resistances", strings.Join(s.Resist, ", "))
 	var conds []string
