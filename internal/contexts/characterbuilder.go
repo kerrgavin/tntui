@@ -48,9 +48,10 @@ type buildRow struct {
 	head  string
 	cells []string
 	id    catalog.EntityID
-	has   bool // id is set: there's a card
-	top   bool // among what's chosen, above the choices
-	stays bool // listed only there, so a search looks at it too
+	has   bool                   // id is set: there's a card
+	top   bool                   // among what's chosen, above the choices
+	stays bool                   // listed only there, so a search looks at it too
+	card  func(w int) render.Doc // in place of the entry's; named by its cells
 	pick  func() tea.Cmd
 	keys  map[string]func() tea.Cmd
 }
@@ -112,12 +113,7 @@ func (b *builder) goTo(i int) {
 	}
 	b.pager.Top()
 	b.load()
-	for i, r := range b.rows { // on what's chosen, in steps with one answer
-		if b.step().one && len(r.cells) > 0 && r.cells[0] == markOn {
-			b.choices.Cursor = i
-			break
-		}
-	}
+	b.toChosen()
 }
 
 // next goes to the next step, or back, past Features when there are none to
@@ -195,7 +191,9 @@ func (b *builder) layout() tui.Node {
 		title += " (both editions)"
 	}
 	card := "Card"
-	if r, ok := b.row(); ok && r.has {
+	if r, ok := b.row(); ok && r.card != nil {
+		card = r.cells[1]
+	} else if ok && r.has {
 		row := &b.cat().Entity(r.id).Row
 		card = row.Name + " · " + b.cat().SourceBadge(row.Source)
 	}
@@ -295,9 +293,9 @@ func (b *builder) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 	case key.Matches(k, tui.ListKeys.HalfUp), key.Matches(k, tui.ListKeys.PageUp):
 		b.moveTo(b.choices.Cursor - 10)
 	case (s == "enter" || s == "space") && ok && r.pick != nil:
-		at := b.at
+		at, sub := b.at, b.sub
 		cmd := r.pick()
-		if b.step().one && s == "enter" && b.c.build == b && b.at == at {
+		if b.sub == sub && b.step().one && s == "enter" && b.c.build == b && b.at == at {
 			b.next(1)
 		}
 		return cmd
@@ -359,10 +357,8 @@ func (b *builder) view(pane string, w, h int, focused bool) string {
 		list := b.steps.View(w, min(h, len(buildSteps)), focused)
 		if todo := b.sheet().Todo; len(todo) > 0 && h > len(buildSteps)+2 {
 			list += "\n\n" + pickTitle.Render("Still to do")
-			for _, t := range todo {
-				for _, l := range strings.Split(ansi.Wrap("· "+t.Text, w, ""), "\n") {
-					list += "\n" + filterLabel.Render(l)
-				}
+			for _, t := range todo { // in full in its step
+				list += "\n" + filterLabel.Render(ansi.Truncate("· "+t.Short, w, "…"))
 			}
 		}
 		return list
@@ -374,7 +370,9 @@ func (b *builder) view(pane string, w, h int, focused bool) string {
 		}
 		for _, t := range b.sheet().Todo {
 			if t.Step == st.key {
-				top = append(top, pickTitle.Render(ansi.Truncate(markTodo+" "+t.Text, w, "…")))
+				for _, l := range strings.Split(ansi.Wrap(markTodo+" "+t.Text, w, ""), "\n") {
+					top = append(top, pickTitle.Render(l))
+				}
 			}
 		}
 		if b.filtering || b.filter != "" {
@@ -421,6 +419,12 @@ func (b *builder) view(pane string, w, h int, focused bool) string {
 		return out + "\n" + hint
 	case "detail":
 		r, ok := b.row()
+		if ok && r.card != nil {
+			if want := fmt.Sprint(b.step().key, "|", r.cells[1], "|", w); b.docFor != want {
+				b.doc, b.docFor = r.card(w), want
+			}
+			return b.pager.View(b.doc, h)
+		}
 		if !ok || !r.has {
 			return ""
 		}
@@ -583,12 +587,12 @@ func init() { // the steps refer to the builder, which lists them
 				return b.olderSubclass(cl, lv)
 			}
 		}, value: func(b *builder) string { cl, _ := b.firstClass(); return character.RefName(cl.Subclass) }, rows: subclassRows},
-		{key: "features", title: "Features", hint: "space picks · / searches", help: featureHelp, value: featureValue, rows: featureRows},
 		{key: "species", title: "Species", one: true, hint: "enter chooses · / searches", help: noHelp,
-			value: func(b *builder) string { return character.RefName(b.ch().Species) }, rows: speciesRows},
+			value: func(b *builder) string { return character.RefName(b.ch().Species) }, rows: grouped("species", speciesRows)},
 		{key: "background", title: "Background", one: true, hint: "enter chooses · / searches", help: func(b *builder) string {
 			return "Its skills, tools and feat are added for you."
-		}, value: func(b *builder) string { return character.RefName(b.ch().Background) }, rows: backgroundRows},
+		}, value: func(b *builder) string { return character.RefName(b.ch().Background) }, rows: grouped("background", backgroundRows)},
+		{key: "features", title: "Features", hint: "space picks · / searches", help: featureHelp, value: featureValue, rows: featureRows},
 		{key: "abilities", title: "Abilities", hint: "h/l column · -/+ change · enter types · a standard array · J/K swap", help: abilityHelp,
 			value: func(b *builder) string {
 				if b.ch().Abilities == (character.Scores{10, 10, 10, 10, 10, 10}) {
@@ -725,7 +729,7 @@ func levelRows(b *builder) []buildRow {
 				}
 			}
 		}
-		out = append(out, buildRow{cells: []string{mark(c.Classes[0].Level == lv), "Level " + strconv.Itoa(lv), strings.Join(gains, ", ")},
+		out = append(out, buildRow{card: b.levelCard(c.Classes[0], lv), cells: []string{mark(c.Classes[0].Level == lv), "Level " + strconv.Itoa(lv), strings.Join(gains, ", ")},
 			pick: func() tea.Cmd {
 				c.Classes[0].Level = lv
 				if cb != nil && lv < character.ReadClass(cb, true).SubclassLevel {
@@ -754,7 +758,7 @@ func hpRows(b *builder) []buildRow {
 		for lv := 1; lv <= cl.Level; lv++ {
 			label := character.RefName(cl.Class) + " " + strconv.Itoa(lv)
 			if i == 0 && lv == 1 {
-				out = append(out, buildRow{cells: []string{markOn, label, fmt.Sprintf("%d (all of the d%d)", die, die)}})
+				out = append(out, buildRow{card: b.levelCard(*cl, lv), cells: []string{markOn, label, fmt.Sprintf("%d (all of the d%d)", die, die)}})
 				continue
 			}
 			text, rolled := fmt.Sprintf("%d (average)", die/2+1), false
@@ -771,7 +775,7 @@ func hpRows(b *builder) []buildRow {
 				}
 				return b.commit()
 			}
-			out = append(out, buildRow{cells: []string{mark(rolled), label, text},
+			out = append(out, buildRow{card: b.levelCard(*cl, lv), cells: []string{mark(rolled), label, text},
 				keys: map[string]func() tea.Cmd{"x": func() tea.Cmd { return set(0) }},
 				pick: func() tea.Cmd {
 					b.c.prompt = &linePrompt{title: label + ": rolled on the d" + strconv.Itoa(die), help: "empty takes the average", then: func(s string) tea.Cmd {
@@ -1044,7 +1048,7 @@ func abilityRows(b *builder) []buildRow {
 				return b.commit()
 			}
 		}
-		r := buildRow{cells: cells, keys: map[string]func() tea.Cmd{
+		r := buildRow{cells: cells, card: func(w int) render.Doc { return b.c.env.Renderer.AbilityCard(b.sheet(), i, w) }, keys: map[string]func() tea.Cmd{
 			"h": side(-1), "left": side(-1), "l": side(1), "right": side(1),
 			"-": func() tea.Cmd { return set(cols[b.col][i] - 1) }, "+": func() tea.Cmd { return set(cols[b.col][i] + 1) },
 			"J": swap(1), "K": swap(-1),
@@ -1126,7 +1130,12 @@ func skillRows(b *builder) []buildRow {
 		} else if slices.Contains(from, k.Name) {
 			src = "class"
 		}
-		out = append(out, buildRow{cells: []string{[]string{markOff, markOn, markExpert}[lv], k.Name,
+		book := "XPHB"
+		if c.Rules == "2014" {
+			book = "PHB"
+		}
+		id, has := b.cat().Resolve(model.Ref{Kind: model.KindSkill, Name: k.Name, Source: book})
+		out = append(out, buildRow{id: id, has: has, cells: []string{[]string{markOff, markOn, markExpert}[lv], k.Name,
 			fmt.Sprintf("%s %+d", strings.ToUpper(character.Abilities[k.Ability]), b.sheet().Skills[i].Bonus), src},
 			pick: func() tea.Cmd {
 				switch {

@@ -121,7 +121,10 @@ func (s *Sheet) Granted(cat *catalog.Catalog, id catalog.EntityID) (Grant, bool)
 }
 
 // Todo is a choice still to make, and the builder's step for it.
-type Todo struct{ Step, Text string }
+type Todo struct {
+	Step, Text string
+	Short      string // for a list of them: "skills 0/2"
+}
 
 // facetOf is an entry's facet, by reference; nil when it isn't loaded.
 func facetOf(cat *catalog.Catalog, k model.Kind, s, facet string) []string {

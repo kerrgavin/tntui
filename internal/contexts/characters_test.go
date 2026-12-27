@@ -596,3 +596,67 @@ func TestBuilderHitDieAndLabels(t *testing.T) {
 		t.Errorf("to do: %s", todo)
 	}
 }
+
+// Species with many variants are one row that opens; a search finds them
+// all, and choosing one in the list goes on.
+func TestGroupedSpecies(t *testing.T) {
+	a, c := charApp(t, packsDir(t))
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '2024'\nclasses: [{class: Wizard|XPHB, level: 3}]\n")
+	typeKeys(a, ":edit", "enter")
+	b := c.build
+	group := -1
+	for i, r := range stepRows(b, "species") {
+		if r.cells[1] == "Dragonborn" {
+			group = i
+		}
+		if strings.Contains(r.cells[1], "Dragonborn (") || strings.Contains(r.cells[1], "Dragonborn;") {
+			t.Errorf("%q is listed by itself", r.cells[1])
+		}
+	}
+	if group < 0 || !strings.Contains(b.rows[group].cells[2], "kinds") {
+		t.Fatalf("no group: %+v", b.rows)
+	}
+	at := b.at
+	b.choices.Cursor = group
+	typeKeys(a, "2", "enter")
+	if b.sub == nil || b.at != at || len(b.rows) < 3 {
+		t.Fatalf("not opened: %+v", b.sub)
+	}
+	typeKeys(a, "j", "enter")
+	if c.entry.C.Species == "" || b.sub != nil || b.at == at {
+		t.Errorf("chose %q, step %d of %d", c.entry.C.Species, b.at, at)
+	}
+	if rows := stepRows(b, "species"); rows[b.choices.Cursor].cells[1] != "Dragonborn" || rows[b.choices.Cursor].cells[0] != markOn {
+		t.Errorf("back on %+v", rows[b.choices.Cursor].cells)
+	}
+	typeKeys(a, "/dragonborn", "enter")
+	if len(b.rows) < 3 {
+		t.Errorf("a search finds %d", len(b.rows))
+	}
+}
+
+// The card has something to say in the steps without entries of their own.
+func TestBuilderCards(t *testing.T) {
+	a, c := charApp(t, srdDir(t))
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '2024'\nclasses: [{class: Wizard|XPHB, level: 3}]\nabilities: {int: 16}\n")
+	typeKeys(a, ":edit", "enter")
+	for step, want := range map[string]string{"level": "Level 3:", "hp": "Level 3:", "abilities": "Saving throw", "skills": "Acrobatics"} {
+		stepRows(c.build, step)
+		if out := c.build.view("detail", 50, 20, false); !strings.Contains(out, want) {
+			t.Errorf("%s: %q", step, out)
+		}
+	}
+	for _, td := range c.sheet.Todo {
+		if td.Short == "" || len(td.Short) > len(td.Text)+4 {
+			t.Errorf("reminder %+v", td)
+		}
+	}
+}
+
+func TestKin(t *testing.T) {
+	for name, want := range map[string]string{"Dwarf": "Dwarf", "Dwarf (Hill)": "Dwarf", "Elf; Drow Lineage": "Elf", "Lamp Folk (Oil; Tall)": "Lamp Folk"} {
+		if got := kin(name); got != want {
+			t.Errorf("%s: %q, want %q", name, got, want)
+		}
+	}
+}

@@ -1013,6 +1013,11 @@ func (env *Env) card(id catalog.EntityID, w int) render.Doc {
 		if err = cat.Body(id, &b); err == nil {
 			return r.SpellCard(&b, row.Edition, w)
 		}
+	case model.KindSkill:
+		var b body.Rule
+		if err = cat.Body(id, &b); err == nil {
+			return r.RuleCard(&b, "skill", w)
+		}
 	case model.KindItem, model.KindBaseItem:
 		var b body.Item
 		if err = cat.Body(id, &b); err == nil {

@@ -22,6 +22,9 @@ character has already is listed first, even if it's from the other edition or a 
 | `f`, `-` `+`, `t`, `x` | Equipment: show only armor, weapons and so on; how many, attuned, remove. `Enter` equips |
 | `Esc`, `q` | Back to the steps, then the sheet |
 
+Species and backgrounds with three or more variants are one row (`Dragonborn  51 kinds ›`) that `Enter` opens; `/` searches
+them all.
+
 The Features step lists what the character's features let you pick: a cleric's Divine Order, weapons for Weapon Mastery, or which
 weapon a Hexblade's Hex Warrior is for. `n` passes over it when there's nothing to pick.
 

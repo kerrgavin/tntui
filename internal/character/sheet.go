@@ -904,75 +904,76 @@ type OptionChoice struct {
 // give. They're reminders: nothing is refused.
 func (s *Sheet) todo(cat *catalog.Catalog, classes []loadedClass) {
 	c := s.C
-	add := func(step, format string, args ...any) {
-		s.Todo = append(s.Todo, Todo{step, fmt.Sprintf(format, args...)})
+	add := func(step, short, format string, args ...any) {
+		s.Todo = append(s.Todo, Todo{Step: step, Text: fmt.Sprintf(format, args...), Short: short})
 	}
+	of := func(what string, have, want int) string { return fmt.Sprintf("%s %d/%d", what, have, want) }
 	if len(classes) == 0 {
-		add("class", "choose a class")
+		add("class", "a class", "choose a class")
 	}
 	for _, l := range classes {
 		if l.Subclass == "" && l.rules.SubclassLevel > 0 && l.Level >= l.rules.SubclassLevel {
-			add("subclass", "choose a %s subclass", RefName(l.Class.Class))
+			add("subclass", "a subclass", "choose a %s subclass", RefName(l.Class.Class))
 		}
 	}
 	if c.Species == "" {
-		add("species", "choose a species")
+		add("species", "a species", "choose a species")
 	}
 	if c.Background == "" {
-		add("background", "choose a background")
+		add("background", "a background", "choose a background")
 	}
 	if c.Abilities == (Scores{10, 10, 10, 10, 10, 10}) {
-		add("abilities", "set the ability scores")
+		add("abilities", "ability scores", "set the ability scores")
 	}
 	if c.Rules == "2024" && c.Background != "" && c.Origin.Total() < 3 {
-		add("abilities", "add the background's ability increases (%d of 3)", c.Origin.Total())
+		add("abilities", of("ability increases", c.Origin.Total(), 3), "add the background's ability increases (%d of 3)", c.Origin.Total())
 	}
 	for _, ch := range s.Choices {
 		if n := len(ch.Picked); n < ch.Count && ch.Assumed == "" && (ch.What != effect.Weapon || len(ch.From) > 1) {
-			add("features", "%s: %d of %d chosen", ch.Label(), n, ch.Count)
+			add("features", of(ch.Name, n, ch.Count), "%s: %d of %d chosen", ch.Label(), n, ch.Count)
 		} else if n > ch.Count {
-			add("features", "%s: %d chosen, %d more than its level gives", ch.Label(), n, n-ch.Count)
+			add("features", of(ch.Name, n, ch.Count), "%s: %d chosen, %d more than its level gives", ch.Label(), n, n-ch.Count)
 		}
 	}
 	if s.classSkills > 0 {
 		if b := s.SkillBudget(cat); b.Left() > 0 {
-			add("skills", "choose skills: %d of %d", b.Have, b.Want)
+			add("skills", of("skills", b.Have, b.Want), "choose skills: %d of %d", b.Have, b.Want)
 		}
 	}
 	if b := s.ExpertiseBudget(); b.Left() > 0 {
-		add("skills", "choose expertise: %d of %d", b.Have, b.Want)
+		add("skills", of("expertise", b.Have, b.Want), "choose expertise: %d of %d", b.Have, b.Want)
 	}
 	styles, origin, levels := s.FeatBudgets(cat)
 	if styles.Left() > 0 {
-		add("feats", "choose a fighting style feat")
+		add("feats", "a fighting style", "choose a fighting style feat")
 	}
 	if origin.Left() > 0 {
-		add("feats", "choose feats from its origin: %d of %d", origin.Have, origin.Want)
+		add("feats", of("origin feats", origin.Have, origin.Want), "choose feats from its origin: %d of %d", origin.Have, origin.Want)
 	}
 	if levels.Left() > 0 {
-		add("feats", "use ability score improvements (a feat, or +2 under Abilities): %d of %d", levels.Have, levels.Want)
+		add("feats", of("ability or feat", levels.Have, levels.Want), "use ability score improvements (a feat, or +2 under Abilities): %d of %d", levels.Have, levels.Want)
 	}
 	if n := len(c.Proficiencies.Languages); n < 3 && c.Rules == "2024" && c.Species != "" && !s.speciesSpeaks() {
-		add("details", "choose languages, Common and two more: %d of 3", n)
+		add("details", of("languages", n, 3), "choose languages, Common and two more: %d of 3", n)
 	}
 	for _, o := range c.OptionChoices(cat) {
 		if n := c.CountOptions(cat, o.Types); n < o.Known {
-			add("options", "%s: %d of %d chosen", o.Name, n, o.Known)
+			add("options", of(o.Name, n, o.Known), "%s: %d of %d chosen", o.Name, n, o.Known)
 		} else if n > o.Known {
-			add("options", "%s: %d chosen, %d more than its level gives", o.Name, n, n-o.Known)
+			add("options", of(o.Name, n, o.Known), "%s: %d chosen, %d more than its level gives", o.Name, n, n-o.Known)
 		}
 	}
 	if len(s.Casting) == 1 { // which class a spell is from isn't kept
 		ca := s.Casting[0]
 		cantrips, spells, arcana := s.SpellBudget(cat, ca)
 		if cantrips.Left() > 0 {
-			add("spells", "choose cantrips: %d of %d", cantrips.Have, cantrips.Want)
+			add("spells", of("cantrips", cantrips.Have, cantrips.Want), "choose cantrips: %d of %d", cantrips.Have, cantrips.Want)
 		}
 		if spells.Left() > 0 {
-			add("spells", "choose spells: %d of %d %s", spells.Have, spells.Want, ca.Label)
+			add("spells", of("spells", spells.Have, spells.Want), "choose spells: %d of %d %s", spells.Have, spells.Want, ca.Label)
 		}
 		for _, lv := range arcana {
-			add("spells", "choose a level %d spell (Mystic Arcanum)", lv)
+			add("spells", fmt.Sprintf("a level %d spell", lv), "choose a level %d spell (Mystic Arcanum)", lv)
 		}
 	}
 }
