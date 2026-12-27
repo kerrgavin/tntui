@@ -3,6 +3,7 @@ package contexts
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -678,5 +679,37 @@ func TestDawn(t *testing.T) {
 	typeKeys(a, "5", "enter")
 	if used() != 1 || c.prompt != nil {
 		t.Errorf("%d used, prompt %+v", used(), c.prompt)
+	}
+}
+
+// What a rest lets the player choose again is changed in the tracker, and
+// a rest leaves it as it is.
+func TestChangeChoice(t *testing.T) {
+	a, c := charApp(t, srdDir(t))
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '2024'\nclasses: [{class: Ranger|XPHB, subclass: Hunter|XPHB, level: 3}]\n")
+	typeKeys(a, "j", "enter")
+	at := func() string {
+		for i, r := range c.rows {
+			if strings.HasPrefix(r.label, "Hunter's Prey") {
+				c.play.Cursor = i
+				return r.label
+			}
+		}
+		return ""
+	}
+	if got := at(); got != "Hunter's Prey: not chosen" {
+		t.Fatalf("%q", got)
+	}
+	typeKeys(a, "enter")
+	if c.picker == nil || !slices.Equal(c.picker.names, []string{"Colossus Slayer", "Horde Breaker"}) {
+		t.Fatalf("picker %+v", c.picker)
+	}
+	typeKeys(a, "j", "enter")
+	if got := at(); c.picker != nil || got != "Hunter's Prey: Horde Breaker" {
+		t.Errorf("%q, picker %+v", got, c.picker)
+	}
+	typeKeys(a, "S", "enter", "enter", "k", "enter")
+	if got := at(); got != "Hunter's Prey: Colossus Slayer" {
+		t.Errorf("after a rest %q", got)
 	}
 }

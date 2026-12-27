@@ -268,6 +268,9 @@ func readBlock(name string, ns entries.Nodes) block {
 	var walk func(ns entries.Nodes)
 	walk = func(ns entries.Nodes) {
 		last := ""
+		if n, named := modelsIn(ns); n > 0 && len(b.options) == 0 {
+			b.options, b.count, ns = named, 1, ns[:n]
+		}
 		for _, n := range ns {
 			switch n := n.(type) {
 			case entries.Text:

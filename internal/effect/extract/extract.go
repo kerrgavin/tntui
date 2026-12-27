@@ -99,6 +99,7 @@ func Of(b any, hand Hand, given []effect.Effect) (out []effect.Effect, ok bool) 
 		r.feature(b.Name, b.Entries)
 	case *body.Feat:
 		r.feature(b.Name, b.Entries)
+		given = changing(text(b.Entries), given)
 	case *body.OptionalFeature:
 		r.feature(b.Name, b.Entries)
 	case *body.Species:
@@ -284,7 +285,7 @@ func (r *reader) block(b block, part string, when []string) {
 		if again, _ := readRestore(b.name, b.text); again != nil && slices.ContainsFunc(list, func(e effect.Effect) bool { return e.Use != nil && e.Use.Name == b.name }) {
 			list = append(slices.Clone(list), effect.Effect{Regain: again})
 		}
-		r.byHand(list, part, when)
+		r.byHand(changing(b.text, list), part, when)
 		if len(list) > 0 {
 			// The parts named in it are still their own: a paladin's two
 			// uses of Channel Divinity. Of their text only the cost is
@@ -311,7 +312,7 @@ func (r *reader) block(b block, part string, when []string) {
 		for _, o := range b.options {
 			names = append(names, o.Name)
 		}
-		add([]effect.Effect{{Choose: &effect.Choose{What: effect.Option, Count: count(b.count), From: names}}})
+		add(changing(b.text, []effect.Effect{{Choose: &effect.Choose{What: effect.Option, Count: count(b.count), From: names}}}))
 		for _, o := range b.options {
 			r.block(readBlock(o.Name, o.Children), o.Name, append(slices.Clone(when), effect.Chose(o.Name)))
 		}

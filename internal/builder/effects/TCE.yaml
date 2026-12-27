@@ -40,3 +40,5 @@ Druid/Symbiotic Entity:
   - spend: {name: Symbiotic Entity, from: Wild Shape}
   - when: [active Symbiotic Entity]
     attack: {weapons: [melee], dice: 1d6}
+Rogue/Whispers of the Dead:
+  - choose: {what: skill or tool, change: short rest}

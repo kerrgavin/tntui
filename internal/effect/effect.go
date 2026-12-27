@@ -103,6 +103,9 @@ type Choose struct {
 	// highest score it can reach (20 if not set).
 	Add int `json:"add,omitempty"`
 	Max int `json:"max,omitempty"`
+	// Change is the rest after which it can be changed, ResetShort (or a
+	// long one) or ResetLong; empty for a choice made for good.
+	Change string `json:"change,omitempty"`
 }
 
 // Attack changes attacks with the weapons it covers.
@@ -318,6 +321,9 @@ func (e Effect) Check() []Problem {
 			add("choose.what", "can't choose %q; it's one of %s", c.What, strings.Join(Kinds, ", "))
 		}
 		amount("choose.count", c.Count, false)
+		if c.Change != "" && c.Change != ResetShort && c.Change != ResetLong {
+			add("choose.change", "must be %q or %q", ResetShort, ResetLong)
+		}
 		switch c.What {
 		case Save, Score, ScoreSave:
 			in("choose.from", c.From, Abilities, "an ability (str … cha)")

@@ -65,6 +65,16 @@ effects:
   - {part: Snuffer, when: [chose Snuffer], grant: {armor: [Shields]}}
 ```
 
+A choice that a rest lets the player change says which: `change: short rest` (or a long one) or `change: long rest`. It stays as
+it is until they change it, in the tracker or the builder.
+
+```yaml
+effects:
+  - choose: {what: option, from: [Bright, Dim], change: long rest}
+  - when: [chose Bright]
+    bonus: {to: [Perception], add: 1}
+```
+
 **Giving back.** `regain` gives back `amount` (all, without one) of `what`: `spell slots`, `spell levels` (slots whose levels
 add up to it), `pact slots`, `exhaustion`, or a limited use by name. `level` is the highest slot it gives, `new: true` makes
 one beyond the usual, and `upto: true` means there are that many afterwards. It spends a use of its own `name`, if there is one,

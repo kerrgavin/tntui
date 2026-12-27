@@ -420,6 +420,52 @@ func (c *Characters) conditions() {
 	c.picker = p
 }
 
+// change opens a list to pick again in a choice that a rest lets the player
+// change.
+func (c *Characters) change(id string) {
+	find := func() *character.Choice {
+		i := slices.IndexFunc(c.sheet.Choices, func(ch *character.Choice) bool { return ch.ID == id })
+		if i < 0 {
+			return nil
+		}
+		return c.sheet.Choices[i]
+	}
+	ch := find()
+	if ch == nil {
+		return
+	}
+	p := &togglePicker{title: ch.Label(), single: ch.Count == 1}
+	if ch.Count > 1 {
+		p.title += fmt.Sprintf(" (%d)", ch.Count)
+	}
+	for _, r := range (&builder{c: c}).pickable(ch) {
+		if name := r.cells[1]; !slices.Contains(p.names, name) {
+			p.names = append(p.names, name)
+		}
+	}
+	for _, name := range ch.Picked { // of a book that isn't loaded
+		if !slices.Contains(p.names, name) {
+			p.names = append(p.names, name)
+		}
+	}
+	mark := func() {
+		p.on = make([]bool, len(p.names))
+		for i, name := range p.names {
+			p.on[i] = slices.Contains(c.entry.C.Choices[id], name)
+		}
+	}
+	mark()
+	p.cursor = max(slices.Index(p.on, true), 0)
+	p.toggle = func(i int) {
+		if ch := find(); ch != nil {
+			c.entry.C.Pick(ch, p.names[i])
+			c.save()
+		}
+		mark()
+	}
+	c.picker = p
+}
+
 func hasName(refs []string, name string) bool {
 	return slices.ContainsFunc(refs, func(s string) bool { return strings.EqualFold(character.RefName(s), name) })
 }
@@ -432,6 +478,7 @@ type playRow struct {
 	counter            int              // of the user's own counters, + 1
 	short              string           // why it can't be used now
 	regain             int              // of the sheet's Regains, + 1
+	choice             string           // the ID of one of its Choices, to change
 	pay                *character.Spend // a slot or hit die it takes
 }
 
@@ -546,6 +593,18 @@ func (c *Characters) playRows() {
 		}
 		regains(func(r character.Regain) bool { return r.Pool == i })
 	}
+	head = "Chosen until a rest"
+	for _, ch := range s.Choices {
+		if ch.Change == "" {
+			continue
+		}
+		picked := strings.Join(ch.Picked, ", ")
+		if picked == "" {
+			picked = "not chosen"
+		}
+		add(playRow{head: head, label: ch.Name + ": " + picked, choice: ch.ID})
+		head = ""
+	}
 	yes := map[bool]string{true: "yes", false: "no"}
 	add(playRow{head: "State", label: map[bool]string{true: "Inspiration", false: "Heroic Inspiration"}[s.Edition == model.EditionClassic],
 		value: yes[p.Inspiration], use: func(n int) { p.Inspiration = n > 0 && !p.Inspiration }})
@@ -613,6 +672,10 @@ func (c *Characters) playKey(k tea.KeyPressMsg) tea.Cmd {
 	case key.Matches(k, keys.Use) && r.pay != nil:
 		return c.askSlots(r.pay.Name, func() (string, string, error) { return c.sheet.PayAsk(*r.pay) },
 			func(answer string) error { return c.sheet.Pay(*r.pay, answer) })
+	case key.Matches(k, keys.Use) && r.choice != "":
+		c.change(r.choice)
+	case key.Matches(k, keys.Back) && r.choice != "":
+		return tui.Status("space changes it")
 	case key.Matches(k, keys.Back) && r.use == nil:
 		return tui.Status("change the numbers themselves to undo it")
 	case key.Matches(k, keys.Use):
@@ -932,6 +995,7 @@ type togglePicker struct {
 	refs   []string
 	on     []bool
 	cursor int
+	single bool // closes once one is picked
 	toggle func(i int)
 }
 
@@ -947,6 +1011,7 @@ func (p *togglePicker) key(k tea.KeyPressMsg) bool {
 	case k.String() == "space" || k.String() == "enter":
 		p.on[p.cursor] = !p.on[p.cursor]
 		p.toggle(p.cursor)
+		return p.single
 	}
 	return false
 }

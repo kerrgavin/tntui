@@ -569,6 +569,7 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
 | `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
 | `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].choose.change` | string |  | **Changed on.** The rest after which another can be chosen, in the tracker; empty for a choice made for good. One of: `short rest`, `long rest`. |
 | `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
 | `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
 | `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
@@ -657,6 +658,7 @@ Kinds: `feat`.
 | `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
 | `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
 | `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].choose.change` | string |  | **Changed on.** The rest after which another can be chosen, in the tracker; empty for a choice made for good. One of: `short rest`, `long rest`. |
 | `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
 | `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
 | `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
@@ -842,6 +844,7 @@ Kinds: `classfeature`.
 | `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
 | `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
 | `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].choose.change` | string |  | **Changed on.** The rest after which another can be chosen, in the tracker; empty for a choice made for good. One of: `short rest`, `long rest`. |
 | `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
 | `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
 | `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
@@ -924,6 +927,7 @@ Kinds: `subclassfeature`.
 | `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
 | `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
 | `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].choose.change` | string |  | **Changed on.** The rest after which another can be chosen, in the tracker; empty for a choice made for good. One of: `short rest`, `long rest`. |
 | `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
 | `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
 | `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
@@ -1039,6 +1043,7 @@ Kinds: `optionalfeature`.
 | `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
 | `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
 | `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].choose.change` | string |  | **Changed on.** The rest after which another can be chosen, in the tracker; empty for a choice made for good. One of: `short rest`, `long rest`. |
 | `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
 | `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
 | `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
@@ -1133,6 +1138,7 @@ Kinds: `species`.
 | `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
 | `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
 | `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].choose.change` | string |  | **Changed on.** The rest after which another can be chosen, in the tracker; empty for a choice made for good. One of: `short rest`, `long rest`. |
 | `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
 | `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
 | `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |
@@ -1219,6 +1225,7 @@ Kinds: `background`.
 | `effects[].choose.from` | []string |  | **From.** The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha. |
 | `effects[].choose.add` | int |  | **Increase.** For abilities: by how much; 1 if 0. 0–10. |
 | `effects[].choose.max` | int |  | **Up to.** For abilities: the highest score it can reach; 20 if 0. 0–30. |
+| `effects[].choose.change` | string |  | **Changed on.** The rest after which another can be chosen, in the tracker; empty for a choice made for good. One of: `short rest`, `long rest`. |
 | `effects[].attack` | object? |  | **Changes attacks.** What it does to attacks with some weapons. |
 | `effects[].attack.weapons` | []string |  | **Weapons.** What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon. |
 | `effects[].attack.pick` | bool |  | **One weapon.** It's for one such weapon, which the player picks. |

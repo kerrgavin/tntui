@@ -56,6 +56,9 @@ slot or a hit die is under those, and asks which level of slot. A rest turns off
 what's on. What gives something back is there too: `Space` on Arcane Recovery asks which slots, `Convert Spell Slot −slot`
 turns one into Sorcery Points, and `Use it again −slot, level 3+` pays to use a feature once more.
 
+**Chosen until a rest** lists what a rest lets you choose again: an armorer's armor model, a Wild Heart's aspect, a hunter's prey or
+the weapons for Weapon Mastery. `Space` opens the list. The choice stays through rests until you change it.
+
 Magic items with charges, or that work once a day, are among the limited uses while they're equipped (and attuned, if they need
 it), with the spells that take charges under them.
 

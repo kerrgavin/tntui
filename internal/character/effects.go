@@ -29,6 +29,8 @@ type Choice struct {
 	// Assumed is what's used while nothing is picked, as there's only one
 	// it could be.
 	Assumed string
+	// Change is the rest after which it can be changed; "" if it's for good.
+	Change string
 }
 
 // Label is the choice's name and what it's of, where the name alone doesn't
@@ -154,6 +156,7 @@ func (s *Sheet) take(x source, list []effect.Effect, seen map[string]bool, class
 			s.moreFeats += n
 		default:
 			ch := s.choice(x, c.What, n, c.From)
+			ch.Change = c.Change
 			for _, p := range ch.Picked {
 				picked[p] = c.What == effect.Option
 				var got effect.Effect

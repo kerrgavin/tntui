@@ -286,6 +286,7 @@ effects[].choose.count string omitempty
 effects[].choose.from []string omitempty
 effects[].choose.add int omitempty
 effects[].choose.max int omitempty
+effects[].choose.change string omitempty
 effects[].attack object? omitempty
 effects[].attack.weapons []string omitempty
 effects[].attack.pick bool omitempty
@@ -368,6 +369,7 @@ effects[].choose.count string omitempty
 effects[].choose.from []string omitempty
 effects[].choose.add int omitempty
 effects[].choose.max int omitempty
+effects[].choose.change string omitempty
 effects[].attack object? omitempty
 effects[].attack.weapons []string omitempty
 effects[].attack.pick bool omitempty
@@ -523,6 +525,7 @@ effects[].choose.count string omitempty
 effects[].choose.from []string omitempty
 effects[].choose.add int omitempty
 effects[].choose.max int omitempty
+effects[].choose.change string omitempty
 effects[].attack object? omitempty
 effects[].attack.weapons []string omitempty
 effects[].attack.pick bool omitempty
@@ -599,6 +602,7 @@ effects[].choose.count string omitempty
 effects[].choose.from []string omitempty
 effects[].choose.add int omitempty
 effects[].choose.max int omitempty
+effects[].choose.change string omitempty
 effects[].attack object? omitempty
 effects[].attack.weapons []string omitempty
 effects[].attack.pick bool omitempty
@@ -696,6 +700,7 @@ effects[].choose.count string omitempty
 effects[].choose.from []string omitempty
 effects[].choose.add int omitempty
 effects[].choose.max int omitempty
+effects[].choose.change string omitempty
 effects[].attack object? omitempty
 effects[].attack.weapons []string omitempty
 effects[].attack.pick bool omitempty
@@ -784,6 +789,7 @@ effects[].choose.count string omitempty
 effects[].choose.from []string omitempty
 effects[].choose.add int omitempty
 effects[].choose.max int omitempty
+effects[].choose.change string omitempty
 effects[].attack object? omitempty
 effects[].attack.weapons []string omitempty
 effects[].attack.pick bool omitempty
@@ -864,6 +870,7 @@ effects[].choose.count string omitempty
 effects[].choose.from []string omitempty
 effects[].choose.add int omitempty
 effects[].choose.max int omitempty
+effects[].choose.change string omitempty
 effects[].attack object? omitempty
 effects[].attack.weapons []string omitempty
 effects[].attack.pick bool omitempty

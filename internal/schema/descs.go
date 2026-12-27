@@ -564,6 +564,7 @@ func describeEffects() {
 		f("from", "From", "The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha."),
 		f("add", "Increase", "For abilities: by how much; 1 if 0.", rng(0, 10)),
 		f("max", "Up to", "For abilities: the highest score it can reach; 20 if 0.", rng(0, 30)),
+		f("change", "Changed on", "The rest after which another can be chosen, in the tracker; empty for a choice made for good.", enum(effect.ResetShort, effect.ResetLong)),
 	)
 	describe[effect.Attack](
 		f("weapons", "Weapons", "What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon."),
