@@ -40,7 +40,7 @@ func TestParseTable(t *testing.T) {
 		"A/B: [{choose: {what: option}}]":                     "needs the options",
 		"A/B: [{attack: {use: luck}}]":                        "isn't an ability",
 		"A/B: [{use: {name: X, reset: long rest}}]":           "use.max: required",
-		"A/B: [{use: {name: X, max: 1, reset: dawn}}]":        "isn't one of",
+		"A/B: [{use: {name: X, max: 1, reset: noon}}]":        "isn't one of",
 		"A/B: [{bonsu: {to: [ac], add: 1}}]":                  "bonsu",
 		"A/B: [{bonus: {to: [ac], add: lots}}]":               "can't read the amount",
 		"A/B: [{bonus: {to: [luck], add: 1}}]":                "isn't a number of the sheet",

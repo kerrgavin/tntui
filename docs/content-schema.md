@@ -590,7 +590,8 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
-| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`, `dawn`. |
+| `effects[].use.back` | string |  | **At dawn.** For dawn: how many come back, a number or dice such as 1d6 + 1; empty for all. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
 | `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
@@ -677,7 +678,8 @@ Kinds: `feat`.
 | `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
-| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`, `dawn`. |
+| `effects[].use.back` | string |  | **At dawn.** For dawn: how many come back, a number or dice such as 1d6 + 1; empty for all. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
 | `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
@@ -861,7 +863,8 @@ Kinds: `classfeature`.
 | `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
-| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`, `dawn`. |
+| `effects[].use.back` | string |  | **At dawn.** For dawn: how many come back, a number or dice such as 1d6 + 1; empty for all. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
 | `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
@@ -942,7 +945,8 @@ Kinds: `subclassfeature`.
 | `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
-| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`, `dawn`. |
+| `effects[].use.back` | string |  | **At dawn.** For dawn: how many come back, a number or dice such as 1d6 + 1; empty for all. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
 | `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
@@ -1056,7 +1060,8 @@ Kinds: `optionalfeature`.
 | `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
-| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`, `dawn`. |
+| `effects[].use.back` | string |  | **At dawn.** For dawn: how many come back, a number or dice such as 1d6 + 1; empty for all. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
 | `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
@@ -1149,7 +1154,8 @@ Kinds: `species`.
 | `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
-| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`, `dawn`. |
+| `effects[].use.back` | string |  | **At dawn.** For dawn: how many come back, a number or dice such as 1d6 + 1; empty for all. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
 | `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
@@ -1234,7 +1240,8 @@ Kinds: `background`.
 | `effects[].use` | object? |  | **Limited uses.** Something with a number of uses, tracked on the sheet. |
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
-| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`, `dawn`. |
+| `effects[].use.back` | string |  | **At dawn.** For dawn: how many come back, a number or dice such as 1d6 + 1; empty for all. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
 | `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |

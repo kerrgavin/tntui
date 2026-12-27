@@ -44,7 +44,7 @@ Each does one of these:
 | `bonus` | Adds `add` to each of `to`: `ac`, `hp`, `initiative`, `speed`, `saves`, `passive-perception`, `spell-dc`, `spell-attack`, `cantrips`, `checks` (every skill, and initiative), `untrained` (skills without proficiency), or a skill by name |
 | `ability` | Raises the scores in `of` by `add`, up to `max` (20), or makes them at least `set` |
 | `armorClass` | The armor class without armor. The best one counts |
-| `use` | Limited uses: `name`, `max` and `reset` (`short rest`, `long rest`, `one per short rest`, `never`) |
+| `use` | Limited uses: `name`, `max` and `reset` (`short rest`, `long rest`, `one per short rest`, `never`, or `dawn` for magic items). With `dawn`, `back` is how many come back (`1d6 + 1`, `3`); all without it |
 | `spend` | Something, by `name`, that takes `cost` (1) of the limited use named in `from`: `Ki Points`, `Superiority Dice`. Left out for a character without that use. `from` can also be `spell slot` (`cost` is its lowest level), `pact slot` or `hit die` |
 | `regain` | Slots or uses given back: see below |
 | `dice` | What a feature rolls: `name` and `roll` |
@@ -78,6 +78,16 @@ effects:
   - regain: {name: Lamplight, what: Lamplight, amount: 1, for: spell slot, cost: 3}
 ```
 
+**Charges** are a `use` with the item's name, and what takes some of them a `spend`. The tracker asks what the dice rolled at dawn.
+A second item of the same kind gets charges of its own.
+
+```yaml
+effects:
+  - use: {name: Wand of Lamps, max: 7, reset: dawn, back: 1d6 + 1}
+  - spend: {name: Light, from: Wand of Lamps}
+  - spend: {name: Daylight, from: Wand of Lamps, cost: 3}
+```
+
 **Switches.** `when: [active NAME]` makes NAME something the player turns on and off in the tracker, and the effect counts while
 it's on. Turning it on spends what a `spend` of the same name says, or else one of the limited use of that name. A rest turns
 everything off.
@@ -107,8 +117,8 @@ the same effects, not from more syntax here.
 ## Where the books' effects come from
 
 `tntui-pack build` works them out for each entry, from three places. For the same thing, a later one counts over an earlier:
-1. **The text.** Books put simple proficiencies, options, limited uses and their costs, extra damage, advantage and speeds alike, and what a feature can be used again for (`internal/effect/extract`).
-2. **5etools' own fields:** a feat's ability increase, a species' languages, an item's bonus.
+1. **The text.** Books put simple proficiencies, options, limited uses and their costs, an item's charges, extra damage, advantage and speeds alike, and what a feature can be used again for (`internal/effect/extract`).
+2. **5etools' own fields:** a feat's ability increase, a species' languages, an item's bonus, charges and spells.
 3. **Written by hand,** in [`internal/builder/effects`](../internal/builder/effects), a file for each book. A key is `Class/Feature`
    (a subclass's features go under its class), `Species/Trait`, `Feat/`, `Option/`, `Background/` or `Item/` and a name. These hold
    names and numbers only: **no book text may go in them.**

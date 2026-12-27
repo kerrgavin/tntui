@@ -46,7 +46,7 @@ type Characters struct {
 }
 
 // CharacterKeys are the characters context's own bindings.
-var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, Back, Short, Long, Conditions, Counter key.Binding }{
+var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, Back, Short, Long, Dawn, Conditions, Counter key.Binding }{
 	In:         key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "list → tracker; on the sheet, follow the link chosen with ]")),
 	Out:        key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back one pane")),
 	New:        key.NewBinding(key.WithKeys("n"), key.WithHelp("n", "new character (:new character)")),
@@ -59,6 +59,7 @@ var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, 
 	Back:       key.NewBinding(key.WithKeys("backspace", "left", "h")),
 	Short:      key.NewBinding(key.WithKeys("s"), key.WithHelp("s / S", "short rest / long rest")),
 	Long:       key.NewBinding(key.WithKeys("S")),
+	Dawn:       key.NewBinding(key.WithKeys("D"), key.WithHelp("D", "dawn: magic items get charges back (asked after a long rest)")),
 	Conditions: key.NewBinding(key.WithKeys("c"), key.WithHelp("c", "conditions")),
 	Counter:    key.NewBinding(key.WithKeys("a"), key.WithHelp("a / x", "in the tracker: add a counter of your own / remove it")),
 }
@@ -80,7 +81,7 @@ func (c *Characters) Keys() []key.Binding {
 		return builderKeys()
 	}
 	k := CharacterKeys
-	return []key.Binding{k.In, k.Out, k.New, k.Edit, k.Level, k.Damage, k.Temp, k.Use, k.Short, k.Conditions, k.Counter,
+	return []key.Binding{k.In, k.Out, k.New, k.Edit, k.Level, k.Damage, k.Temp, k.Use, k.Short, k.Dawn, k.Conditions, k.Counter,
 		tui.ListKeys.Up, tui.ListKeys.Down, tui.LinkKeys.Next, tui.LinkKeys.Follow}
 }
 
@@ -278,9 +279,16 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 	case key.Matches(k, keys.Long):
 		c.prompt = &linePrompt{title: "Long rest?", help: "enter rests · esc cancels", then: func(string) tea.Cmd {
 			c.sheet.LongRest()
-			return tea.Batch(c.save(), tui.Status(c.entry.C.Name+" finished a long rest"))
+			cmd := tea.Batch(c.save(), tui.Status(c.entry.C.Name+" finished a long rest"))
+			if len(c.sheet.AtDawn()) > 0 {
+				c.prompt = &linePrompt{title: "Is it past dawn?", help: "enter: magic items get charges back · esc: not yet (D later)",
+					then: func(string) tea.Cmd { return c.dawn() }}
+			}
+			return cmd
 		}}
 		return nil
+	case key.Matches(k, keys.Dawn):
+		return c.dawn()
 	case key.Matches(k, keys.Conditions):
 		c.conditions()
 		return nil
@@ -307,6 +315,48 @@ func (c *Characters) ask(title, help string, do func(n int)) {
 		do(n)
 		return c.save()
 	}}
+}
+
+// dawn gives magic items their charges back, asking what each one's dice
+// rolled.
+func (c *Characters) dawn() tea.Cmd {
+	var roll []string // by name: saving works the sheet out again
+	for _, i := range c.sheet.AtDawn() {
+		if _, dice := c.sheet.Uses[i].Average(); dice {
+			roll = append(roll, c.sheet.Uses[i].Name)
+		} else {
+			c.sheet.Refill(i, 0)
+		}
+	}
+	saved := c.save()
+	var ask func() tea.Cmd
+	ask = func() tea.Cmd {
+		if len(roll) == 0 {
+			return tui.Status("a new day: magic items have their charges back")
+		}
+		i := slices.IndexFunc(c.sheet.Uses, func(u character.Use) bool { return u.Name == roll[0] })
+		roll = roll[1:]
+		if i < 0 {
+			return ask()
+		}
+		u := c.sheet.Uses[i]
+		average, _ := u.Average()
+		c.prompt = &linePrompt{title: u.Name + ": rolled on " + u.Back,
+			help: fmt.Sprintf("the total · %d of %d left · enter alone takes the average, %d", u.Max-u.Used, u.Max, average),
+			then: func(s string) tea.Cmd {
+				n, err := average, error(nil)
+				if s != "" {
+					n, err = strconv.Atoi(s)
+				}
+				if err != nil || n < 0 || n > 999 {
+					return tui.Status("not a number: " + s)
+				}
+				c.sheet.Refill(i, n)
+				return tea.Batch(c.save(), ask())
+			}}
+		return nil
+	}
+	return tea.Batch(saved, ask())
 }
 
 // shortRest asks how many hit dice to spend, then what they rolled: dice
@@ -587,7 +637,7 @@ func (c *Characters) playKey(k tea.KeyPressMsg) tea.Cmd {
 // addCounter asks for a limited use of the user's own: "Breath weapon 3 long".
 func (c *Characters) addCounter() {
 	c.prompt = &linePrompt{title: "New counter: name, uses, and the rest it comes back on",
-		help: "e.g. Breath Weapon 3 long · or short, or never", then: func(s string) tea.Cmd {
+		help: "e.g. Breath Weapon 3 long · or short, dawn, or never", then: func(s string) tea.Cmd {
 			f := strings.Fields(s)
 			reset := character.ResetLong
 			if n := len(f); n > 0 {
@@ -596,6 +646,8 @@ func (c *Characters) addCounter() {
 				case "long":
 				case "short":
 					reset = character.ResetShort
+				case "dawn":
+					reset = character.ResetDawn
 				case "never":
 					reset = character.ResetNone
 				default:

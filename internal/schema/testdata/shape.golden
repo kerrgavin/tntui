@@ -308,6 +308,7 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].use.back string omitempty
 effects[].spend object? omitempty
 effects[].spend.name string
 effects[].spend.from string
@@ -389,6 +390,7 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].use.back string omitempty
 effects[].spend object? omitempty
 effects[].spend.name string
 effects[].spend.from string
@@ -543,6 +545,7 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].use.back string omitempty
 effects[].spend object? omitempty
 effects[].spend.name string
 effects[].spend.from string
@@ -618,6 +621,7 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].use.back string omitempty
 effects[].spend object? omitempty
 effects[].spend.name string
 effects[].spend.from string
@@ -714,6 +718,7 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].use.back string omitempty
 effects[].spend object? omitempty
 effects[].spend.name string
 effects[].spend.from string
@@ -801,6 +806,7 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].use.back string omitempty
 effects[].spend object? omitempty
 effects[].spend.name string
 effects[].spend.from string
@@ -880,6 +886,7 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].use.back string omitempty
 effects[].spend object? omitempty
 effects[].spend.name string
 effects[].spend.from string

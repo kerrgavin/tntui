@@ -478,3 +478,48 @@ func TestPay(t *testing.T) {
 		t.Errorf("%d hit dice left", s.HitDiceLeft())
 	}
 }
+
+// A wand's charges are spent by its spells and come back at dawn, not with a
+// rest; a second wand has its own.
+func TestCharges(t *testing.T) {
+	cat := load(t, "srd-packs")
+	c := New("x", "2024")
+	c.Classes = []Class{{Class: "Wizard|XPHB", Level: 5}}
+	wand := Item{Item: "Wand of Fireballs|XDMG", Equipped: true, Attuned: true}
+	c.Equipment = []Item{wand, wand, {Item: "Pearl of Power|XDMG", Equipped: true, Attuned: true}}
+	s := c.Compute(cat)
+	a, b, pearl := s.pool("Wand of Fireballs"), s.pool("Wand of Fireballs (2)"), s.pool("Pearl of Power")
+	if a < 0 || b < 0 || pearl < 0 {
+		t.Fatalf("uses %+v", s.Uses)
+	}
+	if u := s.Uses[a]; u.Max != 7 || u.Reset != ResetDawn || u.Back != "1d6+1" {
+		t.Errorf("%+v", u)
+	}
+	if n, ok := s.Uses[a].Average(); n != 4 || !ok {
+		t.Errorf("average %d, %v", n, ok)
+	}
+	pools := []int{}
+	for _, x := range s.Spends {
+		if x.Name == "Fireball" {
+			pools = append(pools, x.Pool)
+		}
+	}
+	if !slices.Equal(pools, []int{a, b}) {
+		t.Errorf("fireballs from %v", pools)
+	}
+	if !slices.ContainsFunc(s.Regains, func(r Regain) bool { return r.Name == "Pearl of Power" && r.Slots() && r.level == 3 && r.Own == pearl }) {
+		t.Errorf("regains %+v", s.Regains)
+	}
+	s.UseFeature(b, 6)
+	s.UseFeature(pearl, 1)
+	s.LongRest()
+	s = c.Compute(cat)
+	if got := s.AtDawn(); !slices.Equal(got, []int{b, pearl}) && !slices.Equal(got, []int{pearl, b}) {
+		t.Fatalf("at dawn %v of %+v", got, s.Uses)
+	}
+	s.Refill(b, 4)
+	s.Refill(pearl, 0)
+	if s = c.Compute(cat); s.Uses[b].Used != 2 || s.Uses[pearl].Used != 0 {
+		t.Errorf("after dawn %+v", s.Uses)
+	}
+}

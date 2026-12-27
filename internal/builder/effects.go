@@ -15,6 +15,7 @@ import (
 	"tntui/internal/effect"
 	"tntui/internal/effect/extract"
 	"tntui/internal/entries"
+	"tntui/internal/markup"
 	"tntui/internal/model"
 	"tntui/internal/textutil"
 )
@@ -602,6 +603,77 @@ func itemEffects(e *RawEntity, it *body.Item) []effect.Effect {
 	}
 	if d["stealth"] == true {
 		out = append(out, effect.Effect{Advantage: &effect.Advantage{On: []string{"Stealth"}, Disadvantage: true}})
+	}
+	return append(out, chargeEffects(d, it.Name, text)...)
+}
+
+// chargeEffects are an item's charges, what its spells take of them, and
+// those it casts so many times a day.
+func chargeEffects(d fields, name, text string) []effect.Effect {
+	var out []effect.Effect
+	use := func(u *effect.Use) { out = append(out, effect.Effect{Use: u}) }
+	resets := map[string]string{"dawn": effect.ResetDawn, "dusk": effect.ResetDawn, "midnight": effect.ResetDawn, "restLong": effect.ResetLong, "restShort": effect.ResetShort}
+	var charges *effect.Use
+	if n := fieldInt(d["charges"]); n > 0 {
+		charges = &effect.Use{Name: name, Max: effect.Number(n), Reset: effect.ResetNone}
+		if when, ok := d["recharge"].(string); ok && resets[when] != "" {
+			charges.Reset = resets[when]
+			if s, ok := d["rechargeAmount"].(string); ok && charges.Reset == effect.ResetDawn {
+				charges.Back = extract.Refill(markup.Plain(s), n)
+			} else if k := fieldInt(d["rechargeAmount"]); k > 0 && charges.Reset == effect.ResetDawn {
+				charges.Back = extract.Refill(strconv.Itoa(k), n)
+			}
+		} else if u := extract.Charges(name, text); u != nil {
+			charges = u
+		}
+		use(charges)
+	} else if _, rolled := d["charges"].(string); rolled {
+		out = append(out, effect.Effect{Note: "has a number of charges that's rolled: add a counter for them in the tracker"})
+	} else if charges = extract.Charges(name, text); charges != nil {
+		use(charges)
+	}
+	by := fieldMap(d["attachedSpells"])
+	names := func(v any) []string {
+		var l []string
+		for _, s := range fieldTexts(v) {
+			s, _, _ = strings.Cut(s, "|")
+			s, _, _ = strings.Cut(s, "#")
+			l = append(l, textutil.TitleCase(s))
+		}
+		return l
+	}
+	if charges != nil {
+		costs := fieldMap(by["charges"])
+		for _, k := range sortedKeys(costs) {
+			n, err := strconv.Atoi(k)
+			if err != nil || n < 1 {
+				continue // free
+			}
+			for _, s := range names(costs[k]) {
+				x := &effect.Spend{Name: s, From: name}
+				if n > 1 {
+					x.Cost = effect.Number(n)
+				}
+				out = append(out, effect.Effect{Spend: x})
+			}
+		}
+	}
+	for _, x := range []struct{ key, reset string }{{"daily", effect.ResetDawn}, {"rest", effect.ResetShort}, {"limited", effect.ResetNone}} {
+		times := fieldMap(by[x.key])
+		for _, k := range sortedKeys(times) {
+			num, each := strings.CutSuffix(k, "e")
+			n, err := strconv.Atoi(num)
+			l := names(times[k])
+			if err != nil || n < 1 || len(l) == 0 {
+				continue
+			}
+			if !each {
+				l = []string{strings.Join(l, " or ")}
+			}
+			for _, s := range l {
+				use(&effect.Use{Name: s + " (" + name + ")", Max: effect.Number(n), Reset: x.reset})
+			}
+		}
 	}
 	return out
 }

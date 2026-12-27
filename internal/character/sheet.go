@@ -134,6 +134,7 @@ const (
 	ResetLong  = effect.ResetLong
 	ResetOne   = effect.ResetOne
 	ResetNone  = effect.ResetNone
+	ResetDawn  = effect.ResetDawn
 )
 
 // Resets lists them.
@@ -145,6 +146,7 @@ type Use struct {
 	Max   int
 	Used  int
 	Reset string
+	Back  string // how many come back at dawn: "1d6+1", "3", or "" for all
 }
 
 // loadedClass is a class of the character with its bodies, where found.
@@ -441,6 +443,7 @@ var (
 // needs attuning does nothing until it is.
 func (s *Sheet) items(cat *catalog.Catalog) []gear {
 	var out []gear
+	same := map[model.Ref]int{}
 	for i, it := range s.C.Equipment {
 		if !it.Equipped {
 			continue
@@ -454,7 +457,11 @@ func (s *Sheet) items(cat *catalog.Catalog) []gear {
 			if it.Attuned || g.b.Attunement == "" || g.b.Attunement == "optional" {
 				x := source{group: "Item", name: it.Label(), from: it.Label(), ref: g.ref, level: s.Level, item: g.n,
 					armor: g.is("shield") || g.is("light armor") || g.is("medium armor") || g.is("heavy armor")}
-				s.take(x, s.effectsOf(g.ref, g.b), map[string]bool{}, nil)
+				list := s.effectsOf(g.ref, g.b)
+				if same[g.ref]++; same[g.ref] > 1 { // another wand has charges of its own
+					list = numbered(list, same[g.ref])
+				}
+				s.take(x, list, map[string]bool{}, nil)
 			} else {
 				s.Notes = append(s.Notes, it.Label()+" isn't attuned, so its magic isn't counted")
 			}
@@ -774,9 +781,9 @@ func (s *Sheet) uses(classes []loadedClass) {
 	if s.Edition == model.EditionOne {
 		rages = ResetOne
 	}
-	add := func(name string, n int, reset string) {
+	add := func(name string, n int, reset string, back ...string) {
 		if n > 0 && !slices.ContainsFunc(s.Uses, func(u Use) bool { return u.Name == name }) {
-			s.Uses = append(s.Uses, Use{Name: name, Max: n, Reset: reset})
+			s.Uses = append(s.Uses, Use{Name: name, Max: n, Reset: reset, Back: strings.Join(back, "")})
 		}
 	}
 	for _, l := range classes {
@@ -809,7 +816,11 @@ func (s *Sheet) uses(classes []loadedClass) {
 		}) {
 			continue
 		}
-		add(e.Use.Name, e.Use.Max.At(s.env(e.source)), e.Use.Reset)
+		back := string(e.Use.Back)
+		if _, err := strconv.Atoi(back); err != nil {
+			back = e.Use.Back.At(s.env(e.source))
+		}
+		add(e.Use.Name, e.Use.Max.At(s.env(e.source)), e.Use.Reset, back)
 	}
 	for _, ct := range s.C.Counters {
 		add(ct.Name, ct.Max, ct.Reset)

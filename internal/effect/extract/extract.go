@@ -121,6 +121,11 @@ func Of(b any, hand Hand, given []effect.Effect) (out []effect.Effect, ok bool) 
 		} else if given == nil {
 			r.out = item(b)
 		}
+		if len(r.written) == 0 {
+			r.out = append(r.out, itemUses(b, slices.ContainsFunc(given, func(e effect.Effect) bool {
+				return e.Use != nil && !strings.EqualFold(e.Use.Name, b.Name)
+			}))...)
+		}
 		// What does a dozen things, such as an artifact or a deck, isn't
 		// read: which of them holds isn't in the words around it.
 		if t := text(b.Entries) + text(b.AdditionalEntries); len(t) < 3500 {

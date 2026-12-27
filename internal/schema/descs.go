@@ -615,5 +615,6 @@ func describeEffects() {
 		f("name", "Name", "What it's called on the sheet.", req),
 		f("max", "Uses", amount, req),
 		f("reset", "Comes back", "When its uses come back.", req, enum(effect.Resets...)),
+		f("back", "At dawn", "For dawn: how many come back, a number or dice such as 1d6 + 1; empty for all."),
 	)
 }

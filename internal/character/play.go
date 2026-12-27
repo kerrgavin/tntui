@@ -173,8 +173,14 @@ func (s *Sheet) play() {
 				}
 				continue
 			}
-			if _, has := cost[strings.ToLower(x.Name)]; !has && sp.Pool >= 0 {
+			if sp.Pool < 0 {
+				continue
+			}
+			if _, has := cost[strings.ToLower(x.Name)]; !has {
 				cost[strings.ToLower(x.Name)] = sp
+			}
+			// Two wands can cast the same spell, each with its charges.
+			if !slices.ContainsFunc(spends, func(o Spend) bool { return strings.EqualFold(o.Name, sp.Name) && (o.Pool == sp.Pool || e.item == 0) }) {
 				spends = append(spends, sp)
 			}
 		}
@@ -295,7 +301,7 @@ func (s *Sheet) LongRest() {
 	p.Slots, p.PactSlots, p.Concentrating, p.Active = nil, 0, "", nil
 	p.Exhaustion = max(p.Exhaustion-1, 0)
 	for i, u := range s.Uses {
-		if u.Reset != ResetNone {
+		if u.Reset != ResetNone && u.Reset != ResetDawn {
 			s.UseFeature(i, -u.Max)
 		}
 	}

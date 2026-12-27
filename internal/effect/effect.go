@@ -145,6 +145,8 @@ type Use struct {
 	Name  string `json:"name"`
 	Max   Amount `json:"max"`
 	Reset string `json:"reset"`
+	// Back is how many come back at dawn, a number or dice; empty for all.
+	Back Roll `json:"back,omitempty"`
 }
 
 // Spend is something that takes Cost (1 if not set) of another entry's
@@ -182,10 +184,13 @@ const (
 	// long one.
 	ResetOne  = "one per short rest"
 	ResetNone = "never"
+	// ResetDawn is what magic items do: at dawn, whether or not anyone
+	// rested.
+	ResetDawn = "dawn"
 )
 
 // Resets lists them.
-var Resets = []string{ResetShort, ResetLong, ResetOne, ResetNone}
+var Resets = []string{ResetShort, ResetLong, ResetOne, ResetNone, ResetDawn}
 
 // Conditions are what When can ask for, besides "feature NAME" (the
 // character has it) and "chose NAME" (picked in an option choice of the
@@ -360,6 +365,12 @@ func (e Effect) Check() []Problem {
 		amount("use.max", u.Max, true)
 		if !slices.Contains(Resets, u.Reset) {
 			add("use.reset", "%q isn't one of %s", u.Reset, strings.Join(Resets, ", "))
+		}
+		if u.Back != "" && Amount(u.Back).Check() != nil && u.Back.Check() != nil {
+			add("use.back", "a number or dice, such as 1d6 + 1: not %q", u.Back)
+		}
+		if u.Back != "" && u.Reset != ResetDawn {
+			add("use.back", "only with reset: %s", ResetDawn)
 		}
 	}
 	e.checkSpendDice(add)

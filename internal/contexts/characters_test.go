@@ -660,3 +660,23 @@ func TestKin(t *testing.T) {
 		}
 	}
 }
+
+// A long rest asks about dawn, and dawn what a wand's dice rolled.
+func TestDawn(t *testing.T) {
+	a, c := charApp(t, srdDir(t))
+	const start = "format: tntui-character\nversion: 1\nname: Vex\nrules: '2024'\nclasses: [{class: Wizard|XPHB, level: 5}]\nequipment: [{item: Wand of Fireballs|XDMG, equipped: true, attuned: true}]\nplay: {used: {Wand of Fireballs: 6}}\n"
+	writeChar(t, c, "x.yaml", start)
+	used := func() int { return c.entry.C.Play.Uses["Wand of Fireballs"] }
+	typeKeys(a, "j", "S", "enter")
+	if c.prompt == nil || used() != 6 {
+		t.Fatalf("no question about dawn; %d used", used())
+	}
+	typeKeys(a, "esc", "D")
+	if c.prompt == nil || !strings.Contains(c.prompt.title, "1d6+1") {
+		t.Fatalf("prompt %+v", c.prompt)
+	}
+	typeKeys(a, "5", "enter")
+	if used() != 1 || c.prompt != nil {
+		t.Errorf("%d used, prompt %+v", used(), c.prompt)
+	}
+}
