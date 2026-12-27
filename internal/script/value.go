@@ -22,8 +22,9 @@ import (
 
 // Table is a Lua table a script passed to the app.
 type Table struct {
-	List   []any          // [1], [2], …
-	Fields map[string]any // the named ones
+	List    []any          // [1], [2], …
+	Fields  map[string]any // the named ones
+	Numbers map[int64]any  // other whole numbers: [5], without a [4]
 }
 
 // Object is something of the app's that scripts read and ask things of, such
@@ -31,11 +32,15 @@ type Table struct {
 // that c.armour doesn't go unnoticed, and setting one is an error too.
 type Object struct {
 	Name string // for messages: "c"
-	// Get returns a field, and whether there is one. It's asked each time.
-	Get func(field string) (any, bool)
+	// Get returns a field; it's asked each time. ErrNoField is for one it
+	// doesn't have.
+	Get func(field string) (any, error)
 	// Methods are called with a colon: c:bonus("ac", 1).
 	Methods map[string]Func
 }
+
+// ErrNoField is what an Object's Get returns for a field there isn't.
+var ErrNoField = errors.New("no such field")
 
 // Func is something of the app's that a script can call. Its error is the
 // script's, on the line of the call.
@@ -121,8 +126,12 @@ func (vm *VM) object(t *rt.Thread, o *Object) rt.Value {
 			return m, nil
 		}
 		if o.Get != nil {
-			if v, ok := o.Get(name); ok {
+			v, err := o.Get(name)
+			if err == nil {
 				return vm.toLua(t, v)
+			}
+			if err != ErrNoField {
+				return rt.NilValue, fmt.Errorf("%s.%s: %w", o.Name, short(name), err)
 			}
 		}
 		return rt.NilValue, fmt.Errorf("%s has no %q", o.Name, short(name))
@@ -204,24 +213,38 @@ func export(t *rt.Thread, v rt.Value, depth int, items *int) (any, error) {
 		return nil, fmt.Errorf("tables more than %d deep", maxDepth)
 	}
 	var out Table
-	n := table.Len()
-	if n > maxItems {
-		return nil, fmt.Errorf("more than %d values", maxItems)
-	}
-	for i := int64(1); i <= n; i++ {
-		x, err := export(t, table.Get(rt.IntValue(i)), depth+1, items)
+	// The list ends at the first gap. Lua's own length can be at any of them.
+	n := int64(0)
+	for {
+		v := table.Get(rt.IntValue(n + 1))
+		if v.IsNil() {
+			break
+		}
+		n++
+		x, err := export(t, v, depth+1, items)
 		if err != nil {
 			return nil, err
 		}
 		out.List = append(out.List, x)
 	}
 	for k, x, ok := table.Next(rt.NilValue); ok && !k.IsNil(); k, x, ok = table.Next(k) {
-		if i, isInt := k.TryInt(); isInt && i >= 1 && i <= n {
+		if i, isInt := k.TryInt(); isInt {
+			if i >= 1 && i <= n {
+				continue
+			}
+			y, err := export(t, x, depth+1, items)
+			if err != nil {
+				return nil, err
+			}
+			if out.Numbers == nil {
+				out.Numbers = map[int64]any{}
+			}
+			out.Numbers[i] = y
 			continue
 		}
 		name, isName := k.TryString()
 		if !isName {
-			return nil, errors.New("a table with keys that are neither names nor 1, 2, 3 …")
+			return nil, errors.New("a table with keys that are neither names nor whole numbers")
 		}
 		if err := checkString(name); err != nil {
 			return nil, err

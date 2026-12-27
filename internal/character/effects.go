@@ -64,6 +64,8 @@ type source struct {
 	// or a shield, whose bonus counts only when it's the one worn.
 	item  int
 	armor bool
+	nth   int // of the same item, from 1: another wand has charges of its own
+	at    int // its place among the scripts
 }
 
 func (s source) id() string { return s.group + "/" + s.name }
@@ -98,10 +100,22 @@ func (s *Sheet) effectsOf(r model.Ref, b any) []effect.Effect {
 	return extract.Effects(b)
 }
 
+// viaLua, set in tests, turns effects into scripts and uses those instead.
+// Entries will carry scripts themselves; until then this shows that the
+// two come to the same.
+var viaLua func([]effect.Effect) string
+
 // take adds an entry's effects, and the choices they offer. A feature
 // listed again at a higher level adds only what it gives or lets the
 // player choose: the rest grows with the level by itself.
 func (s *Sheet) take(x source, list []effect.Effect, seen map[string]bool, classes []loadedClass) {
+	if viaLua != nil {
+		s.takeScript(x, viaLua(list), classes)
+		return
+	}
+	if x.nth > 1 {
+		list = numbered(list, x.nth)
+	}
 	entry := x.name
 	var mine []string
 	picked := map[string]bool{}
@@ -134,68 +148,74 @@ func (s *Sheet) take(x source, list []effect.Effect, seen map[string]bool, class
 			}
 			continue
 		}
-		n := 1
-		if c.Count != "" {
-			n = c.Count.At(s.env(x))
-		}
-		switch c.What {
-		case effect.Skill:
-			from := c.From
-			if slices.Contains(from, effect.FromClass) {
-				from = nil
-				for _, l := range classes {
-					if RefName(l.Class.Class) == x.group {
-						from = l.rules.SkillFrom
-					}
-				}
-			}
-			s.MoreSkills = append(s.MoreSkills, SkillChoice{x.name, n, from})
-		case effect.Expertise:
-			s.MoreExpertise = append(s.MoreExpertise, SkillChoice{x.name, n, c.From})
-		case effect.Feat:
-			s.moreFeats += n
-		default:
-			ch := s.choice(x, c.What, n, c.From)
-			ch.Change = c.Change
-			for _, p := range ch.Picked {
-				picked[p] = c.What == effect.Option
-				var got effect.Effect
-				give := func(g effect.Grant) { got.Grant = &g }
-				raise := func() { got.Ability = &effect.Ability{Of: []string{p}, Add: max(c.Add, 1), Max: c.Max} }
-				switch c.What {
-				case effect.Tool:
-					give(effect.Grant{Tools: []string{p}})
-				case effect.Language:
-					give(effect.Grant{Languages: []string{p}})
-				case effect.Training:
-					give(effect.Grant{Weapons: []string{p}})
-				case effect.Resistance:
-					give(effect.Grant{Resist: []string{p}})
-				case effect.SkillTool:
-					if slices.Contains(effect.Skills, p) {
-						give(effect.Grant{Skills: []string{p}})
-					} else {
-						give(effect.Grant{Tools: []string{p}})
-					}
-				case effect.Save:
-					give(effect.Grant{Saves: []string{p}})
-				case effect.Score:
-					raise()
-				case effect.ScoreSave:
-					raise()
-					s.effects = append(s.effects, active{effect.Effect{Grant: &effect.Grant{Saves: []string{p}}}, x})
-				case effect.Mastery:
-					s.masteries = append(s.masteries, p)
-					continue
-				default:
-					continue
-				}
-				s.effects = append(s.effects, active{got, x})
-			}
-		}
+		s.offer(x, c, picked, classes)
 	}
 	for _, id := range mine {
 		seen[id] = true
+	}
+}
+
+// offer adds a choice, and what's picked for it does. An option picked is
+// added to picked.
+func (s *Sheet) offer(x source, c *effect.Choose, picked map[string]bool, classes []loadedClass) {
+	n := 1
+	if c.Count != "" {
+		n = c.Count.At(s.env(x))
+	}
+	switch c.What {
+	case effect.Skill:
+		from := c.From
+		if slices.Contains(from, effect.FromClass) {
+			from = nil
+			for _, l := range classes {
+				if RefName(l.Class.Class) == x.group {
+					from = l.rules.SkillFrom
+				}
+			}
+		}
+		s.MoreSkills = append(s.MoreSkills, SkillChoice{x.name, n, from})
+	case effect.Expertise:
+		s.MoreExpertise = append(s.MoreExpertise, SkillChoice{x.name, n, c.From})
+	case effect.Feat:
+		s.moreFeats += n
+	default:
+		ch := s.choice(x, c.What, n, c.From)
+		ch.Change = c.Change
+		for _, p := range ch.Picked {
+			picked[p] = c.What == effect.Option
+			var got effect.Effect
+			give := func(g effect.Grant) { got.Grant = &g }
+			raise := func() { got.Ability = &effect.Ability{Of: []string{p}, Add: max(c.Add, 1), Max: c.Max} }
+			switch c.What {
+			case effect.Tool:
+				give(effect.Grant{Tools: []string{p}})
+			case effect.Language:
+				give(effect.Grant{Languages: []string{p}})
+			case effect.Training:
+				give(effect.Grant{Weapons: []string{p}})
+			case effect.Resistance:
+				give(effect.Grant{Resist: []string{p}})
+			case effect.SkillTool:
+				if slices.Contains(effect.Skills, p) {
+					give(effect.Grant{Skills: []string{p}})
+				} else {
+					give(effect.Grant{Tools: []string{p}})
+				}
+			case effect.Save:
+				give(effect.Grant{Saves: []string{p}})
+			case effect.Score:
+				raise()
+			case effect.ScoreSave:
+				raise()
+				s.effects = append(s.effects, active{effect.Effect{Grant: &effect.Grant{Saves: []string{p}}}, x})
+			case effect.Mastery:
+				s.masteries = append(s.masteries, p)
+				continue
+			default:
+				continue
+			}
+			s.effects = append(s.effects, active{got, x})
+		}
 	}
 }
 

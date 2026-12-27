@@ -73,6 +73,8 @@ type Sheet struct {
 	MoreSkills, MoreExpertise []SkillChoice
 
 	effects     []active
+	scripts     []*scripted
+	engine      *engine
 	moreFeats   int      // that its species lets it take
 	old         []string // packs of books from before there were effects
 	worn        worn
@@ -177,6 +179,12 @@ func Lookup[T any](cat *catalog.Catalog, r model.Ref) (*T, bool) {
 func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
 	s := &Sheet{cat: cat, C: c, Edition: c.Edition(), Level: c.TotalLevel(), Report: c.Check(cat)}
 	s.PB = 2 + max(s.Level-1, 0)/4
+	s.engine = engines.Get().(*engine)
+	s.engine.vm.StartTurn()
+	defer func() {
+		engines.Put(s.engine)
+		s.engine, s.scripts = nil, nil // they're this call's
+	}()
 	s.scores()
 	var classes []loadedClass
 	for i, cl := range c.Classes {
@@ -201,8 +209,10 @@ func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
 	s.features(cat, classes)
 	s.gather(classes)
 	items := s.items(cat)
+	s.runScripts(hookScores)
 	s.scores() // with what raises them
 	s.worn = s.wearing(items)
+	s.runScripts(hookSheet)
 	s.proficiencies(classes)
 	s.hitPoints(classes)
 	s.armorClass(items)
@@ -458,12 +468,10 @@ func (s *Sheet) items(cat *catalog.Catalog) []gear {
 		if g.b != nil {
 			if it.Attuned || g.b.Attunement == "" || g.b.Attunement == "optional" {
 				x := source{group: "Item", name: it.Label(), from: it.Label(), ref: g.ref, level: s.Level, item: g.n,
+					nth:   same[g.ref] + 1,
 					armor: g.is("shield") || g.is("light armor") || g.is("medium armor") || g.is("heavy armor")}
-				list := s.effectsOf(g.ref, g.b)
-				if same[g.ref]++; same[g.ref] > 1 { // another wand has charges of its own
-					list = numbered(list, same[g.ref])
-				}
-				s.take(x, list, map[string]bool{}, nil)
+				same[g.ref]++
+				s.take(x, s.effectsOf(g.ref, g.b), map[string]bool{}, nil)
 			} else {
 				s.Notes = append(s.Notes, it.Label()+" isn't attuned, so its magic isn't counted")
 			}
@@ -572,7 +580,7 @@ func (s *Sheet) attacks(items []gear, classes []loadedClass) {
 				out = append(out, e)
 			}
 		}
-		return out
+		return append(out, s.attackScripts(g)...)
 	}
 	// add works out an attack: the best ability allowed, proficiency, and
 	// what's added to it.

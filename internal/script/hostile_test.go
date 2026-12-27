@@ -245,7 +245,12 @@ func FuzzScript(f *testing.F) {
 		if err != nil {
 			return
 		}
-		c := &Object{Name: "c", Get: func(n string) (any, bool) { return 5, n == "level" },
+		c := &Object{Name: "c", Get: func(n string) (any, error) {
+			if n != "level" {
+				return nil, ErrNoField
+			}
+			return 5, nil
+		},
 			Methods: map[string]Func{"bonus": func(a []any) (any, error) { return len(a), nil }}}
 		start := time.Now()
 		_, err = s.Call("character.sheet", []any{c})

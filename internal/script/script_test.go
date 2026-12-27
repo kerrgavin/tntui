@@ -34,6 +34,9 @@ func TestValues(t *testing.T) {
 			List:   []any{int64(1), int64(2)},
 			Fields: map[string]any{"name": "x", "in_": Table{List: []any{true}}},
 		}},
+		{`return {[5] = 1, [11] = 2}`, Table{Numbers: map[int64]any{5: int64(1), 11: int64(2)}}},
+		{`return {[1] = 1, [3] = 2, [5] = 3, [7] = 4, [9] = 5}`, Table{List: []any{int64(1)},
+			Numbers: map[int64]any{3: int64(2), 5: int64(3), 7: int64(4), 9: int64(5)}}},
 		{`return c`, Table{List: []any{"a", int64(2)}}},
 		{`local ok, e = pcall(function() error("no", 0) end) return e`, "no"},
 		{`local t = {3, 1, 2} table.sort(t) return table.concat(t, ",")`, "1,2,3"},
@@ -77,9 +80,12 @@ func TestObject(t *testing.T) {
 	var asked []any
 	c := &Object{
 		Name: "c",
-		Get: func(f string) (any, bool) {
+		Get: func(f string) (any, error) {
 			v, ok := map[string]any{"level": 5, "armor": nil, "scores": map[string]any{"str": 16}}[f]
-			return v, ok
+			if !ok {
+				return nil, ErrNoField
+			}
+			return v, nil
 		},
 		Methods: map[string]Func{"bonus": func(args []any) (any, error) {
 			if len(args) != 2 {
@@ -192,7 +198,7 @@ func BenchmarkCall(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	c := &Object{Name: "c", Get: func(string) (any, bool) { return nil, true },
+	c := &Object{Name: "c", Get: func(string) (any, error) { return nil, nil },
 		Methods: map[string]Func{"bonus": func([]any) (any, error) { return nil, nil }}}
 	args := []any{c}
 	for b.Loop() {
