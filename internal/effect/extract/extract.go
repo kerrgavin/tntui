@@ -233,6 +233,9 @@ func subjects(e effect.Effect) []string {
 	if e.Spend != nil {
 		out = append(out, "spend "+strings.ToLower(e.Spend.Name))
 	}
+	if e.Dice != nil {
+		out = append(out, "dice "+strings.ToLower(e.Dice.Name))
+	}
 	if e.Regain != nil {
 		out = append(out, "regain "+strings.ToLower(e.Regain.Name))
 	}
@@ -326,6 +329,9 @@ func (r *reader) block(b block, part string, when []string) {
 		if again != nil {
 			add([]effect.Effect{{Regain: again}})
 		}
+	}
+	if d := readDice(b.name, b.text); d != nil {
+		add([]effect.Effect{{Dice: d}})
 	}
 	if x := readSpend(b.name, spending); x != nil {
 		add([]effect.Effect{{Spend: x}})

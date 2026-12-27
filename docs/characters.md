@@ -47,7 +47,8 @@ In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip;
 | `Space` on something that's off | Turn it on: Rage, Bladesong. It spends a use, and the sheet's numbers change. `Space` again turns it off; `Backspace` also gives the use back |
 | `a` / `x` | In the tracker: add a counter of your own (`Breath Weapon 3 long`) / remove it |
 
-Under a limited use, the tracker lists what spends it, with the cost: `Flurry of Blows −1` under Focus Points. A rest turns off
+Under a limited use, the tracker lists what spends it, with the cost: `Flurry of Blows −1` under Focus Points. What takes a spell
+slot or a hit die is under those, and asks which level of slot. A rest turns off
 what's on. What gives something back is there too: `Space` on Arcane Recovery asks which slots, `Convert Spell Slot −slot`
 turns one into Sorcery Points, and `Use it again −slot, level 3+` pays to use a feature once more.
 

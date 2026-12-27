@@ -593,8 +593,8 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
-| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
-| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
+| `effects[].spend.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
@@ -680,8 +680,8 @@ Kinds: `feat`.
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
-| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
-| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
+| `effects[].spend.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
@@ -864,8 +864,8 @@ Kinds: `classfeature`.
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
-| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
-| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
+| `effects[].spend.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
@@ -945,8 +945,8 @@ Kinds: `subclassfeature`.
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
-| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
-| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
+| `effects[].spend.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
@@ -1059,8 +1059,8 @@ Kinds: `optionalfeature`.
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
-| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
-| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
+| `effects[].spend.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
@@ -1152,8 +1152,8 @@ Kinds: `species`.
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
-| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
-| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
+| `effects[].spend.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
@@ -1237,8 +1237,8 @@ Kinds: `background`.
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
 | `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
 | `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
-| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
-| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name; or spell slot, pact slot or hit die. |
+| `effects[].spend.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |

@@ -151,7 +151,7 @@ type Use struct {
 // uses: ki points, a superiority die, a Channel Divinity.
 type Spend struct {
 	Name string `json:"name"`
-	From string `json:"from"` // the Use's name, or the class table column's
+	From string `json:"from"` // the Use's name, or the class table column's; SpellSlot (Cost is its lowest level), PactSlot or HitDie
 	Cost Amount `json:"cost,omitempty"`
 }
 

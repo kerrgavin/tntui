@@ -533,7 +533,7 @@ func TestTrackerSwitch(t *testing.T) {
 		t.Fatalf("no row %s in %+v", label, c.rows)
 		return playRow{}
 	}
-	if r := at("Rage"); r.value != "off (−1 Rages)" {
+	if r := at("Rage"); r.value != "off −1" {
 		t.Errorf("off: %q", r.value)
 	}
 	c.playKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
@@ -579,5 +579,20 @@ func TestTrackerRegain(t *testing.T) {
 	c.prompt.then(c.prompt.text)
 	if p := onlyChar(t, c).Play; p.Slots[1] != 1 || p.Slots[2] != 0 || p.Uses["Arcane Recovery"] != 1 {
 		t.Errorf("after: %+v", p)
+	}
+}
+
+// A file without the hit die has its class's in the builder too, and a
+// choice says what it's of.
+func TestBuilderHitDieAndLabels(t *testing.T) {
+	a, c := charApp(t, srdDir(t))
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '2014'\nclasses: [{class: Paladin|PHB, level: 2}]\n"+
+		"species: Half-Elf|PHB\n")
+	typeKeys(a, ":edit", "enter")
+	if rows := hpRows(c.build); len(rows) != 2 || !strings.Contains(rows[0].cells[2]+rows[1].cells[2], "10 (all of the d10)") {
+		t.Errorf("hit points %+v", rows)
+	}
+	if todo := strings.Join(todoOf(c.build, "features"), "; "); !strings.Contains(todo, ", a language: 0 of 1") {
+		t.Errorf("to do: %s", todo)
 	}
 }

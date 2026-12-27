@@ -31,6 +31,17 @@ type Choice struct {
 	Assumed string
 }
 
+// Label is the choice's name and what it's of, where the name alone doesn't
+// say: "Bugbear, a language".
+func (ch *Choice) Label() string {
+	if of := map[string]string{effect.Language: "a language", effect.Tool: "a tool", effect.SkillTool: "a skill or tool",
+		effect.Save: "a saving throw", effect.Score: "an ability to increase", effect.ScoreSave: "an ability to increase",
+		effect.Resistance: "a damage type to resist", effect.Weapon: "which weapon", effect.Training: "a weapon to train with"}[ch.What]; of != "" {
+		return ch.Name + ", " + of
+	}
+	return ch.Name
+}
+
 // SkillChoice is a number of skills or expertise a feature adds.
 type SkillChoice struct {
 	Name  string

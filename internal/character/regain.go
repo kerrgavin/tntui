@@ -104,6 +104,32 @@ func (s *Sheet) slotsLeft(level int) int {
 	return n
 }
 
+// useAnySlot spends a slot of a level: a pact slot if there's no other.
+func (s *Sheet) useAnySlot(level int) {
+	if s.Slots[level-1]-s.C.Play.Slots[level] > 0 {
+		s.UseSlot(level, 1)
+	} else {
+		s.UsePact(1)
+	}
+}
+
+// askSlot asks which slot to spend, of level from or higher.
+func (s *Sheet) askSlot(from int) (question, guess string, err error) {
+	var have []string
+	for lv := max(from, 1); lv <= 9; lv++ {
+		if s.slotsLeft(lv) > 0 {
+			have = append(have, strconv.Itoa(lv))
+		}
+	}
+	switch len(have) {
+	case 0:
+		return "", "", errors.New("no spell slot left for it")
+	case 1:
+		return "", have[0], nil
+	}
+	return "Spend a slot of which level? (" + strings.Join(have, ", ") + ")", have[0], nil
+}
+
 // RegainAsk is what the player has to say first: which slots, with a guess.
 // The question is empty if there's nothing to ask, and err says why it
 // can't be done now.
@@ -122,19 +148,7 @@ func (s *Sheet) RegainAsk(i int) (question, guess string, err error) {
 	case r.r.For == effect.PactSlot && s.C.Play.PactSlots >= s.Pact:
 		return "", "", errors.New("no pact slot left")
 	case r.r.For == effect.SpellSlot:
-		var have []string
-		for lv := r.cost; lv <= 9; lv++ {
-			if s.slotsLeft(lv) > 0 {
-				have = append(have, strconv.Itoa(lv))
-			}
-		}
-		if len(have) == 0 {
-			return "", "", errors.New("no spell slot left for it")
-		}
-		if len(have) == 1 {
-			return "", have[0], nil
-		}
-		return "Spend a slot of which level? (" + strings.Join(have, ", ") + ")", have[0], nil
+		return s.askSlot(r.cost)
 	case !r.Slots():
 		return "", "", nil
 	}
@@ -251,11 +265,7 @@ func (s *Sheet) Regain(i int, levels string) error {
 		if len(picked) != 1 || picked[0] < r.cost || picked[0] > 9 || s.slotsLeft(picked[0]) < 1 {
 			return fmt.Errorf("one level of slot you have left, from %d", r.cost)
 		}
-		if lv := picked[0]; s.Slots[lv-1]-p.Slots[lv] > 0 {
-			s.UseSlot(lv, 1)
-		} else {
-			s.UsePact(1)
-		}
+		s.useAnySlot(picked[0])
 		if r.r.Amount == effect.SlotLevel {
 			n = min(picked[0], n)
 		}

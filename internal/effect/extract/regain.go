@@ -12,13 +12,16 @@ import (
 // 3+ spell slot to restore your use of it", "you can also restore your use
 // of it by expending one use of your Bardic Inspiration".
 const (
-	slotCost = `(?:(?:a|an|one) (?:level (\d)\+? |(\d)\w\w-level (?:or higher )?)?(pact magic )?spell slot(?: of (\d)\w\w level or higher)?)`
+	slotCost = `(?:(?:a|an|one) (?:level (\d)\+? |(\d)\w\w-level (?:or higher )?)?(pact magic |warlock )?spell slot(?: of (?:(\d)\w\w level or higher|any level))?)`
 	poolCost = `(?:(a|an|\d+|one|two|three|four|five|six|seven) (?:uses? of (?:your )?)?(` + poolNames + `))`
 	useBack  = `(?:restore|regain) (?:your use of (?:it|this)|(?:a|one) use of (?:it|the feature|this)|the use of (?:it|this)|uses\b)`
+	// useAgain ends "you can't do so again … unless you expend a spell slot".
+	useAgain = `(?: to (?:use|share|conjure|summon|create|do) (?:this feature|it|one|this)(?: again)?| on it)?(?: \(no action required\))?\.`
 )
 
 var restoreRes = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\b(?:expend|spend) (?:` + slotCost + `|` + poolCost + `)(?: for each use you want| \(no action required\))* to ` + useBack),
+	regexp.MustCompile(`(?i)\bagain (?:until|before) [^.]*?(?:unless you|or(?: until you)?) (?:expend|spend) (?:` + slotCost + `|` + poolCost + `)` + useAgain),
 	regexp.MustCompile(`(?i)\b` + useBack + `[^.]{0,20}? by (?:expending|spending) (?:` + slotCost + `|` + poolCost + `)`),
 }
 

@@ -35,21 +35,13 @@ func featureRows(b *builder) []buildRow {
 	c := b.ch()
 	var out []buildRow
 	for _, ch := range b.sheet().Choices {
-		head := ch.Name
+		head := ch.Label()
 		if ch.Level > 0 {
 			head += fmt.Sprintf(" (level %d)", ch.Level)
 		}
 		head += fmt.Sprintf(": %d of %d", len(ch.Picked), ch.Count)
-		switch ch.What {
-		case effect.Score, effect.ScoreSave:
-			head += ", an ability to increase"
-		case effect.Resistance:
-			head += ", a damage type to resist"
-		case effect.Weapon:
-			head += ", which weapon"
-			if len(ch.From) == 0 {
-				head += "? Equip one it can be"
-			}
+		if ch.What == effect.Weapon && len(ch.From) == 0 {
+			head += ". Equip one it can be"
 		}
 		var rows []buildRow
 		for _, r := range b.pickable(ch) {
@@ -59,6 +51,9 @@ func featureRows(b *builder) []buildRow {
 				val = character.Abilities[slices.Index(character.AbilityNames[:], name)]
 			}
 			r.cells[0] = mark(slices.Contains(ch.Picked, val))
+			if ch.What == effect.Language && r.cells[0] != markOn && slices.Contains(b.sheet().Languages, name) {
+				r.cells[2] = "known"
+			}
 			if ch.Assumed == name {
 				r.cells[0], r.cells[2] = markHalf, "used now"
 			}

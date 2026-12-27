@@ -45,7 +45,7 @@ Each does one of these:
 | `ability` | Raises the scores in `of` by `add`, up to `max` (20), or makes them at least `set` |
 | `armorClass` | The armor class without armor. The best one counts |
 | `use` | Limited uses: `name`, `max` and `reset` (`short rest`, `long rest`, `one per short rest`, `never`) |
-| `spend` | Something, by `name`, that takes `cost` (1) of the limited use named in `from`: `Ki Points`, `Superiority Dice`. Left out for a character without that use |
+| `spend` | Something, by `name`, that takes `cost` (1) of the limited use named in `from`: `Ki Points`, `Superiority Dice`. Left out for a character without that use. `from` can also be `spell slot` (`cost` is its lowest level), `pact slot` or `hit die` |
 | `regain` | Slots or uses given back: see below |
 | `dice` | What a feature rolls: `name` and `roll` |
 | `advantage` | Advantage `on` some d20 rolls: `saves`, `checks`, `attacks`, `initiative`, `death saves`, `str checks`, `wis saves`, or a skill. `only` says in words what limits it (`against being charmed`); `disadvantage: true` makes it that |
@@ -107,7 +107,7 @@ the same effects, not from more syntax here.
 ## Where the books' effects come from
 
 `tntui-pack build` works them out for each entry, from three places. For the same thing, a later one counts over an earlier:
-1. **The text.** Books put simple proficiencies, options, limited uses and their costs, advantage and speeds alike, and what a feature can be used again for (`internal/effect/extract`).
+1. **The text.** Books put simple proficiencies, options, limited uses and their costs, extra damage, advantage and speeds alike, and what a feature can be used again for (`internal/effect/extract`).
 2. **5etools' own fields:** a feat's ability increase, a species' languages, an item's bonus.
 3. **Written by hand,** in [`internal/builder/effects`](../internal/builder/effects), a file for each book. A key is `Class/Feature`
    (a subclass's features go under its class), `Species/Trait`, `Feat/`, `Option/`, `Background/` or `Item/` and a name. These hold

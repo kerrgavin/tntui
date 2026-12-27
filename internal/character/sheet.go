@@ -929,9 +929,9 @@ func (s *Sheet) todo(cat *catalog.Catalog, classes []loadedClass) {
 	}
 	for _, ch := range s.Choices {
 		if n := len(ch.Picked); n < ch.Count && ch.Assumed == "" && (ch.What != effect.Weapon || len(ch.From) > 1) {
-			add("features", "%s: %d of %d chosen", ch.Name, n, ch.Count)
+			add("features", "%s: %d of %d chosen", ch.Label(), n, ch.Count)
 		} else if n > ch.Count {
-			add("features", "%s: %d chosen, %d more than its level gives", ch.Name, n, n-ch.Count)
+			add("features", "%s: %d chosen, %d more than its level gives", ch.Label(), n, n-ch.Count)
 		}
 	}
 	if s.classSkills > 0 {

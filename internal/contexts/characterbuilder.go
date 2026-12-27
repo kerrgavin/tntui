@@ -743,6 +743,11 @@ func hpRows(b *builder) []buildRow {
 	for i := range c.Classes {
 		cl := &c.Classes[i]
 		die := cl.HitDie
+		if r, err := model.ParseRef(model.KindClass, cl.Class); die == 0 && err == nil { // a file that doesn't say
+			if cb, ok := character.Lookup[body.Class](b.cat(), r); ok {
+				die = cb.HitDie
+			}
+		}
 		if die == 0 {
 			die = 8
 		}

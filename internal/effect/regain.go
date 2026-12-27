@@ -33,6 +33,7 @@ const (
 	Exhaustion  = "exhaustion"
 	SpellSlot   = "spell slot"
 	PactSlot    = "pact slot"
+	HitDie      = "hit die"
 	Initiative  = "initiative"
 	// SlotLevel is the Amount that's the level of the slot spent.
 	SlotLevel Amount = "slot level"

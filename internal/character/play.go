@@ -1,7 +1,10 @@
 package character
 
 import (
+	"errors"
+	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"tntui/internal/effect"
@@ -74,11 +77,54 @@ func (s *Sheet) UseFeature(i, n int) {
 	}
 }
 
-// Spend is something that takes Cost of a limited use: Uses[Pool].
+// Spend is something that takes Cost of a limited use, Uses[Pool]; or, when
+// Pool is -1, what From says: a spell slot of level Cost or higher, a pact
+// slot or a hit die.
 type Spend struct {
 	Name string
 	Pool int
 	Cost int
+	From string
+}
+
+// Pay spends a slot or a hit die. answer is the level of the slot, as asked
+// by PayAsk.
+func (s *Sheet) Pay(x Spend, answer string) error {
+	if _, _, err := s.PayAsk(x); err != nil {
+		return err
+	}
+	switch x.From {
+	case effect.PactSlot:
+		s.UsePact(1)
+	case effect.HitDie:
+		best := -1
+		for i, h := range s.HitDice {
+			if h.Used < h.Max && (best < 0 || h.Faces > s.HitDice[best].Faces) {
+				best = i
+			}
+		}
+		s.UseHitDie(best, 1)
+	default:
+		lv, err := strconv.Atoi(strings.TrimSpace(answer))
+		if err != nil || lv < x.Cost || lv > 9 || s.slotsLeft(lv) < 1 {
+			return fmt.Errorf("one level of slot you have left, from %d", x.Cost)
+		}
+		s.useAnySlot(lv)
+	}
+	return nil
+}
+
+// PayAsk is which slot to spend, as RegainAsk has it.
+func (s *Sheet) PayAsk(x Spend) (question, guess string, err error) {
+	switch {
+	case x.From == effect.PactSlot && s.C.Play.PactSlots >= s.Pact:
+		return "", "", errors.New("no pact slot left")
+	case x.From == effect.HitDie && s.HitDiceLeft() == 0:
+		return "", "", errors.New("no hit dice left")
+	case x.From == effect.SpellSlot:
+		return s.askSlot(x.Cost)
+	}
+	return "", "", nil
 }
 
 // Switch is something the player turns on for a while, such as Rage, and
@@ -115,6 +161,17 @@ func (s *Sheet) play() {
 			sp := Spend{Name: x.Name, Pool: s.pool(x.From), Cost: 1}
 			if x.Cost != "" {
 				sp.Cost = max(x.Cost.At(s.env(e.source)), 0)
+			}
+			switch x.From {
+			case effect.SpellSlot, effect.PactSlot, effect.HitDie:
+				if x.From == effect.PactSlot && s.Pact == 0 || x.From == effect.SpellSlot && s.Pact == 0 && s.Slots[0] == 0 {
+					continue
+				}
+				sp.Pool, sp.From = -1, x.From
+				if !slices.ContainsFunc(spends, func(o Spend) bool { return strings.EqualFold(o.Name, sp.Name) }) {
+					spends = append(spends, sp)
+				}
+				continue
 			}
 			if _, has := cost[strings.ToLower(x.Name)]; !has && sp.Pool >= 0 {
 				cost[strings.ToLower(x.Name)] = sp

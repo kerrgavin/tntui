@@ -587,8 +587,8 @@ func describeEffects() {
 	)
 	describe[effect.Spend](
 		f("name", "Name", "What it's called on the sheet. The same name as in active NAME: switching it on spends them.", req),
-		f("from", "Spends", "The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity.", req),
-		f("cost", "How many", "1 if empty. "+amount),
+		f("from", "Spends", "The limited use it takes from, by name; or spell slot, pact slot or hit die.", req),
+		f("cost", "Cost", "How many it takes, 1 if empty; for a spell slot, the lowest level. "+amount),
 	)
 	describe[effect.Advantage](
 		f("on", "On", "The rolls: checks is every ability check, str checks those with Strength, or a skill.", req, enum(append(append([]string{}, effect.Rolls...), effect.Skills...)...)),

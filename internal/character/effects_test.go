@@ -446,3 +446,35 @@ func TestRegain(t *testing.T) {
 		t.Errorf("exhaustion %d after a rest", c.Play.Exhaustion)
 	}
 }
+
+// Costs paid with a slot, and with a hit die.
+func TestPay(t *testing.T) {
+	cat := load(t, "srd-packs")
+	c := New("x", "2014")
+	c.Classes = []Class{{Class: "Paladin|PHB", Level: 5}}
+	s := c.Compute(cat)
+	i := slices.IndexFunc(s.Spends, func(x Spend) bool { return x.Name == "Divine Smite" })
+	if i < 0 {
+		t.Fatalf("spends %+v", s.Spends)
+	}
+	x := s.Spends[i]
+	if q, guess, err := s.PayAsk(x); q == "" || guess != "1" || err != nil {
+		t.Errorf("%q, %q, %v", q, guess, err)
+	}
+	if s.Pay(x, "3") == nil || s.Pay(x, "") == nil {
+		t.Error("paid with a slot that isn't there")
+	}
+	if err := s.Pay(x, "2"); err != nil || c.Play.Slots[2] != 1 {
+		t.Errorf("%v, %+v", err, c.Play)
+	}
+	die := Spend{Name: "Lamp", Pool: -1, From: effect.HitDie}
+	for range 5 {
+		if err := s.Pay(die, ""); err != nil {
+			t.Error(err)
+		}
+		s = c.Compute(cat)
+	}
+	if s.HitDiceLeft() != 0 || s.Pay(die, "") == nil {
+		t.Errorf("%d hit dice left", s.HitDiceLeft())
+	}
+}

@@ -16,6 +16,7 @@ import (
 	"tntui/internal/body"
 	"tntui/internal/catalog"
 	"tntui/internal/character"
+	"tntui/internal/effect"
 	"tntui/internal/model"
 	"tntui/internal/render"
 	"tntui/internal/tui"
@@ -376,11 +377,12 @@ func hasName(refs []string, name string) bool {
 // playRow is a line of the tracker.
 type playRow struct {
 	head, label, value string
-	use                func(n int) // uses n, or gives back
-	text               bool        // asks for text rather than counting
-	counter            int         // of the user's own counters, + 1
-	short              string      // why it can't be used now
-	regain             int         // of the sheet's Regains, + 1
+	use                func(n int)      // uses n, or gives back
+	text               bool             // asks for text rather than counting
+	counter            int              // of the user's own counters, + 1
+	short              string           // why it can't be used now
+	regain             int              // of the sheet's Regains, + 1
+	pay                *character.Spend // a slot or hit die it takes
 }
 
 // playRows lists what the character can use up.
@@ -410,6 +412,21 @@ func (c *Characters) playRows() {
 	for i, h := range s.HitDice {
 		add(playRow{label: "Hit dice (" + h.Key() + ")", value: render.SlotBoxes(h.Max, h.Used), use: func(n int) { s.UseHitDie(i, n) }})
 	}
+	pays := func(from ...string) {
+		for i, x := range s.Spends {
+			if x.Pool < 0 && slices.Contains(from, x.From) {
+				value := "−slot"
+				switch {
+				case x.From != effect.SpellSlot:
+					value = "−1"
+				case x.Cost > 1:
+					value += fmt.Sprintf(", level %d+", x.Cost)
+				}
+				add(playRow{label: "  " + x.Name, value: value, pay: &s.Spends[i]})
+			}
+		}
+	}
+	pays(effect.HitDie)
 	head := "Spell slots"
 	for lv := 1; lv <= 9; lv++ {
 		if n := s.Slots[lv-1]; n > 0 || p.Slots[lv] < 0 {
@@ -432,6 +449,7 @@ func (c *Characters) playRows() {
 			add(row)
 		}
 	}
+	pays(effect.SpellSlot, effect.PactSlot)
 	regains(func(r character.Regain) bool { return r.Pool < 0 })
 	short := func(pool, cost int) string {
 		if s.Enough(pool, cost) {
@@ -446,7 +464,7 @@ func (c *Characters) playRows() {
 			r.value = "on"
 		} else {
 			if r.short = short(w.Pool, w.Cost); w.Pool >= 0 {
-				r.value += fmt.Sprintf(" (−%d %s)", w.Cost, s.Uses[w.Pool].Name)
+				r.value += fmt.Sprintf(" −%d", w.Cost)
 			}
 		}
 		add(r)
@@ -494,15 +512,15 @@ func (c *Characters) playRows() {
 	c.play.Cursor = max(min(c.play.Cursor, len(c.rows)-1), 0)
 }
 
-// regain gets back slots or uses, asking which first if there's a choice.
-func (c *Characters) regain(i int) tea.Cmd {
-	s := c.sheet
-	question, guess, err := s.RegainAsk(i)
+// askSlots does something with slots or uses, asking which first if there's a
+// choice.
+func (c *Characters) askSlots(name string, what func() (question, guess string, err error), then func(answer string) error) tea.Cmd {
+	question, guess, err := what()
 	if err != nil {
 		return tui.Status(err.Error())
 	}
 	do := func(answer string) tea.Cmd {
-		if err := s.Regain(i, answer); err != nil {
+		if err := then(answer); err != nil {
 			return tui.Status(err.Error())
 		}
 		return c.save()
@@ -510,7 +528,7 @@ func (c *Characters) regain(i int) tea.Cmd {
 	if question == "" {
 		return do(guess)
 	}
-	c.prompt = &linePrompt{title: s.Regains[i].Name, help: question, text: guess, then: do}
+	c.prompt = &linePrompt{title: name, help: question, text: guess, then: do}
 	return nil
 }
 
@@ -539,7 +557,12 @@ func (c *Characters) playKey(k tea.KeyPressMsg) tea.Cmd {
 	case key.Matches(k, keys.Use) && r.short != "":
 		return tui.Status(r.short)
 	case key.Matches(k, keys.Use) && r.regain > 0:
-		return c.regain(r.regain - 1)
+		i := r.regain - 1
+		return c.askSlots(c.sheet.Regains[i].Name, func() (string, string, error) { return c.sheet.RegainAsk(i) },
+			func(answer string) error { return c.sheet.Regain(i, answer) })
+	case key.Matches(k, keys.Use) && r.pay != nil:
+		return c.askSlots(r.pay.Name, func() (string, string, error) { return c.sheet.PayAsk(*r.pay) },
+			func(answer string) error { return c.sheet.Pay(*r.pay, answer) })
 	case key.Matches(k, keys.Back) && r.use == nil:
 		return tui.Status("change the numbers themselves to undo it")
 	case key.Matches(k, keys.Use):

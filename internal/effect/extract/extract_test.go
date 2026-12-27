@@ -231,3 +231,46 @@ func TestReadRestore(t *testing.T) {
 		}
 	}
 }
+
+// Slots, hit dice and extra damage, in made-up features.
+func TestReadCostsAndDice(t *testing.T) {
+	for text, want := range map[string]string{
+		"When you hit a creature, you can expend one spell slot to dazzle it.":              "spell slot ",
+		"As an action, you can expend a level 3+ spell slot to light the town.":             "spell slot 3",
+		"Once per turn, you can expend a Pact Magic spell slot to flare.":                   "pact slot ",
+		"You can cast Light without expending a spell slot.":                                "",
+		"When you cast a spell using a spell slot, you can brighten the lamp.":              "",
+		"As a bonus action, you can expend one of your Hit Point Dice and roll it.":         "hit die ",
+		"When you fail, you can expend a use of your Second Wind to keep the lamp from it.": "Second Wind ",
+	} {
+		got := ""
+		if x := readSpend("Lamp", text); x != nil {
+			got = x.From + " " + string(x.Cost)
+		}
+		if got != want {
+			t.Errorf("%s: %q, want %q", text, got, want)
+		}
+	}
+	for text, want := range map[string]string{
+		"When you hit, the target takes an extra 1d6 fire damage.":                                                    "1d6",
+		"You can deal an extra 1d8 damage. When you reach 14th level, the extra damage increases to 2d8.":             "1d8 then 2d8 at 14",
+		"You deal an extra 2d6 fire damage. The damage increases, to 3d6 at 5th level and 5d6 at 10th level.":         "2d6 then 3d6 at 5 then 5d6 at 10",
+		"The beast's bite deals an extra 1d6 damage when you ask.":                                                    "",
+		"You hurl oil. The target takes an extra 1d10 damage for each additional ki point.":                           "",
+		"Choose what you add. The target takes an extra 1d6 cold damage. The target takes an extra 1d10 fire damage.": "",
+	} {
+		got := ""
+		if x := readDice("Lamp", text); x != nil {
+			got = string(x.Roll)
+			if err := x.Roll.Check(); err != nil {
+				t.Error(err)
+			}
+		}
+		if got != want {
+			t.Errorf("%s: %q, want %q", text, got, want)
+		}
+	}
+	if r, _ := readRestore("Lamp", "You can't light it again until you finish a long rest, unless you expend a spell slot of 2nd level or higher to use this feature again."); r == nil || r.For != effect.SpellSlot || r.Cost != "2" {
+		t.Errorf("again: %+v", r)
+	}
+}
