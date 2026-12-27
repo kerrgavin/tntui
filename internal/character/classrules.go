@@ -1,6 +1,7 @@
 package character
 
 import (
+	"fmt"
 	"regexp"
 	"slices"
 	"strconv"
@@ -112,14 +113,21 @@ func weaponProficient(lines []string, it *body.Item) bool {
 		}
 		if at := strings.Index(l, "martial"); at >= 0 && is("martial weapon") {
 			rest := l[at:]
+			if strings.Contains(l, "melee") && !is("melee weapon") || strings.Contains(l, "ranged") && !is("ranged weapon") {
+				continue
+			}
 			if !strings.Contains(rest, "propert") {
 				return true
 			}
-			for _, p := range []string{"finesse", "light", "heavy", "reach", "thrown", "versatile"} {
-				if strings.Contains(rest, p) && hasProperty(props, p) {
-					return true
-				}
+			without := strings.Contains(rest, "don't have")
+			any := false
+			for _, p := range []string{"finesse", "light", "heavy", "reach", "thrown", "versatile", "two-handed"} {
+				any = any || strings.Contains(rest, p) && hasProperty(props, p)
 			}
+			if any != without {
+				return true
+			}
+			continue
 		}
 		for _, one := range strings.FieldsFunc(l, func(r rune) bool { return r == ',' || r == ';' }) {
 			one = strings.TrimPrefix(strings.TrimSpace(one), "and ")
@@ -164,9 +172,11 @@ func columnInt(groups []body.ClassTableGroup, level int, names ...string) int {
 	if f == nil {
 		return 0
 	}
-	n, _ := strconv.Atoi(strings.TrimSpace(f(level)))
+	n, _ := strconv.Atoi(numberRe.FindString(f(level)))
 	return n
 }
+
+var numberRe = regexp.MustCompile(`\d+`)
 
 // nodeText is the plain text of a node and those under it.
 func nodeText(n entries.Node) string {
@@ -177,6 +187,8 @@ func nodeText(n entries.Node) string {
 				b.WriteByte(' ')
 			}
 			b.WriteString(markup.Plain(string(t)))
+		} else if t, ok := n.(entries.Bonus); ok { // "+10 ft." in a class table
+			fmt.Fprintf(&b, "%+d", t.Value)
 		}
 		return true
 	})

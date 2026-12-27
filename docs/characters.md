@@ -22,6 +22,9 @@ character has already is listed first, even if it's from the other edition or a 
 | `f`, `-` `+`, `t`, `x` | Equipment: show only armor, weapons and so on; how many, attuned, remove. `Enter` equips |
 | `Esc`, `q` | Back to the steps, then the sheet |
 
+The Features step lists what the character's features let you pick: a cleric's Divine Order, weapons for Weapon Mastery, or which
+weapon a Hexblade's Hex Warrior is for. `n` passes over it when there's nothing to pick.
+
 In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip; on a proficiency it lists what there is to choose.
 
 - **Every choice is saved when you make it.** There's no save key. Opening the builder on an existing character, or levelling
@@ -48,12 +51,15 @@ On the sheet, spells, features, feats and items are links: `]` then `Enter` open
 ## What's worked out, and what isn't
 
 Hit points, armor class, saves, skills, attacks, spell slots, save DCs and most classes' limited uses are worked out for you.
-Books describe most other effects in words only, so these need you:
+Attacks show how: `+5 to hit (Str +3, proficiency +2)`. Proficiencies from classes, subclasses, feats and options are read from
+their wording, and [effects](effects.md) cover what can't be. Where a feature gives a proficiency tntui can't work out, the
+sheet's Notes name it.
+
+These still need you:
 - **Other bonuses** from feats, features and items. The Details step has a line for each number: `+1` adds to it, `15` replaces it.
-  Counted already: Defense, Archery, Tough, Alert, Dwarven Toughness, Unarmored Defense, Draconic Resilience, magic weapons,
-  armor and shields, and items that give a bonus to AC and saving throws.
+  Counted already: what's in [the table of effects](../internal/effect/official.yaml), magic weapons, armor and shields, and
+  items that give a bonus to AC and saving throws. Bonuses that only last a while, such as Rage's, aren't.
 - **Ability increases** from feats and levels go in the Levels column of the Abilities step.
-- **Proficiencies from a subclass or feat** go in the Details step. A species' own are read from its traits.
 - **Subclass spells** are added, except where the subclass offers several lists (Circle of the Land).
 - **Starting equipment** isn't added; the class's and background's cards list it.
 - **Multiclassing** isn't in the builder yet. The file holds several classes, and the sheet adds them up.

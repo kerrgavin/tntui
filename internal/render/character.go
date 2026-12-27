@@ -152,7 +152,7 @@ func (r *Renderer) CharacterSheet(s *character.Sheet, spells []SheetSpell, width
 		if a.Ref == nil {
 			segs[0].Style = Bold
 		}
-		segs = append(segs, Seg{Text: "  "}, Seg{Text: signedInt(a.Hit), Style: Dice | Check}, Seg{Text: " to hit, "}, Seg{Text: a.Damage, Style: Dice})
+		segs = append(segs, Seg{Text: "  "}, Seg{Text: signedInt(a.Hit), Style: Dice | Check}, Seg{Text: " to hit "}, Seg{Text: "(" + a.Why + ")", Style: Dim}, Seg{Text: ", "}, Seg{Text: a.Damage, Style: Dice})
 		if a.Note != "" {
 			segs = append(segs, Seg{Text: " · " + a.Note, Style: Dim})
 		}

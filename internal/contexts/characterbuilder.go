@@ -120,6 +120,16 @@ func (b *builder) goTo(i int) {
 	}
 }
 
+// next goes to the next step, or back, past Features when there are none to
+// pick.
+func (b *builder) next(d int) {
+	to := b.at + d
+	if to > 0 && to < len(buildSteps) && buildSteps[to].key == "features" && len(b.sheet().Choices)+len(b.sheet().Unused()) == 0 {
+		to += d
+	}
+	b.goTo(to)
+}
+
 const (
 	markOn     = "●"
 	markOff    = " "
@@ -217,10 +227,10 @@ func (b *builder) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 	s := k.String()
 	switch s {
 	case "n":
-		b.goTo(b.at + 1)
+		b.next(1)
 		return tui.FocusPane("choices")
 	case "N":
-		b.goTo(b.at - 1)
+		b.next(-1)
 		return tui.FocusPane("choices")
 	case "q":
 		return b.leave()
@@ -288,7 +298,7 @@ func (b *builder) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 		at := b.at
 		cmd := r.pick()
 		if b.step().one && s == "enter" && b.c.build == b && b.at == at {
-			b.goTo(b.at + 1)
+			b.next(1)
 		}
 		return cmd
 	case s == "a" && b.step().key == "spells":
@@ -434,10 +444,13 @@ func (b *builder) commit() tea.Cmd {
 		return cmd
 	}
 	b.load()
-	at := slices.IndexFunc(b.rows, func(r buildRow) bool {
+	same := func(r buildRow) bool {
 		return r.top == was.top && r.has == was.has && r.id == was.id && len(r.cells) > 1 && r.cells[1] == was.cells[1]
-	})
-	if at >= 0 {
+	}
+	if b.choices.Cursor < len(b.rows) && same(b.rows[b.choices.Cursor]) {
+		return cmd
+	}
+	if at := slices.IndexFunc(b.rows, same); at >= 0 {
 		b.choices.Cursor = at
 	}
 	return cmd
@@ -566,9 +579,11 @@ func init() { // the steps refer to the builder, which lists them
 			}
 			if lv := character.ReadClass(cb, true).SubclassLevel; lv > cl.Level {
 				return fmt.Sprintf("%ss choose one at level %d.", cb.Name, lv)
+			} else {
+				return b.olderSubclass(cl, lv)
 			}
-			return ""
 		}, value: func(b *builder) string { cl, _ := b.firstClass(); return character.RefName(cl.Subclass) }, rows: subclassRows},
+		{key: "features", title: "Features", hint: "space picks · / searches", help: featureHelp, value: featureValue, rows: featureRows},
 		{key: "species", title: "Species", one: true, hint: "enter chooses · / searches", help: noHelp,
 			value: func(b *builder) string { return character.RefName(b.ch().Species) }, rows: speciesRows},
 		{key: "background", title: "Background", one: true, hint: "enter chooses · / searches", help: func(b *builder) string {
@@ -592,6 +607,9 @@ func init() { // the steps refer to the builder, which lists them
 		{key: "options", title: "Options", hint: "space on/off · + again · / searches", help: func(b *builder) string {
 			if len(b.ch().OptionChoices(b.cat())) == 0 {
 				return "Nothing to choose at this level: invocations, maneuvers, metamagic and the like show up here."
+			}
+			if cl, _ := b.firstClass(); b.ch().Rules != "2014" && strings.EqualFold(character.RefName(cl.Class), "warlock") {
+				return "In the 2024 rules a pact, such as Pact of the Blade, is an invocation. In 2014 it's a choice of its own at level 3."
 			}
 			return ""
 		}, value: func(b *builder) string { return names(b.ch().Options) }, rows: optionRows},
@@ -670,6 +688,11 @@ func classRows(b *builder) []buildRow {
 			c.Classes = []character.Class{next}
 		} else {
 			c.Classes[0] = next
+			for id := range c.Choices { // so does what its features let it pick
+				if strings.HasPrefix(id, character.RefName(cl.Class)+"/") && character.RefName(next.Class) != character.RefName(cl.Class) {
+					delete(c.Choices, id)
+				}
+			}
 			// The old class's skills go; the background's stay.
 			c.Skills, c.Expertise = character.BackgroundSkills(b.cat(), c.Background), nil
 			for _, s := range b.speciesSkills(c.Species) {
@@ -1061,8 +1084,23 @@ func skillHelp(b *builder) string {
 	if sp.SkillChoices > 0 {
 		t += fmt.Sprintf(" Species: %d more, see its card.", sp.SkillChoices)
 	}
+	more := func(m character.SkillChoice) {
+		t += fmt.Sprintf(" %s: %d", m.Name, m.Count)
+		if len(m.From) > 0 && !slices.Equal(m.From, r.SkillFrom) {
+			t += " from " + strings.Join(m.From, ", ")
+		}
+		t += "."
+	}
+	for _, m := range b.sheet().MoreSkills {
+		more(m)
+	}
 	if e := b.sheet().ExpertiseBudget(); e.Want > 0 {
 		t += " Expertise: " + have(e) + "."
+		for _, m := range b.sheet().MoreExpertise {
+			if len(m.From) > 0 {
+				more(m)
+			}
+		}
 	}
 	return t
 }
@@ -1076,9 +1114,11 @@ func skillRows(b *builder) []buildRow {
 	bg, sp := character.BackgroundSkills(b.cat(), c.Background), b.speciesSkills(c.Species)
 	var out []buildRow
 	for i, k := range character.Skills {
-		lv := c.SkillLevel(k.Name)
-		src := ""
-		if slices.Contains(bg, k.Name) {
+		lv := b.sheet().Skills[i].Prof
+		src, given := "", b.sheet().Skills[i].From
+		if given != "" {
+			src = "given"
+		} else if slices.Contains(bg, k.Name) {
 			src = "backgr."
 		} else if slices.Contains(sp, k.Name) {
 			src = "species"
@@ -1088,10 +1128,12 @@ func skillRows(b *builder) []buildRow {
 		out = append(out, buildRow{cells: []string{[]string{markOff, markOn, markExpert}[lv], k.Name,
 			fmt.Sprintf("%s %+d", strings.ToUpper(character.Abilities[k.Ability]), b.sheet().Skills[i].Bonus), src},
 			pick: func() tea.Cmd {
-				switch lv {
-				case 0:
+				switch {
+				case given != "" && lv == 2:
+					c.Expertise = without(c.Expertise, k.Name)
+				case lv == 0:
 					c.Skills = append(c.Skills, k.Name)
-				case 1:
+				case lv == 1:
 					c.Expertise = append(c.Expertise, k.Name)
 				default:
 					c.Skills, c.Expertise = without(c.Skills, k.Name), without(c.Expertise, k.Name)

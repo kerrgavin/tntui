@@ -71,11 +71,14 @@ type Character struct {
 	Saves         []string      `yaml:"saves,omitempty,flow"` // besides the class's: "wis"
 	Proficiencies Proficiencies `yaml:"proficiencies,omitempty"`
 
-	Feats     []string `yaml:"feats,omitempty"`
-	Options   []string `yaml:"options,omitempty"` // invocations, maneuvers, …
-	Spells    []Spell  `yaml:"spells,omitempty"`
-	Equipment []Item   `yaml:"equipment,omitempty"`
-	Coins     Coins    `yaml:"coins,omitempty"`
+	Feats   []string `yaml:"feats,omitempty"`
+	Options []string `yaml:"options,omitempty"` // invocations, maneuvers, …
+	// Choices are what was picked in features that offer something else,
+	// by Choice.ID: "Cleric/Divine Order": [Protector].
+	Choices   map[string][]string `yaml:"choices,omitempty,flow"`
+	Spells    []Spell             `yaml:"spells,omitempty"`
+	Equipment []Item              `yaml:"equipment,omitempty"`
+	Coins     Coins               `yaml:"coins,omitempty"`
 
 	// Bonuses are added to what's worked out, Overrides replace it. Keys
 	// are listed in Adjustable.

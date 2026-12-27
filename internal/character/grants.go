@@ -216,10 +216,10 @@ func (s *Sheet) FeatBudgets(cat *catalog.Catalog) (styles, origin, levels Budget
 	return styles, origin, levels
 }
 
-// SkillBudget counts the skills from the class, background and species.
+// SkillBudget counts the skills from the class, background, species and
+// features. Those a feature gives outright aren't counted.
 func (s *Sheet) SkillBudget(cat *catalog.Catalog) Budget {
 	c := s.C
-	b := Budget{Have: len(c.Skills)}
 	given := BackgroundSkills(cat, c.Background)
 	sp := c.SpeciesOf(cat)
 	for _, k := range sp.Skills {
@@ -227,23 +227,24 @@ func (s *Sheet) SkillBudget(cat *catalog.Catalog) Budget {
 			given = append(given, k)
 		}
 	}
-	b.Want = s.classSkills + len(given) + sp.SkillChoices
+	byFeature := func(k string) bool { return s.givenSkills[k] != "" }
+	b := Budget{Want: s.classSkills + sp.SkillChoices + budget(s.MoreSkills)}
+	for _, k := range given {
+		if !byFeature(k) {
+			b.Want++
+		}
+	}
+	for _, k := range c.Skills {
+		if !byFeature(k) {
+			b.Have++
+		}
+	}
 	return b
 }
 
 // ExpertiseBudget counts the skills with expertise.
 func (s *Sheet) ExpertiseBudget() Budget {
-	b := Budget{Have: len(s.C.Expertise)}
-	for _, f := range s.Features {
-		switch {
-		case f.Level == 0:
-		case f.Name == "Expertise":
-			b.Want += 2
-		case s.Edition == model.EditionOne && (f.Name == "Deft Explorer" || f.Name == "Scholar"):
-			b.Want++
-		}
-	}
-	return b
+	return Budget{Have: len(s.C.Expertise), Want: budget(s.MoreExpertise)}
 }
 
 // SpellBudget counts the spells chosen: those a subclass gives are left out.

@@ -22,6 +22,7 @@ The only requirement is Go 1.27 or newer. Many tests check the app against every
 | `internal/catalog` | The loaded packs: versions, links, editions and sources in use |
 | `internal/search` | The search index and the `key:value` filters |
 | `internal/encounter` | XP and difficulty, and finding monsters and items in table text |
+| `internal/effect` | What features do to a character sheet, as data: see [effects.md](effects.md) |
 | `internal/character` | Character files, the numbers on a sheet, and rests, damage and uses |
 | `internal/model`, `body`, `entries`, `markup` | What an entry is: refs and kinds, a body per kind, card text, the `{@tag}` markup |
 | `internal/schema`, `textpack` | The content schema: field descriptions, validation, migrations, the YAML form |

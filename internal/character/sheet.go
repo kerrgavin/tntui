@@ -9,6 +9,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/markup"
 	"tntui/internal/model"
@@ -57,6 +58,16 @@ type Sheet struct {
 	// Grants are the spells its subclasses give.
 	Grants      []Grant
 	classSkills int // how many skills the first class chooses
+
+	// Choices are what its features let the player pick, and MoreSkills and
+	// MoreExpertise what they add to those budgets.
+	Choices                   []*Choice
+	MoreSkills, MoreExpertise []SkillChoice
+
+	effects     []active
+	worn        worn
+	masteries   []string          // the weapons picked for Weapon Mastery
+	givenSkills map[string]string // by feature, whose they are
 }
 
 // Check is a d20 bonus. Prof is 1 for proficiency and 2 for expertise.
@@ -64,6 +75,7 @@ type Check struct {
 	Name  string
 	Bonus int
 	Prof  int
+	From  string // the feature that gives the proficiency, if one does
 }
 
 // HitDie is the hit dice of one size.
@@ -81,6 +93,7 @@ type Attack struct {
 	Hit    int
 	Damage string // "1d8+3 slashing"
 	Note   string // properties and mastery
+	Why    string // what Hit is made of: "Str +3, proficiency +2"
 }
 
 // Casting is a class's spellcasting.
@@ -178,10 +191,12 @@ func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
 		classes = append(classes, l)
 	}
 	s.features(cat, classes)
+	s.gather(classes)
+	items := s.items(cat)
+	s.worn = s.wearing(items)
 	s.proficiencies(classes)
 	s.hitPoints(classes)
-	items := s.items(cat)
-	s.armorClass(items, classes)
+	s.armorClass(items)
 	s.attacks(items, classes)
 	s.casting(cat, classes)
 	s.uses(cat, classes)
@@ -293,41 +308,55 @@ func (s *Sheet) proficiencies(classes []loadedClass) {
 	add(&s.Weapons, c.Proficiencies.Weapons...)
 	add(&s.Tools, c.Proficiencies.Tools...)
 	add(&s.Languages, c.Proficiencies.Languages...)
-	for _, a := range c.Saves {
-		if i := slices.Index(Abilities[:], strings.ToLower(a)); i >= 0 {
-			saves[i] = true
+	var saveFrom [6]string
+	give := func(list []string, from string) {
+		for _, a := range list {
+			if i := slices.Index(Abilities[:], strings.ToLower(a)); i >= 0 && !saves[i] {
+				saves[i], saveFrom[i] = true, from
+			}
 		}
 	}
+	s.givenSkills = map[string]string{}
+	for _, e := range s.effects {
+		g := e.Grant
+		if g == nil || !s.applies(e) {
+			continue
+		}
+		add(&s.Armor, g.Armor...)
+		add(&s.Weapons, g.Weapons...)
+		add(&s.Tools, g.Tools...)
+		add(&s.Languages, g.Languages...)
+		give(g.Saves, e.from)
+		for _, k := range g.Skills {
+			s.givenSkills[k] = e.from
+		}
+	}
+	give(c.Saves, "")
 	for i := range s.Saves {
-		s.Saves[i] = Check{Name: AbilityNames[i], Bonus: s.Mods[i]}
+		s.Saves[i] = Check{Name: AbilityNames[i], Bonus: s.Mods[i], From: saveFrom[i]}
 		if saves[i] {
 			s.Saves[i].Bonus += s.PB
 			s.Saves[i].Prof = 1
 		}
+		s.Saves[i].Bonus += s.plus("saves", nil)
 	}
-	jack := s.has("Jack of All Trades")
+	untrained := s.plus("untrained", nil)
 	for _, k := range Skills {
-		ck := Check{Name: k.Name, Bonus: s.Mods[k.Ability], Prof: c.SkillLevel(k.Name)}
-		ck.Bonus += s.PB * ck.Prof
-		if ck.Prof == 0 && jack {
-			ck.Bonus += s.PB / 2
+		ck := Check{Name: k.Name, Bonus: s.Mods[k.Ability], Prof: c.SkillLevel(k.Name), From: s.givenSkills[k.Name]}
+		if ck.From != "" {
+			ck.Prof = max(ck.Prof, 1)
+		}
+		ck.Bonus += s.PB*ck.Prof + s.plus(strings.ToLower(k.Name), nil)
+		if ck.Prof == 0 {
+			ck.Bonus += untrained
 		}
 		s.Skills = append(s.Skills, ck)
 		if k.Name == "Perception" {
-			s.Passive = 10 + ck.Bonus
+			s.Passive = 10 + ck.Bonus + s.plus("passive-perception", nil)
 		}
 	}
-	s.Initiative = s.Mods[Dex]
-	if s.Edition == model.EditionClassic {
-		if jack {
-			s.Initiative += s.PB / 2 // an ability check, in 2014
-		}
-		if s.feat("Alert") {
-			s.Initiative += 5
-		}
-	} else if s.feat("Alert") {
-		s.Initiative += s.PB
-	}
+	s.Initiative = s.Mods[Dex] + s.plus("initiative", nil)
+	s.Speed += s.plus("speed", nil)
 }
 
 // SkillLevel is 0, 1 for proficiency or 2 for expertise.
@@ -342,15 +371,6 @@ func (c *Character) SkillLevel(name string) int {
 	return 0
 }
 
-func (s *Sheet) feat(name string) bool {
-	return slices.ContainsFunc(s.C.Feats, func(f string) bool { return strings.EqualFold(RefName(f), name) })
-}
-
-// option reports a feat or optional feature, as fighting styles are either.
-func (s *Sheet) option(name string) bool {
-	return s.feat(name) || slices.ContainsFunc(s.C.Options, func(f string) bool { return strings.EqualFold(RefName(f), name) })
-}
-
 func (s *Sheet) hitPoints(classes []loadedClass) {
 	for i, l := range classes {
 		for lv := 1; lv <= l.Level; lv++ {
@@ -363,16 +383,8 @@ func (s *Sheet) hitPoints(classes []loadedClass) {
 			s.MaxHP += max(hp+s.Mods[Con], 1)
 		}
 		s.addHitDice(l.HitDie, l.Level)
-		if strings.Contains(l.Subclass, "Draconic") && strings.EqualFold(RefName(l.Class.Class), "sorcerer") {
-			s.MaxHP += l.Level // Draconic Resilience: 1 per sorcerer level in both editions
-		}
 	}
-	if s.has("Dwarven Toughness") {
-		s.MaxHP += s.Level
-	}
-	if s.feat("Tough") {
-		s.MaxHP += 2 * s.Level
-	}
+	s.MaxHP += s.plus("hp", nil)
 	for i := range s.HitDice {
 		h := &s.HitDice[i]
 		h.Used = clamp(s.C.Play.HitDice[h.Key()], 0, h.Max)
@@ -396,6 +408,19 @@ type gear struct {
 	ref   model.Ref
 	bonus int // of a magic weapon or armor: +1
 	text  string
+	// unarmed stands for an unarmed strike among the weapons.
+	unarmed bool
+}
+
+func (g gear) weapon() bool {
+	return g.b != nil && g.b.Damage != "" && (g.is("melee weapon") || g.is("ranged weapon"))
+}
+
+func (g gear) props() string {
+	if g.b == nil {
+		return ""
+	}
+	return strings.ToLower(markup.Plain(g.b.Properties))
 }
 
 func (g gear) is(t string) bool { return g.b != nil && slices.Contains(g.b.Types, t) }
@@ -450,7 +475,7 @@ func number(re *regexp.Regexp, text string) int {
 	return 0
 }
 
-func (s *Sheet) armorClass(items []gear, classes []loadedClass) {
+func (s *Sheet) armorClass(items []gear) {
 	dex := s.Mods[Dex]
 	var from []string
 	armored, shield, other := false, 0, 0
@@ -507,87 +532,113 @@ func (s *Sheet) armorClass(items []gear, classes []loadedClass) {
 	}
 	if !armored {
 		ac = 10 + dex
-		best := func(n int, name string) {
-			if n > ac {
-				ac, from = n, append([]string{name}, from...)
+		for _, e := range s.effects {
+			if e.ArmorClass == nil || !s.applies(e) {
+				continue
+			}
+			if n := e.ArmorClass.At(s.env(e.source)); n > ac {
+				ac, worn = n, e.name
 			}
 		}
-		for _, l := range classes {
-			switch name := strings.ToLower(RefName(l.Class.Class)); {
-			case name == "barbarian" && s.has("Unarmored Defense"):
-				best(10+dex+s.Mods[Con], "Unarmored Defense")
-			case name == "monk" && s.has("Unarmored Defense") && shield == 0:
-				best(10+dex+s.Mods[Wis], "Unarmored Defense")
-			case name == "sorcerer" && strings.Contains(l.Subclass, "Draconic"):
-				if s.Edition == model.EditionClassic {
-					best(13+dex, "Draconic Resilience")
-				} else if l.Level >= 3 {
-					best(10+dex+s.Mods[Cha], "Draconic Resilience")
-				}
-			}
-		}
-		if len(from) == 0 || shield > 0 && len(from) == 1 {
-			from = append([]string{"unarmored"}, from...)
-		}
-	} else {
-		from = append([]string{worn}, from...)
-		if s.option("Defense") {
-			other++
-			from = append(from, "Defense")
+		if worn == "" {
+			worn = "unarmored"
 		}
 	}
+	from = append([]string{worn}, from...)
+	other += s.plus("ac", func(name string, _ int) { from = append(from, name) })
 	s.AC, s.ACFrom = ac+shield+other, strings.Join(from, ", ")
 }
 
 func (s *Sheet) attacks(items []gear, classes []loadedClass) {
-	monk := slices.ContainsFunc(classes, func(l loadedClass) bool { return strings.EqualFold(RefName(l.Class.Class), "monk") })
-	for _, g := range items {
-		if g.b == nil || g.b.Damage == "" || !g.is("melee weapon") && !g.is("ranged weapon") {
-			continue
+	// What each weapon effect covers, with the weapon picked for those of
+	// just one.
+	covers := func(g gear) []active {
+		var out []active
+		for _, e := range s.effects {
+			if e.Attack != nil && s.applies(e) && s.fits(e, g) && (!e.Attack.Pick || s.pickWeapon(e, items) == g.Label()) {
+				out = append(out, e)
+			}
 		}
-		props := strings.ToLower(markup.Plain(g.b.Properties))
-		mod := s.Mods[Str]
-		ranged := g.is("ranged weapon") && !hasProperty(props, "thrown")
-		switch {
-		case hasProperty(props, "finesse"), monk && g.is("melee weapon") && (g.is("simple weapon") || hasProperty(props, "light")):
-			mod = max(mod, s.Mods[Dex])
-		case ranged:
-			mod = s.Mods[Dex]
+		return out
+	}
+	// add works out an attack: the best ability allowed, proficiency, and
+	// what's added to it.
+	add := func(g gear, a Attack, allowed []int, prof bool, plus int, damage func(bonus int) string) {
+		on := covers(g)
+		for _, e := range on {
+			if i := slices.Index(Abilities[:], e.Attack.Use); i >= 0 {
+				allowed = append(allowed, i)
+			}
+			prof = prof || e.Attack.Proficient
 		}
-		plus := max(g.bonus, number(attackPlus, g.text))
-		a := Attack{Name: g.Label(), Hit: mod + plus + s.C.Bonuses["attack"], Ref: &g.ref}
-		if weaponProficient(s.Weapons, g.b) {
+		with := allowed[0]
+		for _, i := range allowed {
+			if s.Mods[i] > s.Mods[with] {
+				with = i
+			}
+		}
+		w := why{sentenceCase(Abilities[with]) + " " + signed(s.Mods[with])}
+		a.Hit = s.Mods[with]
+		if prof {
 			a.Hit += s.PB
+			w.add("proficiency", s.PB)
 		} else {
-			s.Notes = append(s.Notes, "not proficient with "+g.Label())
+			w = append(w, "not proficient")
 		}
-		if ranged && s.option("Archery") {
-			a.Hit += 2
+		extra := func(name string, hit, dmg int) {
+			a.Hit += hit
+			w.add(name, hit)
+			plus += dmg
 		}
-		dmg := mod + plus + s.C.Bonuses["damage"]
-		a.Damage = damageWith(markup.Plain(g.b.Damage), dmg)
-		a.Note = markup.Plain(g.b.Properties)
+		bonus := s.Mods[with]
+		w.add("magic", plus)
+		a.Hit += plus
+		for _, e := range on {
+			extra(e.name, e.Attack.Hit.At(s.env(e.source)), e.Attack.Damage.At(s.env(e.source)))
+		}
+		if !g.unarmed {
+			extra("yours", s.C.Bonuses["attack"], s.C.Bonuses["damage"])
+		}
+		a.Damage = damage(bonus + plus)
 		if m := diceRe.FindString(a.Note); m != "" { // versatile
-			a.Note = strings.Replace(a.Note, m, m+signedOrNone(dmg), 1)
+			a.Note = strings.Replace(a.Note, m, m+signedOrNone(bonus+plus), 1)
 		}
-		if g.b.Mastery != "" && s.has("Weapon Mastery") {
-			a.Note = strings.Trim(a.Note+" · mastery: "+markup.Plain(g.b.Mastery), " ·")
-		}
+		a.Why = strings.Join(w, ", ")
 		s.Attacks = append(s.Attacks, a)
 	}
-	un := Attack{Name: "Unarmed strike", Hit: s.Mods[Str] + s.PB, Damage: fmt.Sprintf("%d bludgeoning", max(1+s.Mods[Str], 0))}
-	if monk {
-		m := max(s.Mods[Str], s.Mods[Dex])
-		un.Hit = m + s.PB
-		for _, l := range classes {
-			if l.cls != nil && strings.EqualFold(l.cls.Name, "monk") {
-				if f := column(l.cls.Table, "martial arts"); f != nil && f(l.Level) != "" {
-					un.Damage = f(l.Level) + signedOrNone(m) + " bludgeoning"
-				}
+	for _, g := range items {
+		if !g.weapon() {
+			continue
+		}
+		props := g.props()
+		allowed := []int{Str}
+		if g.is("ranged weapon") && !hasProperty(props, "thrown") {
+			allowed = []int{Dex}
+		} else if hasProperty(props, "finesse") {
+			allowed = []int{Str, Dex}
+		}
+		a := Attack{Name: g.Label(), Ref: &g.ref, Note: markup.Plain(g.b.Properties)}
+		if g.b.Mastery != "" && g.kindIn(s.masteries) {
+			a.Note = strings.Trim(a.Note+" · mastery: "+markup.Plain(g.b.Mastery), " ·")
+		}
+		add(g, a, allowed, weaponProficient(s.Weapons, g.b), max(g.bonus, number(attackPlus, g.text)),
+			func(n int) string { return damageWith(markup.Plain(g.b.Damage), n) })
+	}
+	// Unarmed strikes: 1, or a monk's die from the class table.
+	die := ""
+	for _, l := range classes {
+		if l.cls != nil {
+			if f := column(l.cls.Table, "martial arts"); f != nil && f(l.Level) != "" {
+				die = f(l.Level)
 			}
 		}
 	}
-	s.Attacks = append(s.Attacks, un)
+	add(gear{unarmed: true}, Attack{Name: "Unarmed strike"}, []int{Str}, true, 0, func(n int) string {
+		if die == "" {
+			return fmt.Sprintf("%d bludgeoning", max(1+n, 0))
+		}
+		return die + signedOrNone(n) + " bludgeoning"
+	})
 }
 
 var diceRe = regexp.MustCompile(`\d+d\d+`)
@@ -628,9 +679,12 @@ func (s *Sheet) casting(cat *catalog.Catalog, classes []loadedClass) {
 		}
 		ca := Casting{Class: l.cls.Name, Ability: s.spellAbility(cat, l), Label: "prepared"}
 		if ca.Ability >= 0 {
-			ca.DC, ca.Hit = 8+s.PB+s.Mods[ca.Ability], s.PB+s.Mods[ca.Ability]
+			ca.DC = 8 + s.PB + s.Mods[ca.Ability] + s.plus("spell-dc", nil)
+			ca.Hit = s.PB + s.Mods[ca.Ability] + s.plus("spell-attack", nil)
 		}
-		ca.Cantrips = columnInt(table, l.Level, "cantrips")
+		if ca.Cantrips = columnInt(table, l.Level, "cantrips"); ca.Cantrips > 0 {
+			ca.Cantrips += s.plus("cantrips", nil)
+		}
 		if ca.Prepared = columnInt(table, l.Level, "prepared spells", "spells prepared"); ca.Prepared == 0 {
 			if ca.Prepared = columnInt(table, l.Level, "spells known"); ca.Prepared > 0 {
 				ca.Label = "known"
@@ -702,73 +756,50 @@ func (s *Sheet) spellAbility(cat *catalog.Catalog, l loadedClass) int {
 
 var pbUses = regexp.MustCompile(`number of times equal to your Proficiency Bonus|number of times equal to your proficiency bonus`)
 
-// uses lists what's limited: from class table columns and the features the
-// books give in words, then traits and feats usable "a number of times
-// equal to your Proficiency Bonus", then the user's own counters.
+// uses lists what's limited: from class table columns and effects, then
+// traits and feats usable "a number of times equal to your Proficiency
+// Bonus", then the user's own counters.
 func (s *Sheet) uses(cat *catalog.Catalog, classes []loadedClass) {
-	one := s.Edition == model.EditionOne
-	pick := func(new, old string) string {
-		if one {
-			return new
-		}
-		return old
+	rages := ResetLong
+	if s.Edition == model.EditionOne {
+		rages = ResetOne
 	}
 	add := func(name string, n int, reset string) {
 		if n > 0 && !slices.ContainsFunc(s.Uses, func(u Use) bool { return u.Name == name }) {
 			s.Uses = append(s.Uses, Use{Name: name, Max: n, Reset: reset})
 		}
 	}
-	at := func(level int, steps ...int) int { // {from level, uses, from level, uses, …}
-		n := 0
-		for i := 0; i+1 < len(steps); i += 2 {
-			if level >= steps[i] {
-				n = steps[i+1]
-			}
-		}
-		return n
-	}
 	for _, l := range classes {
 		if l.cls == nil {
 			continue
 		}
 		for _, col := range []struct{ name, reset string }{
-			{"Rages", pick(ResetOne, ResetLong)}, {"Ki Points", ResetShort}, {"Focus Points", ResetShort},
+			{"Rages", rages}, {"Ki Points", ResetShort}, {"Focus Points", ResetShort},
 			{"Sorcery Points", ResetLong}, {"Second Wind", ResetOne}, {"Channel Divinity", ResetOne},
 			{"Wild Shape", ResetOne}, {"Favored Enemy", ResetLong},
 		} {
 			add(col.name, columnInt(l.cls.Table, l.Level, col.name), col.reset)
 		}
-		lv := l.Level
-		switch strings.ToLower(l.cls.Name) {
-		case "fighter":
-			add("Second Wind", 1, ResetShort)
-			add("Action Surge", at(lv, 2, 1, 17, 2), ResetShort)
-			add("Indomitable", at(lv, 9, 1, 13, 2, 17, 3), ResetLong)
-		case "bard":
-			reset := ResetLong
-			if lv >= 5 {
-				reset = ResetShort // Font of Inspiration
-			}
-			add("Bardic Inspiration", max(s.Mods[Cha], 1), reset)
-		case "cleric":
-			add("Channel Divinity", at(lv, 2, 1, 6, 2, 18, 3), ResetShort)
-		case "paladin":
-			add("Lay On Hands", 5*lv, ResetLong)
-			add("Channel Divinity", at(lv, 3, 1), ResetShort)
-			if !one {
-				add("Divine Sense", max(1+s.Mods[Cha], 1), ResetLong)
-			}
-		case "druid":
-			add("Wild Shape", at(lv, 2, 2), ResetShort)
-		case "warlock":
-			for _, ca := range s.Casting {
+		for _, ca := range s.Casting {
+			if ca.Class == l.cls.Name {
 				for _, a := range ca.Arcana {
 					add("Mystic Arcanum (level "+strconv.Itoa(a)+")", 1, ResetLong)
 				}
 			}
-		case "wizard":
-			add("Arcane Recovery", 1, ResetLong)
 		}
+	}
+	for i, e := range s.effects {
+		if e.Use == nil || !s.applies(e) {
+			continue
+		}
+		// A later effect of the same feature takes over: a bard's
+		// inspiration comes back on a short rest from level 5.
+		if slices.ContainsFunc(s.effects[i+1:], func(x active) bool {
+			return x.Use != nil && x.Use.Name == e.Use.Name && x.id() == e.id() && s.applies(x)
+		}) {
+			continue
+		}
+		add(e.Use.Name, e.Use.Max.At(s.env(e.source)), e.Use.Reset)
 	}
 	fromText := func(name string, ns entries.Nodes) {
 		var b strings.Builder
@@ -790,9 +821,7 @@ func (s *Sheet) uses(cat *catalog.Catalog, classes []loadedClass) {
 	for _, f := range s.C.Feats {
 		if r, ok := ref(model.KindFeat, f); ok {
 			if ft, ok := Lookup[body.Feat](cat, r); ok {
-				if ft.Name == "Lucky" {
-					add("Luck Points", map[bool]int{true: s.PB, false: 3}[one], ResetLong)
-				} else {
+				if ft.Name != "Lucky" { // it's in the effects
 					fromText(ft.Name, ft.Entries)
 				}
 			}
@@ -913,6 +942,13 @@ func (s *Sheet) todo(cat *catalog.Catalog, classes []loadedClass) {
 	}
 	if c.Rules == "2024" && c.Background != "" && c.Origin.Total() < 3 {
 		add("abilities", "add the background's ability increases (%d of 3)", c.Origin.Total())
+	}
+	for _, ch := range s.Choices {
+		if n := len(ch.Picked); n < ch.Count && ch.Assumed == "" && (ch.What != effect.Weapon || len(ch.From) > 1) {
+			add("features", "%s: %d of %d chosen", ch.Name, n, ch.Count)
+		} else if n > ch.Count {
+			add("features", "%s: %d chosen, %d more than its level gives", ch.Name, n, n-ch.Count)
+		}
 	}
 	if s.classSkills > 0 {
 		if b := s.SkillBudget(cat); b.Left() > 0 {

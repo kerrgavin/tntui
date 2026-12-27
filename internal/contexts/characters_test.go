@@ -298,7 +298,7 @@ func pickFor(b *builder, step, todo string) bool {
 		section = "Origin feats"
 	case strings.HasPrefix(todo, "choose expertise"):
 		want = markOn
-	case step == "options":
+	case step == "options" || step == "features":
 		section, _, _ = strings.Cut(todo, ":")
 	}
 	in := section == ""
@@ -343,7 +343,7 @@ func levelEveryClass(t *testing.T, packs, rules string) {
 	}
 	for i := range classes {
 		ch := c.entry.C
-		ch.Classes, ch.Spells, ch.Options, ch.Feats, ch.Skills, ch.Expertise, ch.Increases = nil, nil, nil, nil, nil, nil, character.Scores{}
+		ch.Classes, ch.Spells, ch.Options, ch.Feats, ch.Skills, ch.Expertise, ch.Increases, ch.Choices = nil, nil, nil, nil, nil, nil, character.Scores{}, nil
 		c.recompute()
 		stepRows(c.build, "class")[i].pick()
 		for _, lv := range []int{1, 2, 3, 5, 10, 11, 20} {
@@ -354,7 +354,7 @@ func levelEveryClass(t *testing.T, packs, rules string) {
 					rows[0].pick()
 				}
 			}
-			for _, step := range []string{"skills", "feats", "options", "spells"} {
+			for _, step := range []string{"features", "skills", "feats", "features", "options", "spells"} {
 				for tries := 0; tries < 60; tries++ {
 					todo := todoOf(c.build, step)
 					if len(todo) == 0 || !pickFor(c.build, step, todo[0]) {
@@ -467,5 +467,47 @@ func TestChangeRules(t *testing.T) {
 	ch := c.entry.C
 	if ch.Rules != "2014" || ch.Classes[0].Class != "Wizard|PHB" || ch.Spells[0].Spell != "Fireball|PHB" || ch.Equipment[0].Item != "Dagger|PHB" {
 		t.Errorf("%+v", ch)
+	}
+}
+
+// What features let a character pick has a step, passed over when there's
+// nothing in it; what a feature gives can't be turned off by hand.
+func TestFeatureChoices(t *testing.T) {
+	a, c := charApp(t, srdDir(t))
+	writeChar(t, c, "x.yaml", "format: tntui-character\nversion: 1\nname: Vex\nrules: '2024'\nclasses: [{class: Cleric|XPHB, level: 1}]\n"+
+		"abilities: {str: 14, wis: 16}\nequipment: [{item: Longsword|XPHB, equipped: true}]\nchoices: {Bard/Lost Song: [Loud]}\n")
+	typeKeys(a, "j", ":edit", "enter")
+	stepRows(c.build, "features")
+	typeKeys(a, "2")
+	screenHas(t, screen(a), "Divine Order (level 1): 0 of 1", "Protector", "Thaumaturge", "Lost Song: Loud")
+	typeKeys(a, " ")
+	if ch := c.entry.C; strings.Join(ch.Choices["Cleric/Divine Order"], ",") != "Protector" || c.sheet.Attacks[0].Hit != 4 {
+		t.Errorf("%v, %+v", ch.Choices, c.sheet.Attacks[0])
+	}
+	typeKeys(a, "j", "j", " ")
+	if len(c.entry.C.Choices) != 1 {
+		t.Errorf("the old class's stays: %v", c.entry.C.Choices)
+	}
+	typeKeys(a, "esc", "q")
+	screenHas(t, screen(a), "(Str +2, proficiency +2)")
+
+	// Another class: its choices go, and the step has nothing to stop for.
+	c.command("edit")
+	for _, r := range stepRows(c.build, "class") {
+		if r.cells[1] == "Wizard" {
+			r.pick()
+		}
+	}
+	if len(c.entry.C.Choices) != 0 {
+		t.Errorf("after changing class: %v", c.entry.C.Choices)
+	}
+	stepRows(c.build, "subclass")
+	c.build.next(1)
+	if k := c.build.step().key; k != "species" {
+		t.Errorf("next is %s", k)
+	}
+	c.build.next(-1)
+	if k := c.build.step().key; k != "subclass" {
+		t.Errorf("back is %s", k)
 	}
 }

@@ -1,0 +1,185 @@
+# What features of the published books do, where their wording can't be read
+# for it. Names and numbers only: no book text. See docs/effects.md.
+
+# ---- Any class
+"*/Expertise":
+  - choose: {what: expertise, count: 2}
+"*/Weapon Mastery":
+  - choose: {what: mastery, count: table Weapon Mastery}
+
+# ---- Artificer
+Artificer/Battle Ready:
+  - grant: {weapons: [Martial weapons]}
+  - attack: {weapons: [magic], use: int}
+
+# ---- Barbarian
+Barbarian/Unarmored Defense:
+  - armor-class: 10 + dex + con
+Barbarian/Fast Movement:
+  - when: [no heavy armor]
+    bonus: {speed: 10}
+# These follow the choice made for Storm Aura.
+Barbarian/Storm Soul: []
+Barbarian/Raging Storm: []
+
+# ---- Bard
+Bard/Bardic Inspiration:
+  - use: {name: Bardic Inspiration, max: cha min 1, reset: long rest}
+  - from: 5
+    use: {name: Bardic Inspiration, max: cha min 1, reset: short rest}
+Bard/Jack of All Trades|2014:
+  - bonus: {untrained: pb / 2, initiative: pb / 2}
+Bard/Jack of All Trades|2024:
+  - bonus: {untrained: pb / 2}
+Bard/Unarmored Defense: # College of Dance
+  - when: [no shield]
+    armor-class: 10 + dex + cha
+
+# ---- Cleric
+Cleric/Channel Divinity|2014:
+  - use: {name: Channel Divinity, max: {2: 1, 6: 2, 18: 3}, reset: short rest}
+Cleric/Thaumaturge:
+  - bonus: {cantrips: 1, arcana: wis min 1, religion: wis min 1}
+Cleric/Blessings of Knowledge|2014:
+  - choose: {what: language, count: 2}
+  - choose: {what: skill, count: 2, from: [Arcana, History, Nature, Religion]}
+  - choose: {what: expertise, count: 2}
+Cleric/Blessings of Knowledge|2024:
+  - choose: {what: tool, from: [artisan's tools]}
+  - choose: {what: skill, count: 2, from: [Arcana, History, Nature, Religion]}
+  - choose: {what: expertise, count: 2}
+
+# ---- Druid
+Druid/Wild Shape|2014:
+  - use: {name: Wild Shape, max: 2, reset: short rest}
+Druid/Magician:
+  - bonus: {cantrips: 1, arcana: wis min 1, nature: wis min 1}
+
+# ---- Fighter
+Fighter/Second Wind|2014:
+  - use: {name: Second Wind, max: 1, reset: short rest}
+Fighter/Action Surge:
+  - use: {name: Action Surge, max: {2: 1, 17: 2}, reset: short rest}
+Fighter/Indomitable:
+  - use: {name: Indomitable, max: {9: 1, 13: 2, 17: 3}, reset: long rest}
+
+# ---- Monk
+Monk/Unarmored Defense:
+  - when: [no shield]
+    armor-class: 10 + dex + wis
+Monk/Unarmored Movement:
+  - when: [no armor, no shield]
+    bonus: {speed: table Unarmored Movement}
+Monk/Kensei Weapons:
+  - choose: {what: weapon training, count: {3: 2, 6: 3, 11: 4, 17: 5}}
+  - when: [no armor, no shield]
+    attack: {weapons: [chosen], use: dex}
+Monk/Martial Arts|2014:
+  - when: [no armor, no shield]
+    attack: {weapons: [simple melee not two-handed not heavy, shortsword, unarmed], use: dex}
+Monk/Martial Arts|2024:
+  - when: [no armor, no shield]
+    attack: {weapons: [simple melee, martial melee light, unarmed], use: dex}
+
+# ---- Paladin
+Paladin/Lay On Hands:
+  - use: {name: Lay On Hands, max: 5 * level, reset: long rest}
+Paladin/Channel Divinity|2014:
+  - use: {name: Channel Divinity, max: 1, reset: short rest}
+Paladin/Divine Sense|2014:
+  - use: {name: Divine Sense, max: 1 + cha min 1, reset: long rest}
+Paladin/Aura of Protection:
+  - bonus: {saves: cha min 1}
+Paladin/Weapon Mastery:
+  - choose: {what: mastery, count: 2}
+
+# ---- Ranger
+Ranger/Deft Explorer|2024:
+  - choose: {what: expertise}
+  - choose: {what: language, count: 2}
+Ranger/Roving|2024:
+  - when: [no heavy armor]
+    bonus: {speed: 10}
+Ranger/Dread Ambusher:
+  - bonus: {initiative: wis}
+Ranger/Weapon Mastery:
+  - choose: {what: mastery, count: 2}
+
+# ---- Rogue
+Rogue/Weapon Mastery:
+  - choose: {what: mastery, count: 2}
+Rogue/Assassin's Tools:
+  - grant: {tools: [Disguise Kit, Poisoner's Kit]}
+Rogue/Rakish Audacity:
+  - bonus: {initiative: cha}
+
+# ---- Sorcerer
+Sorcerer/Draconic Resilience|2014:
+  - armor-class: 13 + dex
+  - bonus: {hp: level}
+Sorcerer/Draconic Resilience|2024:
+  - armor-class: 10 + dex + cha
+  - bonus: {hp: level}
+
+# ---- Warlock
+Warlock/Hex Warrior:
+  - grant: {armor: [Medium armor, Shields], weapons: [Martial weapons]}
+  - attack: {weapons: [not two-handed], pick: true, use: cha}
+Option/Pact of the Blade|2014:
+  - attack: {weapons: [melee], pick: true, proficient: true}
+  - when: [feature Hex Warrior]
+    attack: {weapons: [melee], pick: true, use: cha}
+Option/Pact of the Blade|2024:
+  - attack: {weapons: [melee], pick: true, proficient: true, use: cha}
+
+# ---- Wizard
+Wizard/Arcane Recovery:
+  - use: {name: Arcane Recovery, max: 1, reset: long rest}
+Wizard/Training in War and Song (Bladesinging):
+  - grant: {armor: [Light armor], skills: [Performance]}
+  - choose: {what: weapon training}
+Wizard/Scholar:
+  - choose: {what: expertise, from: [Arcana, History, Investigation, Medicine, Nature, Religion]}
+
+# ---- Species
+Species/Dwarven Toughness:
+  - bonus: {hp: level}
+
+# ---- Feats and fighting styles
+Feat/Alert|2014:
+  - bonus: {initiative: 5}
+Feat/Alert|2024:
+  - bonus: {initiative: pb}
+Feat/Lucky|2014:
+  - use: {name: Luck Points, max: 3, reset: long rest}
+Feat/Lucky|2024:
+  - use: {name: Luck Points, max: pb, reset: long rest}
+Feat/Mobile:
+  - bonus: {speed: 10}
+Feat/Speedy:
+  - bonus: {speed: 10}
+Feat/Observant|2014:
+  - bonus: {passive-perception: 5}
+Feat/Resilient:
+  - choose: {what: save}
+Feat/Skilled:
+  - choose: {what: skill or tool, count: 3}
+Feat/Weapon Master|2014:
+  - choose: {what: weapon training, count: 4}
+Feat/Mastery Property: # in the 2024 Weapon Master
+  - choose: {what: mastery}
+Feat/Tool Proficiency: # in the 2024 Crafter
+  - choose: {what: tool, count: 3, from: [artisan's tools]}
+Feat/Tough:
+  - bonus: {hp: 2 * level}
+Feat/Archery: &archery
+  - attack: {weapons: [ranged], hit: 2}
+Option/Archery: *archery
+Feat/Defense: &defense
+  - when: [armor]
+    bonus: {ac: 1}
+Option/Defense: *defense
+Feat/Dueling: &dueling
+  - when: [one weapon]
+    attack: {weapons: [melee not two-handed], damage: 2}
+Option/Dueling: *dueling

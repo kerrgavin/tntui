@@ -40,6 +40,7 @@ func fighter() *Character {
 	c.Skills = []string{"Athletics", "Intimidation", "Perception", "Survival"}
 	c.Feats = []string{"Savage Attacker|XPHB", "Great Weapon Fighting|XPHB", "Grappler|XPHB"}
 	c.Proficiencies.Languages = []string{"Common", "Dwarvish", "Giant"}
+	c.Choices = map[string][]string{"Fighter/Weapon Mastery": {"Longsword", "Greataxe", "Javelin", "Longbow"}}
 	c.Equipment = []Item{{Item: "Chain Mail|XPHB", Equipped: true}, {Item: "Shield|XPHB", Equipped: true},
 		{Item: "Longsword|XPHB", Equipped: true}, {Item: "Longbow|XPHB", Equipped: true}, {Name: "Lucky coin"}}
 	return c
@@ -59,7 +60,8 @@ func TestFighter2024(t *testing.T) {
 			if !reflect.DeepEqual(got, want) {
 				t.Errorf("PB, HP, AC, init, speed, passive, saves, darkvision = %v, want %v", got, want)
 			}
-			if a := s.Attacks[0]; a.Hit != 6 || a.Damage != "1d8+3 slashing" || !strings.Contains(a.Note, "1d10+3") {
+			if a := s.Attacks[0]; a.Hit != 6 || a.Damage != "1d8+3 slashing" || !strings.Contains(a.Note, "1d10+3") ||
+				!strings.Contains(a.Note, "mastery: Sap") || a.Why != "Str +3, proficiency +3" {
 				t.Errorf("longsword: %+v", a)
 			}
 			if a := s.Attacks[1]; a.Hit != 4 || a.Damage != "1d8+1 piercing" {

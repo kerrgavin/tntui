@@ -399,7 +399,7 @@ func proficiencyList(title string, given func(b *builder) []string, list *[]stri
 			for _, g := range given(b) {
 				out = append(out, buildRow{top: true, stays: true, cells: []string{markOn, g}})
 			}
-			out = under("From its class and species", out)
+			out = under("From its class, species and features", out)
 			names := from(b)
 			drop := func(v string) func() tea.Cmd {
 				return func() tea.Cmd { *list = without(*list, v); return b.commit() }
@@ -489,7 +489,9 @@ func saveList(b *builder) buildStep {
 			for i, name := range character.AbilityNames {
 				key := character.Abilities[i]
 				r := buildRow{cells: []string{mark(b.sheet().Saves[i].Prof > 0), name, "", ""}}
-				if slices.Contains(class, i) {
+				if from := b.sheet().Saves[i].From; from != "" {
+					r.cells[2] = "given"
+				} else if slices.Contains(class, i) {
 					r.cells[2] = "class"
 				} else {
 					r.pick = func() tea.Cmd {
