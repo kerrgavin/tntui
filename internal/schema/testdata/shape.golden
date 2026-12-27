@@ -319,6 +319,17 @@ effects[].advantage object? omitempty
 effects[].advantage.on []string
 effects[].advantage.only string omitempty
 effects[].advantage.disadvantage bool omitempty
+effects[].regain object? omitempty
+effects[].regain.name string
+effects[].regain.what string
+effects[].regain.amount string omitempty
+effects[].regain.upto bool omitempty
+effects[].regain.level string omitempty
+effects[].regain.new bool omitempty
+effects[].regain.for string omitempty
+effects[].regain.cost string omitempty
+effects[].regain.costs []int omitempty
+effects[].regain.when string omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Feat [feat]
@@ -389,6 +400,17 @@ effects[].advantage object? omitempty
 effects[].advantage.on []string
 effects[].advantage.only string omitempty
 effects[].advantage.disadvantage bool omitempty
+effects[].regain object? omitempty
+effects[].regain.name string
+effects[].regain.what string
+effects[].regain.amount string omitempty
+effects[].regain.upto bool omitempty
+effects[].regain.level string omitempty
+effects[].regain.new bool omitempty
+effects[].regain.for string omitempty
+effects[].regain.cost string omitempty
+effects[].regain.costs []int omitempty
+effects[].regain.when string omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Condition [condition disease status]
@@ -532,6 +554,17 @@ effects[].advantage object? omitempty
 effects[].advantage.on []string
 effects[].advantage.only string omitempty
 effects[].advantage.disadvantage bool omitempty
+effects[].regain object? omitempty
+effects[].regain.name string
+effects[].regain.what string
+effects[].regain.amount string omitempty
+effects[].regain.upto bool omitempty
+effects[].regain.level string omitempty
+effects[].regain.new bool omitempty
+effects[].regain.for string omitempty
+effects[].regain.cost string omitempty
+effects[].regain.costs []int omitempty
+effects[].regain.when string omitempty
 effects[].note string omitempty
 ## body.SubclassFeature [subclassfeature]
 name string
@@ -596,6 +629,17 @@ effects[].advantage object? omitempty
 effects[].advantage.on []string
 effects[].advantage.only string omitempty
 effects[].advantage.disadvantage bool omitempty
+effects[].regain object? omitempty
+effects[].regain.name string
+effects[].regain.what string
+effects[].regain.amount string omitempty
+effects[].regain.upto bool omitempty
+effects[].regain.level string omitempty
+effects[].regain.new bool omitempty
+effects[].regain.for string omitempty
+effects[].regain.cost string omitempty
+effects[].regain.costs []int omitempty
+effects[].regain.when string omitempty
 effects[].note string omitempty
 subclassShortName string
 subclassSource string
@@ -681,6 +725,17 @@ effects[].advantage object? omitempty
 effects[].advantage.on []string
 effects[].advantage.only string omitempty
 effects[].advantage.disadvantage bool omitempty
+effects[].regain object? omitempty
+effects[].regain.name string
+effects[].regain.what string
+effects[].regain.amount string omitempty
+effects[].regain.upto bool omitempty
+effects[].regain.level string omitempty
+effects[].regain.new bool omitempty
+effects[].regain.for string omitempty
+effects[].regain.cost string omitempty
+effects[].regain.costs []int omitempty
+effects[].regain.when string omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Species [species]
@@ -757,6 +812,17 @@ effects[].advantage object? omitempty
 effects[].advantage.on []string
 effects[].advantage.only string omitempty
 effects[].advantage.disadvantage bool omitempty
+effects[].regain object? omitempty
+effects[].regain.name string
+effects[].regain.what string
+effects[].regain.amount string omitempty
+effects[].regain.upto bool omitempty
+effects[].regain.level string omitempty
+effects[].regain.new bool omitempty
+effects[].regain.for string omitempty
+effects[].regain.cost string omitempty
+effects[].regain.costs []int omitempty
+effects[].regain.when string omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Background [background]
@@ -825,6 +891,17 @@ effects[].advantage object? omitempty
 effects[].advantage.on []string
 effects[].advantage.only string omitempty
 effects[].advantage.disadvantage bool omitempty
+effects[].regain object? omitempty
+effects[].regain.name string
+effects[].regain.what string
+effects[].regain.amount string omitempty
+effects[].regain.upto bool omitempty
+effects[].regain.level string omitempty
+effects[].regain.new bool omitempty
+effects[].regain.for string omitempty
+effects[].regain.cost string omitempty
+effects[].regain.costs []int omitempty
+effects[].regain.when string omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Reference [reference]

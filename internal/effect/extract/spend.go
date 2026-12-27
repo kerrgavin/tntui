@@ -8,14 +8,17 @@ import (
 	"tntui/internal/effect"
 )
 
+// poolNames are the uses other features spend.
+const poolNames = `ki points?|focus points?|sorcery points?|superiority di(?:e|ce)|psionic energy di(?:e|ce)|bardic inspiration|channel divinity|wild shape|rage`
+
 // What a feature costs, as the books put it: "you can spend 2 ki points",
 // "expend one use of your Bardic Inspiration", "use your Channel Divinity".
 var (
 	spendRe = regexp.MustCompile(`(?i)\b(?:expend|spend|expending|spending) (a|an|\d+|one|two|three|four|five|six|seven) (?:uses? of (?:your )?)?(` +
-		`ki points?|focus points?|sorcery points?|superiority di(?:e|ce)|psionic energy di(?:e|ce)|bardic inspiration|channel divinity|wild shape|rage)\b`)
+		poolNames + `)\b`)
 	channelRe = regexp.MustCompile(`(?i)\b(?:use|using) your (channel divinity)\b`)
 	// Said of when something is spent, or isn't: not a cost.
-	notSpentRe = regexp.MustCompile(`(?i)\b(?:(?:whenever|when|if|after|once|time|until|unless) you|without) (?:can )?$`)
+	notSpentRe = regexp.MustCompile(`(?i)\b(?:(?:whenever|when|if|after|once|time|until|unless) you|without|instead of) (?:can )?$`)
 	pools      = map[string]string{"ki": "Ki Points", "focus": "Focus Points", "sorcery": "Sorcery Points", "superiority": "Superiority Dice",
 		"psionic": "Psionic Energy Dice", "bardic": "Bardic Inspiration", "channel": "Channel Divinity", "wild": "Wild Shape", "rage": "Rages"}
 )

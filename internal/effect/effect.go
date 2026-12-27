@@ -43,6 +43,7 @@ type Effect struct {
 	Spend      *Spend     `json:"spend,omitempty"`
 	Dice       *Dice      `json:"dice,omitempty"`
 	Advantage  *Advantage `json:"advantage,omitempty"`
+	Regain     *Regain    `json:"regain,omitempty"`
 	// Note is something the sheet can't work out, for the player to do.
 	Note string `json:"note,omitempty"`
 }
@@ -246,6 +247,7 @@ const (
 	KindSpend      = "spend"
 	KindDice       = "dice"
 	KindAdvantage  = "advantage"
+	KindRegain     = "regain"
 	KindNote       = "note"
 )
 
@@ -256,7 +258,7 @@ func (e Effect) Does() []string {
 		name string
 		on   bool
 	}{{KindGrant, e.Grant != nil}, {KindChoose, e.Choose != nil}, {KindAttack, e.Attack != nil}, {KindBonus, e.Bonus != nil},
-		{KindAbility, e.Ability != nil}, {KindArmorClass, e.ArmorClass != ""}, {KindUse, e.Use != nil}, {KindSpend, e.Spend != nil}, {KindDice, e.Dice != nil}, {KindAdvantage, e.Advantage != nil}, {KindNote, e.Note != ""}} {
+		{KindAbility, e.Ability != nil}, {KindArmorClass, e.ArmorClass != ""}, {KindUse, e.Use != nil}, {KindSpend, e.Spend != nil}, {KindDice, e.Dice != nil}, {KindAdvantage, e.Advantage != nil}, {KindRegain, e.Regain != nil}, {KindNote, e.Note != ""}} {
 		if k.on {
 			out = append(out, k.name)
 		}
@@ -273,7 +275,7 @@ func (e Effect) Check() []Problem {
 	add := func(path, format string, args ...any) { out = append(out, Problem{path, fmt.Sprintf(format, args...)}) }
 	if does := e.Does(); len(does) != 1 {
 		if len(does) == 0 {
-			add("", "does nothing: it needs one of grant, choose, attack, bonus, ability, armorClass, use, spend, dice, advantage or note")
+			add("", "does nothing: it needs one of grant, choose, attack, bonus, ability, armorClass, use, spend, dice, advantage, regain or note")
 		} else {
 			add("", "does %d things (%s): make each an effect of its own", len(does), strings.Join(does, ", "))
 		}
@@ -361,6 +363,9 @@ func (e Effect) Check() []Problem {
 		}
 	}
 	e.checkSpendDice(add)
+	if e.Regain != nil {
+		e.Regain.check(add)
+	}
 	if a := e.Advantage; a != nil {
 		if len(a.On) == 0 {
 			add("advantage.on", "required")

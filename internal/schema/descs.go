@@ -542,6 +542,7 @@ func describeEffects() {
 		f("spend", "Spends uses", "Something that takes some of another entry's limited uses: a feature that costs ki."),
 		f("dice", "Dice", "What a feature rolls, shown on the sheet."),
 		f("advantage", "Gives advantage", "Advantage, or disadvantage, on d20 rolls."),
+		f("regain", "Gives back", "Slots or uses it gives back, and what that takes."),
 		f("note", "Note", "Something the sheet can't work out, for the player to see to."),
 	)
 	describe[effect.Grant](
@@ -593,6 +594,18 @@ func describeEffects() {
 		f("on", "On", "The rolls: checks is every ability check, str checks those with Strength, or a skill.", req, enum(append(append([]string{}, effect.Rolls...), effect.Skills...)...)),
 		f("only", "Only", "What limits it, in words after the roll: against being charmed. Empty if it's always on."),
 		f("disadvantage", "Disadvantage", "It's disadvantage instead."),
+	)
+	describe[effect.Regain](
+		f("name", "Name", "What it's called. A use of the same name is spent with it.", req),
+		f("what", "What", "What comes back: spell slots, spell levels (slots whose levels add up to the amount), pact slots, exhaustion, or the name of a limited use.", req),
+		f("amount", "Amount", "How many; empty for all. slot level is the level of the slot it's for."),
+		f("upto", "Up to", "The amount is how many there are afterwards."),
+		f("level", "Highest level", "The highest spell slot it gives."),
+		f("new", "Extra", "The slot is one more than usual, until a long rest."),
+		f("for", "For", "What it takes: spell slot, pact slot, or the name of a limited use."),
+		f("cost", "Cost", "How many it takes, 1 if empty; for a spell slot, the lowest level."),
+		f("costs", "Costs by level", "What a slot of level 1, 2 and so on costs."),
+		f("when", "When", "short rest if it happens by itself then; initiative to say so in the tracker.", enum(effect.ResetShort, effect.Initiative)),
 	)
 	describe[effect.Dice](
 		f("name", "Name", "What it's called on the sheet.", req),

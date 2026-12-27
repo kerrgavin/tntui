@@ -73,6 +73,8 @@ func setDoes(e *effect.Effect, kind string) {
 		e.Spend = &effect.Spend{}
 	case effect.KindDice:
 		e.Dice = &effect.Dice{Roll: "1d6"}
+	case effect.KindRegain:
+		e.Regain = &effect.Regain{}
 	case effect.KindAdvantage:
 		e.Advantage = &effect.Advantage{}
 	case effect.KindNote:
@@ -237,6 +239,11 @@ func summary(e effect.Effect) string {
 		s += " of " + e.Spend.From
 	case effect.KindDice:
 		s = e.Dice.Name + " " + string(e.Dice.Roll)
+	case effect.KindRegain:
+		s = e.Regain.Name + " gives back " + strings.TrimSpace(string(e.Regain.Amount)+" "+e.Regain.What)
+		if e.Regain.For != "" {
+			s += " for " + strings.TrimSpace(string(e.Regain.Cost)+" "+e.Regain.For)
+		}
 	case effect.KindAdvantage:
 		s = "advantage on "
 		if e.Advantage.Disadvantage {

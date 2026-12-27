@@ -20,3 +20,7 @@ Warlock/Hexblade's Curse:
   - use: {name: Hexblade's Curse, max: 1, reset: short rest}
   - when: ["active Hexblade's Curse"]
     attack: {damage: pb}
+Fighter/Tireless Spirit:
+  - regain: {name: Tireless Spirit, what: Fighting Spirit, amount: 1, upto: true, when: initiative}
+Fighter/Ever-Ready Shot:
+  - regain: {name: Ever-Ready Shot, what: Arcane Shot, amount: 1, upto: true, when: initiative}

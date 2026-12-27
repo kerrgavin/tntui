@@ -14,11 +14,15 @@ Wizard/Training in War and Song (Bladesinging):
 Fighter/Psionic Power:
   - use: {name: Psionic Energy Dice, max: 2 * pb, reset: long rest}
   - dice: {name: Psionic Energy Die, roll: 1d6 then 1d8 at 5 then 1d10 at 11 then 1d12 at 17}
+  - use: {name: Recover Psionic Die, max: 1, reset: short rest}
+  - regain: {name: Recover Psionic Die, what: Psionic Energy Dice, amount: 1}
   - spend: {name: Protective Field, from: Psionic Energy Dice}
   - spend: {name: Psionic Strike, from: Psionic Energy Dice}
 Rogue/Psionic Power:
   - use: {name: Psionic Energy Dice, max: 2 * pb, reset: long rest}
   - dice: {name: Psionic Energy Die, roll: 1d6 then 1d8 at 5 then 1d10 at 11 then 1d12 at 17}
+  - use: {name: Recover Psionic Die, max: 1, reset: short rest}
+  - regain: {name: Recover Psionic Die, what: Psionic Energy Dice, amount: 1}
   - spend: {name: Psi-Bolstered Knack, from: Psionic Energy Dice}
   - spend: {name: Psychic Whispers, from: Psionic Energy Dice}
 Wizard/Bladesong:

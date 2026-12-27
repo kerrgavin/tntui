@@ -233,6 +233,9 @@ func subjects(e effect.Effect) []string {
 	if e.Spend != nil {
 		out = append(out, "spend "+strings.ToLower(e.Spend.Name))
 	}
+	if e.Regain != nil {
+		out = append(out, "regain "+strings.ToLower(e.Regain.Name))
+	}
 	if e.Note == Unread { // one of these
 		out = append(out, "armor", "weapon", "tool", "skill", "save")
 	}
@@ -270,6 +273,9 @@ func (r *reader) feature(name string, ns entries.Nodes) { r.block(readBlock(name
 // block reads a feature or a part of one, named part ("" for the entry).
 func (r *reader) block(b block, part string, when []string) {
 	if list, ok := r.hand(b.name); ok {
+		if again, _ := readRestore(b.name, b.text); again != nil && slices.ContainsFunc(list, func(e effect.Effect) bool { return e.Use != nil && e.Use.Name == b.name }) {
+			list = append(slices.Clone(list), effect.Effect{Regain: again})
+		}
 		r.byHand(list, part, when)
 		if len(list) > 0 {
 			// The parts named in it are still their own: a paladin's two
@@ -313,11 +319,15 @@ func (r *reader) block(b block, part string, when []string) {
 			add([]effect.Effect{{Choose: &effect.Choose{What: effect.Feat}}})
 		}
 	}
+	again, spending := readRestore(b.name, b.text)
 	if u := readUse(b.name, b.text); u != nil {
 		r.casts[b.name] = castRe.MatchString(b.text)
 		add([]effect.Effect{{Use: u}})
+		if again != nil {
+			add([]effect.Effect{{Regain: again}})
+		}
 	}
-	if x := readSpend(b.name, b.text); x != nil {
+	if x := readSpend(b.name, spending); x != nil {
 		add([]effect.Effect{{Spend: x}})
 	}
 	add(during(r.state, readAdvantage(b.name, b.text, false)))

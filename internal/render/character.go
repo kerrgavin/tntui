@@ -438,9 +438,9 @@ func spellLines(s *character.Sheet, spells []SheetSpell, width int) []Line {
 // SlotBoxes draws uses as boxes, those left filled: "■■□"; as numbers when
 // there are many.
 func SlotBoxes(n, used int) string {
-	used = max(min(used, n), 0)
-	if n > 10 {
+	used = min(used, n) // below 0: more than usual, until a long rest
+	if n-used > 10 || n > 10 {
 		return fmt.Sprintf("%d/%d", n-used, n)
 	}
-	return strings.Repeat("■", n-used) + strings.Repeat("□", used)
+	return strings.Repeat("■", n-used) + strings.Repeat("□", max(used, 0))
 }

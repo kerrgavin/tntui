@@ -96,6 +96,7 @@ Species/Dwarven Toughness:
   - bonus: {to: [hp], add: level}
 Wizard/Arcane Recovery:
   - use: {name: Arcane Recovery, max: 1, reset: long rest}
+  - regain: {name: Arcane Recovery, what: spell levels, amount: level - level / 2, level: 5}
 Wizard/Scholar:
   - choose: {what: expertise, from: [Arcana, History, Investigation, Medicine, Nature, Religion]}
 Warlock/Mystic Arcanum: []
@@ -148,3 +149,36 @@ Species/Breath Weapon:
 Species/Healing Hands:
   - use: {name: Healing Hands, max: 1, reset: long rest}
   - dice: {name: Healing Hands, roll: pb d4}
+Druid/Natural Recovery:
+  - use: {name: Natural Recovery, max: 1, reset: long rest}
+  - regain: {name: Natural Recovery, what: spell levels, amount: level - level / 2, level: 5}
+Warlock/Magical Cunning:
+  - use: {name: Magical Cunning, max: 1, reset: long rest}
+  - regain: {name: Magical Cunning, what: pact slots, amount: 1 then 2 at 11 then 4 at 20}
+Sorcerer/Creating Spell Slots:
+  - regain: {name: Create Spell Slot, what: spell slots, amount: 1, level: 1 then 2 at 3 then 3 at 5 then 4 at 7 then 5 at 9, new: true, for: Sorcery Points, costs: [2, 3, 5, 6, 7]}
+Sorcerer/Converting Spell Slots to Sorcery Points:
+  - regain: {name: Convert Spell Slot, what: Sorcery Points, amount: slot level, for: spell slot}
+Sorcerer/Sorcerous Restoration:
+  - use: {name: Sorcerous Restoration, max: 1, reset: long rest}
+  - regain: {name: Sorcerous Restoration, what: Sorcery Points, amount: level / 2}
+Bard/Font of Inspiration:
+  - regain: {name: Font of Inspiration, what: Bardic Inspiration, amount: 1, for: spell slot}
+Monk/Uncanny Metabolism:
+  - use: {name: Uncanny Metabolism, max: 1, reset: long rest}
+  - regain: {name: Uncanny Metabolism, what: Focus Points, when: initiative}
+Barbarian/Persistent Rage:
+  - use: {name: Persistent Rage, max: 1, reset: long rest}
+  - regain: {name: Persistent Rage, what: Rages, when: initiative}
+Druid/Wild Resurgence:
+  - use: {name: Wild Resurgence, max: 1, reset: long rest}
+  - regain: {name: Wild Resurgence, what: spell slots, amount: 1, level: 1, new: true, for: Wild Shape}
+  - regain: {name: Regain Wild Shape, what: Wild Shape, amount: 1, upto: true, for: spell slot}
+Druid/Evergreen Wild Shape:
+  - regain: {name: Evergreen Wild Shape, what: Wild Shape, amount: 1, upto: true, when: initiative}
+Ranger/Decrease Exhaustion:
+  - regain: {name: Tireless, what: exhaustion, amount: 1, when: short rest}
+Bard/Superior Inspiration:
+  - regain: {name: Superior Inspiration, what: Bardic Inspiration, amount: 2, upto: true, when: initiative}
+Monk/Perfect Focus:
+  - regain: {name: Perfect Focus, what: Focus Points, amount: 4, upto: true, when: initiative}

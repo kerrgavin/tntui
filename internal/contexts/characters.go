@@ -380,6 +380,7 @@ type playRow struct {
 	text               bool        // asks for text rather than counting
 	counter            int         // of the user's own counters, + 1
 	short              string      // why it can't be used now
+	regain             int         // of the sheet's Regains, + 1
 }
 
 // playRows lists what the character can use up.
@@ -411,7 +412,7 @@ func (c *Characters) playRows() {
 	}
 	head := "Spell slots"
 	for lv := 1; lv <= 9; lv++ {
-		if n := s.Slots[lv-1]; n > 0 {
+		if n := s.Slots[lv-1]; n > 0 || p.Slots[lv] < 0 {
 			add(playRow{head: head, label: "Level " + strconv.Itoa(lv), value: render.SlotBoxes(n, p.Slots[lv]), use: func(n int) { s.UseSlot(lv, n) }})
 			head = ""
 		}
@@ -419,6 +420,19 @@ func (c *Characters) playRows() {
 	if s.Pact > 0 {
 		add(playRow{head: head, label: "Pact, level " + strconv.Itoa(s.PactLvl), value: render.SlotBoxes(s.Pact, p.PactSlots), use: s.UsePact})
 	}
+	regains := func(when func(r character.Regain) bool) {
+		for i, r := range s.Regains {
+			if r.Automatic() || r.Own >= 0 || !when(r) {
+				continue
+			}
+			row := playRow{label: "  " + r.Name, value: s.Price(i), regain: i + 1}
+			if r.Again() {
+				row.label = "  Use it again"
+			}
+			add(row)
+		}
+	}
+	regains(func(r character.Regain) bool { return r.Pool < 0 })
 	short := func(pool, cost int) string {
 		if s.Enough(pool, cost) {
 			return ""
@@ -441,6 +455,14 @@ func (c *Characters) playRows() {
 	head = "Limited uses"
 	for i, u := range s.Uses {
 		r := playRow{head: head, label: u.Name, value: render.SlotBoxes(u.Max, u.Used), use: func(n int) { s.UseFeature(i, n) }}
+		for j, g := range s.Regains {
+			if g.Own == i && !g.Automatic() {
+				r.regain = j + 1
+				if price := s.Price(j); price != "" {
+					r.value += " " + price
+				}
+			}
+		}
 		for j, ct := range c.entry.C.Counters {
 			if ct.Name == u.Name {
 				r.counter = j + 1
@@ -454,6 +476,7 @@ func (c *Characters) playRows() {
 					use: func(n int) { s.UseFeature(x.Pool, n*x.Cost) }})
 			}
 		}
+		regains(func(r character.Regain) bool { return r.Pool == i })
 	}
 	yes := map[bool]string{true: "yes", false: "no"}
 	add(playRow{head: "State", label: map[bool]string{true: "Inspiration", false: "Heroic Inspiration"}[s.Edition == model.EditionClassic],
@@ -469,6 +492,26 @@ func (c *Characters) playRows() {
 		}
 	}})
 	c.play.Cursor = max(min(c.play.Cursor, len(c.rows)-1), 0)
+}
+
+// regain gets back slots or uses, asking which first if there's a choice.
+func (c *Characters) regain(i int) tea.Cmd {
+	s := c.sheet
+	question, guess, err := s.RegainAsk(i)
+	if err != nil {
+		return tui.Status(err.Error())
+	}
+	do := func(answer string) tea.Cmd {
+		if err := s.Regain(i, answer); err != nil {
+			return tui.Status(err.Error())
+		}
+		return c.save()
+	}
+	if question == "" {
+		return do(guess)
+	}
+	c.prompt = &linePrompt{title: s.Regains[i].Name, help: question, text: guess, then: do}
+	return nil
 }
 
 func (c *Characters) playKey(k tea.KeyPressMsg) tea.Cmd {
@@ -495,6 +538,10 @@ func (c *Characters) playKey(k tea.KeyPressMsg) tea.Cmd {
 		}}
 	case key.Matches(k, keys.Use) && r.short != "":
 		return tui.Status(r.short)
+	case key.Matches(k, keys.Use) && r.regain > 0:
+		return c.regain(r.regain - 1)
+	case key.Matches(k, keys.Back) && r.use == nil:
+		return tui.Status("change the numbers themselves to undo it")
 	case key.Matches(k, keys.Use):
 		r.use(1)
 		return c.save()

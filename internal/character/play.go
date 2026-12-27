@@ -48,6 +48,16 @@ func spend[K comparable](m *map[K]int, key K, n, limit int) {
 // UseSlot uses n spell slots of a level (1 to 9).
 func (s *Sheet) UseSlot(level, n int) {
 	if level >= 1 && level <= 9 {
+		m := s.C.Play.Slots
+		if extra := m[level]; extra < 0 { // slots a feature made
+			if n > 0 {
+				m[level] += n
+				if m[level] == 0 {
+					delete(m, level)
+				}
+			}
+			return
+		}
 		spend(&s.C.Play.Slots, level, n, s.Slots[level-1])
 	}
 }
@@ -133,6 +143,7 @@ func (s *Sheet) play() {
 			s.Switches = append(s.Switches, sw)
 		}
 	}
+	s.regains()
 	for _, x := range spends { // a switch's own cost is spent by turning it on
 		if !slices.ContainsFunc(s.Switches, func(w Switch) bool { return strings.EqualFold(w.Name, x.Name) }) {
 			s.Spends = append(s.Spends, x)
@@ -204,6 +215,11 @@ func (s *Sheet) ShortRest(dice, rolled int) {
 		dice -= n
 	}
 	s.C.Play.PactSlots, s.C.Play.Active = 0, nil
+	for i, r := range s.Regains {
+		if r.auto {
+			_ = s.Regain(i, "")
+		}
+	}
 	for i, u := range s.Uses {
 		switch u.Reset {
 		case ResetShort:

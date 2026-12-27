@@ -358,3 +358,91 @@ func TestAdvantageOnSheet(t *testing.T) {
 		t.Errorf("in chain mail: %+v, %+v", s.Skills[i], s.Saves[0])
 	}
 }
+
+// Getting back slots and points.
+func TestRegain(t *testing.T) {
+	cat := load(t, "srd-packs")
+	at := func(s *Sheet, name string) int {
+		t.Helper()
+		i := slices.IndexFunc(s.Regains, func(r Regain) bool { return r.Name == name })
+		if i < 0 {
+			t.Fatalf("no %s in %+v", name, s.Regains)
+		}
+		return i
+	}
+	// A level 5 wizard gets back three levels of slots.
+	c := New("x", "2024")
+	c.Classes = []Class{{Class: "Wizard|XPHB", Level: 5}}
+	s := c.Compute(cat)
+	i := at(s, "Arcane Recovery")
+	if _, _, err := s.RegainAsk(i); err == nil {
+		t.Error("slots back with none used")
+	}
+	c.Play.Slots = map[int]int{1: 3, 2: 1}
+	s = c.Compute(cat)
+	if q, guess, err := s.RegainAsk(i); q == "" || guess != "2 1" || err != nil {
+		t.Errorf("%q, %q, %v", q, guess, err)
+	}
+	for _, bad := range []string{"", "x", "3", "2 2", "2 1 1", "-1"} {
+		if s.Regain(i, bad) == nil {
+			t.Errorf("%q was taken", bad)
+		}
+	}
+	if len(c.Play.Uses) != 0 || c.Play.Slots[1] != 3 {
+		t.Errorf("a refusal changed something: %+v", c.Play)
+	}
+	if err := s.Regain(i, "1, 1 1"); err != nil || c.Play.Slots[1] != 0 || c.Play.Slots[2] != 1 {
+		t.Errorf("%v, %+v", err, c.Play)
+	}
+	s = c.Compute(cat)
+	if _, _, err := s.RegainAsk(i); err == nil || !strings.Contains(err.Error(), "used up") {
+		t.Errorf("twice: %v", err)
+	}
+
+	// A sorcerer turns points into a slot beyond the usual, and back.
+	c = New("x", "2024")
+	c.Classes = []Class{{Class: "Sorcerer|XPHB", Level: 5}}
+	s = c.Compute(cat)
+	i = at(s, "Create Spell Slot")
+	if _, guess, err := s.RegainAsk(i); guess != "3" || err != nil {
+		t.Errorf("%q, %v", guess, err)
+	}
+	if err := s.Regain(i, "2"); err != nil || c.Play.Slots[2] != -1 || c.Play.Uses["Sorcery Points"] != 3 {
+		t.Fatalf("%v, %+v", err, c.Play)
+	}
+	s = c.Compute(cat)
+	if s.Regain(i, "2") == nil {
+		t.Error("made a slot with 2 points left")
+	}
+	if err := s.Regain(at(s, "Convert Spell Slot"), "2"); err != nil || c.Play.Slots[2] != 0 || c.Play.Uses["Sorcery Points"] != 1 {
+		t.Errorf("%v, %+v", err, c.Play)
+	}
+	c.Play.Slots = map[int]int{2: -1}
+	if s = c.Compute(cat); true {
+		s.LongRest()
+	}
+	if len(c.Play.Slots) != 0 {
+		t.Errorf("an extra slot after a long rest: %v", c.Play.Slots)
+	}
+
+	// A warlock's pact slots, a monk's points, and what comes with a rest.
+	c = New("x", "2024")
+	c.Classes = []Class{{Class: "Warlock|XPHB", Level: 5}}
+	c.Play.PactSlots = 2
+	s = c.Compute(cat)
+	if err := s.Regain(at(s, "Magical Cunning"), ""); err != nil || c.Play.PactSlots != 1 || c.Play.Uses["Magical Cunning"] != 1 {
+		t.Errorf("%v, %+v", err, c.Play)
+	}
+	c.Classes = []Class{{Class: "Monk|XPHB", Level: 15}}
+	c.Play = Play{Uses: map[string]int{"Focus Points": 13}}
+	s = c.Compute(cat)
+	if err := s.Regain(at(s, "Perfect Focus"), ""); err != nil || c.Play.Uses["Focus Points"] != 11 {
+		t.Errorf("%v, %+v", err, c.Play)
+	}
+	c.Classes = []Class{{Class: "Ranger|XPHB", Level: 10}}
+	c.Play = Play{Exhaustion: 2}
+	c.Compute(cat).ShortRest(0, 0)
+	if c.Play.Exhaustion != 1 {
+		t.Errorf("exhaustion %d after a rest", c.Play.Exhaustion)
+	}
+}

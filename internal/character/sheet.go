@@ -52,6 +52,7 @@ type Sheet struct {
 	Spends   []Spend  // what takes from Uses
 	Switches []Switch // what the player turns on and off
 	Dice     []DiceRoll
+	Regains  []Regain
 	Edges    []Edge // advantage and disadvantage
 
 	Armor, Weapons, Tools, Languages []string

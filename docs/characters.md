@@ -48,7 +48,8 @@ In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip;
 | `a` / `x` | In the tracker: add a counter of your own (`Breath Weapon 3 long`) / remove it |
 
 Under a limited use, the tracker lists what spends it, with the cost: `Flurry of Blows −1` under Focus Points. A rest turns off
-what's on.
+what's on. What gives something back is there too: `Space` on Arcane Recovery asks which slots, `Convert Spell Slot −slot`
+turns one into Sorcery Points, and `Use it again −slot, level 3+` pays to use a feature once more.
 
 On the sheet, spells, features, feats and items are links: `]` then `Enter` opens the card, `Esc` comes back.
 

@@ -555,3 +555,29 @@ func TestTrackerSwitch(t *testing.T) {
 		t.Error("raged without any left")
 	}
 }
+
+// Arcane Recovery in the tracker asks which slots to get back.
+func TestTrackerRegain(t *testing.T) {
+	_, c := charApp(t, srdDir(t))
+	ch := character.New("Wiz", "2024")
+	ch.Classes = []character.Class{{Class: "Wizard|XPHB", Level: 5}}
+	ch.Play.Slots = map[int]int{1: 2, 2: 1}
+	e, err := c.store.Create(ch, c.env.Catalog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.choose(e)
+	for i, r := range c.rows {
+		if r.label == "Arcane Recovery" {
+			c.play.Cursor = i
+		}
+	}
+	c.playKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	if c.prompt == nil || c.prompt.text != "2 1" {
+		t.Fatalf("asked %+v", c.prompt)
+	}
+	c.prompt.then(c.prompt.text)
+	if p := onlyChar(t, c).Play; p.Slots[1] != 1 || p.Slots[2] != 0 || p.Uses["Arcane Recovery"] != 1 {
+		t.Errorf("after: %+v", p)
+	}
+}

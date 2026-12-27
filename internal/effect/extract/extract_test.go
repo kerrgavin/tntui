@@ -208,3 +208,26 @@ func TestReadState(t *testing.T) {
 		t.Errorf("inside: %s", show(list))
 	}
 }
+
+// Using something again for a price, in made-up features.
+func TestReadRestore(t *testing.T) {
+	for text, want := range map[string]string{
+		"Once you light it, you can't do so again until you finish a Long Rest unless you expend a level 3+ spell slot (no action required) to restore your use of it.": "spell slot 3",
+		"You can also restore your use of it by expending one use of your Bardic Inspiration (no action required).":                                                     "Bardic Inspiration ",
+		"It stays dark unless you expend a Pact Magic spell slot (no action required) to restore your use of it.":                                                       "pact slot ",
+		"It stays dark unless you expend three Psionic Energy Dice (no action required) to restore your use of it.":                                                     "Psionic Energy Dice 3",
+		"You can restore Hit Points by expending one use of your Bardic Inspiration.":                                                                                   "",
+	} {
+		got := ""
+		r, rest := readRestore("Lamp", text)
+		if r != nil {
+			got = r.For + " " + string(r.Cost)
+			if readSpend("Lamp", rest) != nil {
+				t.Errorf("%s: also spent when it's used", text)
+			}
+		}
+		if got != want {
+			t.Errorf("%s: %q, want %q", text, got, want)
+		}
+	}
+}

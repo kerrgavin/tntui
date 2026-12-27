@@ -602,6 +602,17 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
 | `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
+| `effects[].regain` | object? |  | **Gives back.** Slots or uses it gives back, and what that takes. |
+| `effects[].regain.name` | string | yes | **Name.** What it's called. A use of the same name is spent with it. |
+| `effects[].regain.what` | string | yes | **What.** What comes back: spell slots, spell levels (slots whose levels add up to the amount), pact slots, exhaustion, or the name of a limited use. |
+| `effects[].regain.amount` | string |  | **Amount.** How many; empty for all. slot level is the level of the slot it's for. |
+| `effects[].regain.upto` | bool |  | **Up to.** The amount is how many there are afterwards. |
+| `effects[].regain.level` | string |  | **Highest level.** The highest spell slot it gives. |
+| `effects[].regain.new` | bool |  | **Extra.** The slot is one more than usual, until a long rest. |
+| `effects[].regain.for` | string |  | **For.** What it takes: spell slot, pact slot, or the name of a limited use. |
+| `effects[].regain.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. |
+| `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
+| `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -678,6 +689,17 @@ Kinds: `feat`.
 | `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
 | `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
+| `effects[].regain` | object? |  | **Gives back.** Slots or uses it gives back, and what that takes. |
+| `effects[].regain.name` | string | yes | **Name.** What it's called. A use of the same name is spent with it. |
+| `effects[].regain.what` | string | yes | **What.** What comes back: spell slots, spell levels (slots whose levels add up to the amount), pact slots, exhaustion, or the name of a limited use. |
+| `effects[].regain.amount` | string |  | **Amount.** How many; empty for all. slot level is the level of the slot it's for. |
+| `effects[].regain.upto` | bool |  | **Up to.** The amount is how many there are afterwards. |
+| `effects[].regain.level` | string |  | **Highest level.** The highest spell slot it gives. |
+| `effects[].regain.new` | bool |  | **Extra.** The slot is one more than usual, until a long rest. |
+| `effects[].regain.for` | string |  | **For.** What it takes: spell slot, pact slot, or the name of a limited use. |
+| `effects[].regain.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. |
+| `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
+| `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -851,6 +873,17 @@ Kinds: `classfeature`.
 | `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
 | `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
+| `effects[].regain` | object? |  | **Gives back.** Slots or uses it gives back, and what that takes. |
+| `effects[].regain.name` | string | yes | **Name.** What it's called. A use of the same name is spent with it. |
+| `effects[].regain.what` | string | yes | **What.** What comes back: spell slots, spell levels (slots whose levels add up to the amount), pact slots, exhaustion, or the name of a limited use. |
+| `effects[].regain.amount` | string |  | **Amount.** How many; empty for all. slot level is the level of the slot it's for. |
+| `effects[].regain.upto` | bool |  | **Up to.** The amount is how many there are afterwards. |
+| `effects[].regain.level` | string |  | **Highest level.** The highest spell slot it gives. |
+| `effects[].regain.new` | bool |  | **Extra.** The slot is one more than usual, until a long rest. |
+| `effects[].regain.for` | string |  | **For.** What it takes: spell slot, pact slot, or the name of a limited use. |
+| `effects[].regain.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. |
+| `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
+| `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 
 #### body.SubclassFeature
@@ -921,6 +954,17 @@ Kinds: `subclassfeature`.
 | `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
 | `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
+| `effects[].regain` | object? |  | **Gives back.** Slots or uses it gives back, and what that takes. |
+| `effects[].regain.name` | string | yes | **Name.** What it's called. A use of the same name is spent with it. |
+| `effects[].regain.what` | string | yes | **What.** What comes back: spell slots, spell levels (slots whose levels add up to the amount), pact slots, exhaustion, or the name of a limited use. |
+| `effects[].regain.amount` | string |  | **Amount.** How many; empty for all. slot level is the level of the slot it's for. |
+| `effects[].regain.upto` | bool |  | **Up to.** The amount is how many there are afterwards. |
+| `effects[].regain.level` | string |  | **Highest level.** The highest spell slot it gives. |
+| `effects[].regain.new` | bool |  | **Extra.** The slot is one more than usual, until a long rest. |
+| `effects[].regain.for` | string |  | **For.** What it takes: spell slot, pact slot, or the name of a limited use. |
+| `effects[].regain.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. |
+| `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
+| `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `subclassShortName` | string | yes | **Subclass.** The subclass's short name. |
 | `subclassSource` | string | yes | **Subclass source.** The subclass's source. |
@@ -1024,6 +1068,17 @@ Kinds: `optionalfeature`.
 | `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
 | `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
+| `effects[].regain` | object? |  | **Gives back.** Slots or uses it gives back, and what that takes. |
+| `effects[].regain.name` | string | yes | **Name.** What it's called. A use of the same name is spent with it. |
+| `effects[].regain.what` | string | yes | **What.** What comes back: spell slots, spell levels (slots whose levels add up to the amount), pact slots, exhaustion, or the name of a limited use. |
+| `effects[].regain.amount` | string |  | **Amount.** How many; empty for all. slot level is the level of the slot it's for. |
+| `effects[].regain.upto` | bool |  | **Up to.** The amount is how many there are afterwards. |
+| `effects[].regain.level` | string |  | **Highest level.** The highest spell slot it gives. |
+| `effects[].regain.new` | bool |  | **Extra.** The slot is one more than usual, until a long rest. |
+| `effects[].regain.for` | string |  | **For.** What it takes: spell slot, pact slot, or the name of a limited use. |
+| `effects[].regain.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. |
+| `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
+| `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -1106,6 +1161,17 @@ Kinds: `species`.
 | `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
 | `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
+| `effects[].regain` | object? |  | **Gives back.** Slots or uses it gives back, and what that takes. |
+| `effects[].regain.name` | string | yes | **Name.** What it's called. A use of the same name is spent with it. |
+| `effects[].regain.what` | string | yes | **What.** What comes back: spell slots, spell levels (slots whose levels add up to the amount), pact slots, exhaustion, or the name of a limited use. |
+| `effects[].regain.amount` | string |  | **Amount.** How many; empty for all. slot level is the level of the slot it's for. |
+| `effects[].regain.upto` | bool |  | **Up to.** The amount is how many there are afterwards. |
+| `effects[].regain.level` | string |  | **Highest level.** The highest spell slot it gives. |
+| `effects[].regain.new` | bool |  | **Extra.** The slot is one more than usual, until a long rest. |
+| `effects[].regain.for` | string |  | **For.** What it takes: spell slot, pact slot, or the name of a limited use. |
+| `effects[].regain.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. |
+| `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
+| `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -1180,6 +1246,17 @@ Kinds: `background`.
 | `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
 | `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
+| `effects[].regain` | object? |  | **Gives back.** Slots or uses it gives back, and what that takes. |
+| `effects[].regain.name` | string | yes | **Name.** What it's called. A use of the same name is spent with it. |
+| `effects[].regain.what` | string | yes | **What.** What comes back: spell slots, spell levels (slots whose levels add up to the amount), pact slots, exhaustion, or the name of a limited use. |
+| `effects[].regain.amount` | string |  | **Amount.** How many; empty for all. slot level is the level of the slot it's for. |
+| `effects[].regain.upto` | bool |  | **Up to.** The amount is how many there are afterwards. |
+| `effects[].regain.level` | string |  | **Highest level.** The highest spell slot it gives. |
+| `effects[].regain.new` | bool |  | **Extra.** The slot is one more than usual, until a long rest. |
+| `effects[].regain.for` | string |  | **For.** What it takes: spell slot, pact slot, or the name of a limited use. |
+| `effects[].regain.cost` | string |  | **Cost.** How many it takes, 1 if empty; for a spell slot, the lowest level. |
+| `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
+| `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 

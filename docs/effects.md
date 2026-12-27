@@ -46,6 +46,7 @@ Each does one of these:
 | `armorClass` | The armor class without armor. The best one counts |
 | `use` | Limited uses: `name`, `max` and `reset` (`short rest`, `long rest`, `one per short rest`, `never`) |
 | `spend` | Something, by `name`, that takes `cost` (1) of the limited use named in `from`: `Ki Points`, `Superiority Dice`. Left out for a character without that use |
+| `regain` | Slots or uses given back: see below |
 | `dice` | What a feature rolls: `name` and `roll` |
 | `advantage` | Advantage `on` some d20 rolls: `saves`, `checks`, `attacks`, `initiative`, `death saves`, `str checks`, `wis saves`, or a skill. `only` says in words what limits it (`against being charmed`); `disadvantage: true` makes it that |
 | `note` | Words for the sheet's Notes, about something it can't work out |
@@ -62,6 +63,19 @@ and can have:
 effects:
   - choose: {what: option, from: [Snuffer, Trimmer]}
   - {part: Snuffer, when: [chose Snuffer], grant: {armor: [Shields]}}
+```
+
+**Giving back.** `regain` gives back `amount` (all, without one) of `what`: `spell slots`, `spell levels` (slots whose levels
+add up to it), `pact slots`, `exhaustion`, or a limited use by name. `level` is the highest slot it gives, `new: true` makes
+one beyond the usual, and `upto: true` means there are that many afterwards. It spends a use of its own `name`, if there is one,
+and what `for` says: `spell slot` (of level `cost` or higher), `pact slot`, or `cost` of a limited use. With `when: short rest`
+it happens by itself; `when: initiative` says so in the tracker.
+
+```yaml
+effects:
+  - use: {name: Trim the Wick, max: 1, reset: long rest}
+  - regain: {name: Trim the Wick, what: spell levels, amount: level / 2, level: 5}
+  - regain: {name: Lamplight, what: Lamplight, amount: 1, for: spell slot, cost: 3}
 ```
 
 **Switches.** `when: [active NAME]` makes NAME something the player turns on and off in the tracker, and the effect counts while
@@ -93,7 +107,7 @@ the same effects, not from more syntax here.
 ## Where the books' effects come from
 
 `tntui-pack build` works them out for each entry, from three places. For the same thing, a later one counts over an earlier:
-1. **The text.** Books put simple proficiencies, options, limited uses and their costs, advantage and speeds alike (`internal/effect/extract`).
+1. **The text.** Books put simple proficiencies, options, limited uses and their costs, advantage and speeds alike, and what a feature can be used again for (`internal/effect/extract`).
 2. **5etools' own fields:** a feat's ability increase, a species' languages, an item's bonus.
 3. **Written by hand,** in [`internal/builder/effects`](../internal/builder/effects), a file for each book. A key is `Class/Feature`
    (a subclass's features go under its class), `Species/Trait`, `Feat/`, `Option/`, `Background/` or `Item/` and a name. These hold
