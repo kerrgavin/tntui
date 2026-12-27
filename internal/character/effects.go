@@ -65,7 +65,9 @@ type source struct {
 	item  int
 	armor bool
 	nth   int // of the same item, from 1: another wand has charges of its own
-	at    int // its place among the scripts
+	at    int // its place among those with effects or scripts
+	// script is Lua that counts in place of its effects.
+	script string
 }
 
 func (s source) id() string { return s.group + "/" + s.name }
@@ -109,8 +111,14 @@ var viaLua func([]effect.Effect) string
 // listed again at a higher level adds only what it gives or lets the
 // player choose: the rest grows with the level by itself.
 func (s *Sheet) take(x source, list []effect.Effect, seen map[string]bool, classes []loadedClass) {
-	if viaLua != nil {
-		s.takeScript(x, viaLua(list), classes)
+	x.at = 2 * s.taken // what a script picks comes between
+	s.taken++
+	if viaLua != nil && x.script == "" {
+		x.script = viaLua(list)
+	}
+	if viaLua != nil || x.script != "" {
+		s.takeScript(x, seen[x.id()], classes)
+		seen[x.id()] = true
 		return
 	}
 	if x.nth > 1 {
@@ -233,7 +241,7 @@ func (s *Sheet) gather(classes []loadedClass) {
 			if !ok {
 				return
 			}
-			x := source{group: name, name: b.Name, from: from, ref: f.Ref, gain: f.Level, level: l.Level}
+			x := source{group: name, name: b.Name, from: from, ref: f.Ref, gain: f.Level, level: l.Level, script: extract.Script(b)}
 			if l.cls != nil {
 				x.table = l.cls.Table
 			}
@@ -251,7 +259,7 @@ func (s *Sheet) gather(classes []loadedClass) {
 		}
 	}
 	take := func(group, name string, r model.Ref, b any) {
-		s.take(source{group: group, name: name, from: name, ref: r, level: s.Level}, s.effectsOf(r, b), seen, classes)
+		s.take(source{group: group, name: name, from: name, ref: r, level: s.Level, script: extract.Script(b)}, s.effectsOf(r, b), seen, classes)
 	}
 	if r, ok := ref(model.KindSpecies, s.C.Species); ok {
 		if b, ok := Lookup[body.Species](s.cat, r); ok {

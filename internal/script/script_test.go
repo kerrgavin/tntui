@@ -223,3 +223,33 @@ func BenchmarkNew(b *testing.B) {
 		New()
 	}
 }
+
+// A function passed to the app runs within the call's limits, and its
+// errors are the script's own.
+func TestCallback(t *testing.T) {
+	run := func(body string) (any, error) {
+		vm := New()
+		s, err := vm.Load("x", "function character.sheet(c) return c:run(function(n) "+body+" end) end")
+		if err != nil {
+			t.Fatal(err)
+		}
+		vm.StartTurn()
+		c := &Object{Name: "c", Methods: map[string]Func{"run": func(args []any) (any, error) {
+			return args[0].(*Callback).Call(20)
+		}}}
+		return s.Call("character.sheet", []any{c})
+	}
+	if v, err := run("return n + 1"); err != nil || v != int64(21) {
+		t.Errorf("%v, %v", v, err)
+	}
+	for body, want := range map[string]string{
+		"\nerror('oh no')":                           "x, line 2: oh no",
+		"while true do end":                          "ran for too long",
+		"local s = 'x' while true do s = s .. s end": "memory",
+		"return function() end":                      "can't be used here",
+	} {
+		if _, err := run(body); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%q: %v, want %q", body, err, want)
+		}
+	}
+}

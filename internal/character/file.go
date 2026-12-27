@@ -104,6 +104,7 @@ func (c *Character) normalize() {
 	p := &c.Play
 	p.Damage, p.TempHP = clamp(p.Damage, 0, 10_000), clamp(p.TempHP, 0, 10_000)
 	p.PactSlots, p.Exhaustion = clamp(p.PactSlots, 0, 20), clamp(p.Exhaustion, 0, 6)
+	p.tidyRemembered()
 	p.DeathSuccess, p.DeathFailure = clamp(p.DeathSuccess, 0, 3), clamp(p.DeathFailure, 0, 3)
 	c.Level = c.TotalLevel()
 }

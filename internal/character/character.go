@@ -184,6 +184,9 @@ type Play struct {
 	Exhaustion    int            `yaml:"exhaustion,omitempty"`
 	Inspiration   bool           `yaml:"inspiration,omitempty"`
 	Concentrating string         `yaml:"concentrating-on,omitempty"`
+	// Remembered is what scripts keep, by feature: "Barbarian/Relentless
+	// Rage". Values are text, numbers, true and false.
+	Remembered map[string]map[string]any `yaml:"remembered,omitempty"`
 }
 
 func (p *Play) isActive(name string) bool {

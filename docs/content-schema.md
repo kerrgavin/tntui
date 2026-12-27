@@ -616,6 +616,7 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
 | `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
+| `script` | string |  | **Script.** Lua that says what it does to a character sheet and in play. With one, the effects don't count. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Feat
@@ -705,6 +706,7 @@ Kinds: `feat`.
 | `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
 | `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
+| `script` | string |  | **Script.** Lua that says what it does to a character sheet and in play. With one, the effects don't count. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Condition
@@ -891,6 +893,7 @@ Kinds: `classfeature`.
 | `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
 | `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
+| `script` | string |  | **Script.** Lua that says what it does to a character sheet and in play. With one, the effects don't count. |
 
 #### body.SubclassFeature
 
@@ -974,6 +977,7 @@ Kinds: `subclassfeature`.
 | `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
 | `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
+| `script` | string |  | **Script.** Lua that says what it does to a character sheet and in play. With one, the effects don't count. |
 | `subclassShortName` | string | yes | **Subclass.** The subclass's short name. |
 | `subclassSource` | string | yes | **Subclass source.** The subclass's source. |
 
@@ -1090,6 +1094,7 @@ Kinds: `optionalfeature`.
 | `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
 | `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
+| `script` | string |  | **Script.** Lua that says what it does to a character sheet and in play. With one, the effects don't count. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Species
@@ -1185,6 +1190,7 @@ Kinds: `species`.
 | `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
 | `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
+| `script` | string |  | **Script.** Lua that says what it does to a character sheet and in play. With one, the effects don't count. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Background
@@ -1272,6 +1278,7 @@ Kinds: `background`.
 | `effects[].regain.costs` | []int |  | **Costs by level.** What a slot of level 1, 2 and so on costs. |
 | `effects[].regain.when` | string |  | **When.** short rest if it happens by itself then; initiative to say so in the tracker. One of: `short rest`, `initiative`. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
+| `script` | string |  | **Script.** Lua that says what it does to a character sheet and in play. With one, the effects don't count. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Reference

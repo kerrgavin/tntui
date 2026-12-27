@@ -155,13 +155,16 @@ func (vm *VM) method(o *Object, self *rt.Table, name string, f Func) rt.Value {
 		}
 		in := make([]any, 0, len(args)-1)
 		for _, a := range args[1:] {
-			v, err := fromLua(t, a)
+			v, err := export(t, a, 0, &exporting{vm: vm})
 			if err != nil {
 				return rt.NilValue, fmt.Errorf("%s:%s: %w", o.Name, name, err)
 			}
 			in = append(in, v)
 		}
 		out, err := f(in)
+		if _, ok := rt.AsError(err); ok {
+			return rt.NilValue, err // a Callback's
+		}
 		if err != nil {
 			return rt.NilValue, fmt.Errorf("%s:%s: %w", o.Name, name, err)
 		}
@@ -169,16 +172,43 @@ func (vm *VM) method(o *Object, self *rt.Table, name string, f Func) rt.Value {
 	})
 }
 
-// fromLua copies a value out of Lua and checks it.
-func fromLua(t *rt.Thread, v rt.Value) (any, error) {
-	items := 0
-	return export(t, v, 0, &items)
+// Callback is a function a script passed to one of the app's. It can be
+// called only before that returns, within the limits of the script's call.
+type Callback struct {
+	vm *VM
+	t  *rt.Thread
+	f  rt.Value
 }
 
-func export(t *rt.Thread, v rt.Value, depth int, items *int) (any, error) {
+// Call runs it. Return its error as it is: it knows its line.
+func (c *Callback) Call(args ...any) (any, error) {
+	in := make([]rt.Value, len(args))
+	for i, a := range args {
+		var err error
+		if in[i], err = c.vm.toLua(c.t, a); err != nil {
+			return nil, err
+		}
+	}
+	out, err := rt.Call1(c.t, c.f, in...)
+	if err != nil {
+		return nil, err
+	}
+	return fromLua(c.t, out)
+}
+
+// fromLua copies a value out of Lua and checks it.
+func fromLua(t *rt.Thread, v rt.Value) (any, error) { return export(t, v, 0, &exporting{}) }
+
+// exporting is one value on its way out.
+type exporting struct {
+	items int
+	vm    *VM // if it may have functions in it: see Callback
+}
+
+func export(t *rt.Thread, v rt.Value, depth int, to *exporting) (any, error) {
 	t.RequireCPU(itemCost)
 	t.RequireMem(itemSize)
-	if *items++; *items > maxItems {
+	if to.items++; to.items > maxItems {
 		return nil, fmt.Errorf("more than %d values", maxItems)
 	}
 	if v.IsNil() {
@@ -202,6 +232,9 @@ func export(t *rt.Thread, v rt.Value, depth int, items *int) (any, error) {
 	if s, ok := v.TryString(); ok {
 		return s, checkString(s)
 	}
+	if _, ok := v.TryClosure(); ok && to.vm != nil {
+		return &Callback{to.vm, t, v}, nil
+	}
 	table, ok := v.TryTable()
 	if !ok {
 		return nil, fmt.Errorf("a %s can't be used here", v.TypeName())
@@ -221,7 +254,7 @@ func export(t *rt.Thread, v rt.Value, depth int, items *int) (any, error) {
 			break
 		}
 		n++
-		x, err := export(t, v, depth+1, items)
+		x, err := export(t, v, depth+1, to)
 		if err != nil {
 			return nil, err
 		}
@@ -232,7 +265,7 @@ func export(t *rt.Thread, v rt.Value, depth int, items *int) (any, error) {
 			if i >= 1 && i <= n {
 				continue
 			}
-			y, err := export(t, x, depth+1, items)
+			y, err := export(t, x, depth+1, to)
 			if err != nil {
 				return nil, err
 			}
@@ -249,7 +282,7 @@ func export(t *rt.Thread, v rt.Value, depth int, items *int) (any, error) {
 		if err := checkString(name); err != nil {
 			return nil, err
 		}
-		y, err := export(t, x, depth+1, items)
+		y, err := export(t, x, depth+1, to)
 		if err != nil {
 			return nil, err
 		}

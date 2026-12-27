@@ -165,6 +165,35 @@ func Field(b any) *[]effect.Effect {
 	return nil
 }
 
+// Script is an entry's Lua, which counts in place of its effects.
+func Script(b any) string {
+	if p := ScriptField(b); p != nil {
+		return *p
+	}
+	return ""
+}
+
+// ScriptField is a body's Script field; nil for a kind without one.
+func ScriptField(b any) *string {
+	switch b := b.(type) {
+	case *body.ClassFeature:
+		return &b.Script
+	case *body.SubclassFeature:
+		return &b.Script
+	case *body.Feat:
+		return &b.Script
+	case *body.OptionalFeature:
+		return &b.Script
+	case *body.Species:
+		return &b.Script
+	case *body.Background:
+		return &b.Script
+	case *body.Item:
+		return &b.Script
+	}
+	return nil
+}
+
 // Effects are an entry's: its own, or those of its wording.
 func Effects(b any) []effect.Effect {
 	if f := Field(b); f != nil && *f != nil {

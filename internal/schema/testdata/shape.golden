@@ -333,6 +333,7 @@ effects[].regain.cost string omitempty
 effects[].regain.costs []int omitempty
 effects[].regain.when string omitempty
 effects[].note string omitempty
+script string omitempty
 tags []string omitempty
 ## body.Feat [feat]
 name string
@@ -416,6 +417,7 @@ effects[].regain.cost string omitempty
 effects[].regain.costs []int omitempty
 effects[].regain.when string omitempty
 effects[].note string omitempty
+script string omitempty
 tags []string omitempty
 ## body.Condition [condition disease status]
 name string
@@ -572,6 +574,7 @@ effects[].regain.cost string omitempty
 effects[].regain.costs []int omitempty
 effects[].regain.when string omitempty
 effects[].note string omitempty
+script string omitempty
 ## body.SubclassFeature [subclassfeature]
 name string
 source string
@@ -649,6 +652,7 @@ effects[].regain.cost string omitempty
 effects[].regain.costs []int omitempty
 effects[].regain.when string omitempty
 effects[].note string omitempty
+script string omitempty
 subclassShortName string
 subclassSource string
 ## body.ItemProperty [itemproperty]
@@ -747,6 +751,7 @@ effects[].regain.cost string omitempty
 effects[].regain.costs []int omitempty
 effects[].regain.when string omitempty
 effects[].note string omitempty
+script string omitempty
 tags []string omitempty
 ## body.Species [species]
 name string
@@ -836,6 +841,7 @@ effects[].regain.cost string omitempty
 effects[].regain.costs []int omitempty
 effects[].regain.when string omitempty
 effects[].note string omitempty
+script string omitempty
 tags []string omitempty
 ## body.Background [background]
 name string
@@ -917,6 +923,7 @@ effects[].regain.cost string omitempty
 effects[].regain.costs []int omitempty
 effects[].regain.when string omitempty
 effects[].note string omitempty
+script string omitempty
 tags []string omitempty
 ## body.Reference [reference]
 name string

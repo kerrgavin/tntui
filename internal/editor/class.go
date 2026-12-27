@@ -61,6 +61,7 @@ type classFeatureForm struct {
 	Subclass bool            `json:"subclass,omitempty"`
 	Entries  entries.Nodes   `json:"entries"`
 	Effects  []effect.Effect `json:"effects,omitzero"`
+	Script   string          `json:"script,omitempty"`
 }
 
 var (
@@ -106,15 +107,18 @@ var columnDescs = []schema.Desc{
 	{Name: "values", Label: "Values", Help: "One value per level, 1 to 20, separated by commas: 2, 2, 3, 3, … Use — for none."},
 }
 
-// featureEffects describes a feature's effects, as its body does.
-var featureEffects = func() schema.Desc {
+// featureEffects and featureScript describe what a feature does, as its body
+// does.
+var featureEffects, featureScript = featureDesc("effects"), featureDesc("script")
+
+func featureDesc(name string) schema.Desc {
 	for _, d := range schema.Fields(reflect.TypeFor[body.ClassFeature]()) {
-		if d.Name == "effects" {
+		if d.Name == name {
 			return d
 		}
 	}
 	return schema.Desc{}
-}()
+}
 
 var classFeatureDescs = []schema.Desc{
 	{Name: "name", Label: "Name", Help: "The feature's name.", Required: true},
@@ -122,6 +126,7 @@ var classFeatureDescs = []schema.Desc{
 	{Name: "subclass", Label: "Subclass level", Help: "Its subclass gives a feature at this level; :classes shows the subclass's features here."},
 	{Name: "entries", Label: "Text", Help: "What it does."},
 	featureEffects,
+	featureScript,
 }
 
 func classDescsOf(rt reflect.Type) []schema.Desc {
@@ -270,7 +275,7 @@ func (t *classTarget) load(cb *body.Class, feature func(model.Ref) (*body.ClassF
 	for _, fr := range cb.Features {
 		ff := classFeatureForm{Name: fr.Name, Level: fr.Level, Subclass: fr.GainSubclass}
 		if fb, ok := feature(fr.Ref); ok {
-			ff.Entries, ff.Effects = fb.Entries, fb.Effects
+			ff.Entries, ff.Effects, ff.Script = fb.Entries, fb.Effects, fb.Script
 		}
 		t.f.Features = append(t.f.Features, ff)
 	}
@@ -402,7 +407,7 @@ func (t *classTarget) built() (model.Ref, *body.Class, []store.Entity) {
 	for _, f := range t.sortedFeatures() {
 		name := strings.TrimSpace(f.Name)
 		fr := model.ClassFeatureRef(name, ref.Name, t.source, f.Level, t.source)
-		fb := &body.ClassFeature{Name: name, Source: t.source, ClassName: ref.Name, ClassSource: t.source, Level: f.Level, Entries: f.Entries, Effects: f.Effects}
+		fb := &body.ClassFeature{Name: name, Source: t.source, ClassName: ref.Name, ClassSource: t.source, Level: f.Level, Entries: f.Entries, Effects: f.Effects, Script: f.Script}
 		out = append(out, store.Entity{Row: pack.IndexRow{Kind: model.KindClassFeature, Name: name, RefName: fr.Name,
 			Source: t.source, Edition: t.edition, Parents: []model.Ref{ref}}, Body: fb})
 		cb.Features = append(cb.Features, body.FeatureRef{Name: name, Level: f.Level, Ref: fr, GainSubclass: f.Subclass})

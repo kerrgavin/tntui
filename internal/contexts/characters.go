@@ -43,10 +43,14 @@ type Characters struct {
 	prompt *linePrompt
 	picker *togglePicker
 	build  *builder
+
+	queue  []*character.Moment // scripts to run: see characterscripts.go
+	agreed bool                // to what the first of them spends
+	told   []string            // to show
 }
 
 // CharacterKeys are the characters context's own bindings.
-var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, Back, Short, Long, Dawn, Conditions, Counter key.Binding }{
+var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, Back, Short, Long, Dawn, Conditions, Cast, Initiative, Counter key.Binding }{
 	In:         key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "list → tracker; on the sheet, follow the link chosen with ]")),
 	Out:        key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back one pane")),
 	New:        key.NewBinding(key.WithKeys("n"), key.WithHelp("n", "new character (:new character)")),
@@ -61,6 +65,8 @@ var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, 
 	Long:       key.NewBinding(key.WithKeys("S")),
 	Dawn:       key.NewBinding(key.WithKeys("D"), key.WithHelp("D", "dawn: magic items get charges back (asked after a long rest)")),
 	Conditions: key.NewBinding(key.WithKeys("c"), key.WithHelp("c", "conditions")),
+	Cast:       key.NewBinding(key.WithKeys("C"), key.WithHelp("C", "cast a spell: takes a slot, and concentration")),
+	Initiative: key.NewBinding(key.WithKeys("i"), key.WithHelp("i", "roll initiative")),
 	Counter:    key.NewBinding(key.WithKeys("a"), key.WithHelp("a / x", "in the tracker: add a counter of your own / remove it")),
 }
 
@@ -81,7 +87,7 @@ func (c *Characters) Keys() []key.Binding {
 		return builderKeys()
 	}
 	k := CharacterKeys
-	return []key.Binding{k.In, k.Out, k.New, k.Edit, k.Level, k.Damage, k.Temp, k.Use, k.Short, k.Dawn, k.Conditions, k.Counter,
+	return []key.Binding{k.In, k.Out, k.New, k.Edit, k.Level, k.Damage, k.Temp, k.Use, k.Short, k.Dawn, k.Conditions, k.Cast, k.Initiative, k.Counter,
 		tui.ListKeys.Up, tui.ListKeys.Down, tui.LinkKeys.Next, tui.LinkKeys.Follow}
 }
 
@@ -124,6 +130,7 @@ func (c *Characters) choose(e *character.Entry) {
 	if e != c.entry {
 		c.pager.Top()
 		c.play.Cursor = 0
+		c.queue, c.agreed = nil, false
 	}
 	c.entry, c.list.Cursor = e, i
 	c.recompute()
@@ -143,10 +150,16 @@ func (c *Characters) recompute() {
 	}
 }
 
-// save writes the chosen character and shows the result of the change.
+// save writes the chosen character and shows the result of the change. What
+// it did to the character is passed on to its scripts.
 func (c *Characters) save() tea.Cmd {
+	var events []character.Event
+	if c.sheet != nil {
+		events = c.sheet.TakeEvents()
+	}
 	err := c.store.Save(c.entry, c.env.Catalog)
 	c.choose(c.entry)
+	c.notice(events)
 	if err != nil {
 		return tui.Status(c.entry.Title() + ": " + err.Error())
 	}
@@ -215,7 +228,11 @@ func (c *Characters) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
 		return c, nil
 	}
 	c.sync()
-	return c, c.key(k, focus)
+	cmd := c.key(k, focus)
+	if next := c.runQueue(); next != nil {
+		cmd = tea.Batch(cmd, next)
+	}
+	return c, cmd
 }
 
 func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
@@ -228,11 +245,17 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 		if ok {
 			return p.then(strings.TrimSpace(p.text))
 		}
+		if p.closed != nil {
+			p.closed()
+		}
 		return nil
 	}
-	if c.picker != nil {
-		if c.picker.key(k) {
+	if p := c.picker; p != nil {
+		if p.key(k) {
 			c.picker = nil
+			if p.closed != nil {
+				p.closed()
+			}
 		}
 		return nil
 	}
@@ -286,7 +309,7 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 	case key.Matches(k, keys.Long):
 		c.prompt = &linePrompt{title: "Long rest?", help: "enter rests · esc cancels", then: func(string) tea.Cmd {
 			c.sheet.LongRest()
-			cmd := tea.Batch(c.save(), tui.Status(c.entry.C.Name+" finished a long rest"))
+			cmd := tea.Batch(c.save(), c.tell(c.entry.C.Name+" finished a long rest"))
 			if len(c.sheet.AtDawn()) > 0 {
 				c.prompt = &linePrompt{title: "Is it past dawn?", help: "enter: magic items get charges back · esc: not yet (D later)",
 					then: func(string) tea.Cmd { return c.dawn() }}
@@ -296,6 +319,11 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 		return nil
 	case key.Matches(k, keys.Dawn):
 		return c.dawn()
+	case key.Matches(k, keys.Cast):
+		return c.cast()
+	case key.Matches(k, keys.Initiative):
+		c.sheet.Happened(character.OnInitiative)
+		return tea.Batch(c.save(), c.tell(fmt.Sprintf("initiative: 1d20 %+d", c.sheet.Initiative)))
 	case key.Matches(k, keys.Conditions):
 		c.conditions("Conditions", &c.entry.C.Play.Conditions)
 		return nil
@@ -335,11 +363,12 @@ func (c *Characters) dawn() tea.Cmd {
 			c.sheet.Refill(i, 0)
 		}
 	}
+	c.sheet.Happened(character.OnDawn)
 	saved := c.save()
 	var ask func() tea.Cmd
 	ask = func() tea.Cmd {
 		if len(roll) == 0 {
-			return tui.Status("a new day: magic items have their charges back")
+			return c.tell("a new day: magic items have their charges back")
 		}
 		i := slices.IndexFunc(c.sheet.Uses, func(u character.Use) bool { return u.Name == roll[0] })
 		roll = roll[1:]
@@ -371,7 +400,7 @@ func (c *Characters) dawn() tea.Cmd {
 func (c *Characters) shortRest() tea.Cmd {
 	rest := func(dice, rolled int) tea.Cmd {
 		c.sheet.ShortRest(dice, rolled)
-		return tea.Batch(c.save(), tui.Status(c.entry.C.Name+" finished a short rest"))
+		return tea.Batch(c.save(), c.tell(c.entry.C.Name+" finished a short rest"))
 	}
 	left := c.sheet.HitDiceLeft()
 	c.prompt = &linePrompt{title: "Short rest: hit dice to spend", help: fmt.Sprintf("%d left · enter alone spends none", left), then: func(s string) tea.Cmd {
@@ -423,6 +452,7 @@ func (c *Characters) conditions(title string, now *[]string) {
 		} else {
 			*now = append(*now, p.refs[i])
 		}
+		c.condition(now, p.refs[i])
 		c.save()
 	}
 	c.picker = p
@@ -490,6 +520,7 @@ type playRow struct {
 	add                bool                      // adds a companion
 	choice             string                    // the ID of one of its Choices, to change
 	pay                *character.Spend          // a slot or hit die it takes
+	act                int                       // of the sheet's Actions, + 1
 }
 
 // playRows lists what the character can use up.
@@ -518,6 +549,22 @@ func (c *Characters) playRows() {
 	}
 	for i, h := range s.HitDice {
 		add(playRow{label: "Hit dice (" + h.Key() + ")", value: render.SlotBoxes(h.Max, h.Used), use: func(n int) { s.UseHitDie(i, n) }})
+	}
+	acts := func(head, from string) {
+		for i, a := range s.Actions {
+			if a.From != from {
+				continue
+			}
+			r := playRow{head: head, label: a.Name, value: a.Note, act: i + 1}
+			if j := slices.IndexFunc(s.Uses, func(u character.Use) bool { return u.Name == from }); j >= 0 {
+				r.label = "  " + r.label
+				if !s.Enough(j, 1) {
+					r.short = "not enough left: " + from
+				}
+			}
+			add(r)
+			head = ""
+		}
 	}
 	pays := func(from ...string) {
 		for i, x := range s.Spends {
@@ -602,7 +649,9 @@ func (c *Characters) playRows() {
 			}
 		}
 		regains(func(r character.Regain) bool { return r.Pool == i })
+		acts("", u.Name)
 	}
+	acts("Actions", "")
 	head = "Chosen until a rest"
 	for _, ch := range s.Choices {
 		if ch.Change == "" {
@@ -676,6 +725,8 @@ func (c *Characters) playKey(k tea.KeyPressMsg) tea.Cmd {
 		}}
 	case key.Matches(k, keys.Use) && r.short != "":
 		return tui.Status(r.short)
+	case key.Matches(k, keys.Use) && r.act > 0:
+		c.queue = append(c.queue, c.sheet.Act(r.act-1))
 	case key.Matches(k, keys.Use) && r.regain > 0:
 		i := r.regain - 1
 		return c.askSlots(c.sheet.Regains[i].Name, func() (string, string, error) { return c.sheet.RegainAsk(i) },
@@ -841,6 +892,7 @@ func (c *Characters) levelUp() tea.Cmd {
 		return tui.Status("no backup made, so nothing changed: " + err.Error())
 	}
 	ch.Classes[0].Level++
+	c.sheet.Happened(character.OnLevelUp, "level", ch.TotalLevel())
 	if cmd := c.save(); cmd != nil {
 		return cmd
 	}
@@ -966,6 +1018,7 @@ func (c *Characters) Overlay(w, h int) string {
 type linePrompt struct {
 	title, help, text string
 	then              func(string) tea.Cmd
+	closed            func() // left with esc; may be nil
 }
 
 // key handles a key: done when the prompt closes, ok when it was entered.
@@ -1011,7 +1064,9 @@ type togglePicker struct {
 	on     []bool
 	cursor int
 	single bool // closes once one is picked
+	help   string
 	toggle func(i int)
+	closed func() // may be nil
 }
 
 // key reports whether the picker closes.
@@ -1047,7 +1102,11 @@ func (p *togglePicker) view(w, h int) string {
 		}
 		lines = append(lines, l)
 	}
-	lines = append(lines, "", pickDim.Render(ansi.Truncate("j/k move · space toggles · esc done", maxW, "…")))
+	help := p.help
+	if help == "" {
+		help = "j/k move · space toggles · esc done"
+	}
+	lines = append(lines, "", pickDim.Render(ansi.Truncate(help, maxW, "…")))
 	return pickBox.Render(strings.Join(lines, "\n"))
 }
 

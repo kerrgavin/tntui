@@ -290,7 +290,12 @@ func TestScriptsLoad(t *testing.T) {
 func withScript(t *testing.T, src string, change func(c *Character)) *Sheet {
 	t.Helper()
 	was := viaLua
-	viaLua = func([]effect.Effect) string { return src }
+	viaLua = func(list []effect.Effect) string {
+		if len(list) == 1 && list[0].Bonus != nil && slices.Equal(list[0].Bonus.To, []string{"initiative"}) { // the feat
+			return src
+		}
+		return tolua.Script(list)
+	}
 	defer func() { viaLua = was }()
 	c := New("x", "2024")
 	c.Abilities = Scores{16, 14, 10, 10, 10, 10}

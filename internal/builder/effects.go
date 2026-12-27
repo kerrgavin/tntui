@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -14,6 +15,7 @@ import (
 	"tntui/internal/body"
 	"tntui/internal/effect"
 	"tntui/internal/effect/extract"
+	"tntui/internal/effect/tolua"
 	"tntui/internal/entries"
 	"tntui/internal/markup"
 	"tntui/internal/model"
@@ -50,6 +52,42 @@ func handEffects() (map[string]effect.Table, error) {
 	return out, nil
 }
 
+// Lua for what features do in play, which effects can't say: a file for each
+// book, in parts.
+//
+//go:embed scripts/*.lua
+var scriptFiles embed.FS
+
+// handScripts reads scripts/, by lower-cased source and then effect.Key.
+func handScripts() (map[string]map[string]string, error) {
+	files, err := scriptFiles.ReadDir("scripts")
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]map[string]string{}
+	for _, f := range files {
+		data, err := scriptFiles.ReadFile(path.Join("scripts", f.Name()))
+		if err != nil {
+			return nil, err
+		}
+		parts := map[string]string{}
+		for _, part := range strings.Split("\n"+string(data), "\n--- ")[1:] {
+			title, src, _ := strings.Cut(part, "\n")
+			group, name, ok := strings.Cut(strings.TrimSpace(title), "/")
+			if !ok {
+				return nil, fmt.Errorf("scripts/%s: %q isn't Group/Name", f.Name(), title)
+			}
+			k := effect.Key(group, name)
+			if _, twice := parts[k]; twice {
+				return nil, fmt.Errorf("scripts/%s: %s is there twice", f.Name(), title)
+			}
+			parts[k] = strings.TrimSpace(src) + "\n"
+		}
+		out[strings.ToLower(strings.TrimSuffix(f.Name(), ".lua"))] = parts
+	}
+	return out, nil
+}
+
 // EffectScan is what a build found of effects.
 type EffectScan struct {
 	Entries int // that can have effects
@@ -62,9 +100,10 @@ type EffectScan struct {
 }
 
 type effectSetter struct {
-	hand map[string]effect.Table
-	used map[string]bool
-	scan *EffectScan
+	hand    map[string]effect.Table
+	scripts map[string]map[string]string
+	used    map[string]bool
+	scan    *EffectScan
 }
 
 // set gives a body its effects; an empty list when it has none.
@@ -87,6 +126,13 @@ func (s *effectSetter) set(e *RawEntity, b any) {
 		list = []effect.Effect{}
 	}
 	*field = list
+	if name, ok := entryName(b); ok {
+		k := effect.Key(group, name)
+		if src, ok := s.scripts[src][k]; ok { // with its effects, which it replaces
+			*extract.ScriptField(b) = tolua.Script(list) + src
+			s.used[strings.ToLower(e.Source)+" script "+k], byHand = true, true
+		}
+	}
 	s.scan.Entries++
 	if len(list) > 0 {
 		s.scan.With++
@@ -103,6 +149,12 @@ func (s *effectSetter) set(e *RawEntity, b any) {
 			s.scan.Unread = append(s.scan.Unread, group+": "+name+" ("+e.Source+")")
 		}
 	}
+}
+
+// entryName is the name in a body that can have effects.
+func entryName(b any) (string, bool) {
+	f := reflect.ValueOf(b).Elem().FieldByName("Name")
+	return f.String(), f.IsValid()
 }
 
 func effectGroup(k model.Kind, b any) string {
@@ -132,6 +184,13 @@ func (s *effectSetter) unused(store *Store) {
 		for k := range t {
 			if !s.used[src+" "+k] {
 				s.scan.Unused = append(s.scan.Unused, src+": "+k)
+			}
+		}
+	}
+	for src, parts := range s.scripts {
+		for k := range parts {
+			if read[src] && !s.used[src+" script "+k] {
+				s.scan.Unused = append(s.scan.Unused, src+": script "+k)
 			}
 		}
 	}

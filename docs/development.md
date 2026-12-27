@@ -23,7 +23,7 @@ The only requirement is Go 1.27 or newer. Many tests check the app against every
 | `internal/search` | The search index and the `key:value` filters |
 | `internal/encounter` | XP and difficulty, and finding monsters and items in table text |
 | `internal/effect` | What features do to a character sheet, as data, and reading it from their text (`extract`): see [effects.md](effects.md) |
-| `internal/script` | The sandbox for Lua in packs: what scripts can reach, and their limits. `internal/character/script.go` has the hooks for characters, and `internal/effect/tolua` writes effects as Lua. Only tests use them yet |
+| `internal/script` | The sandbox for Lua in packs: what scripts can reach, and their limits. `internal/character/script.go` has the hooks for the sheet and `happen.go` those for play: see [scripts.md](scripts.md). `internal/effect/tolua` writes effects as Lua; `internal/builder/scripts/` holds the handwritten ones |
 | `internal/character` | Character files, the numbers on a sheet, and rests, damage and uses |
 | `internal/model`, `body`, `entries`, `markup` | What an entry is: refs and kinds, a body per kind, card text, the `{@tag}` markup |
 | `internal/schema`, `textpack` | The content schema: field descriptions, validation, migrations, the YAML form |

@@ -80,6 +80,8 @@ type ClassFeature struct {
 	// Effects are what it does to a character sheet. None at all (null)
 	// means they're read from the text; an empty list, that there are none.
 	Effects []effect.Effect `json:"effects,omitzero"`
+	// Script is Lua that says what it does, in place of Effects.
+	Script string `json:"script,omitempty"`
 }
 
 // Subclass is a subclass of ClassName|ClassSource. Feature text lives in

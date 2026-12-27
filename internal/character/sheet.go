@@ -54,6 +54,7 @@ type Sheet struct {
 	Dice     []DiceRoll
 	Regains  []Regain
 	Edges    []Edge // advantage and disadvantage
+	Actions  []Action
 
 	Armor, Weapons, Tools, Languages []string
 
@@ -74,6 +75,9 @@ type Sheet struct {
 
 	effects     []active
 	scripts     []*scripted
+	taken       int     // how many entries' effects or scripts it has
+	events      []Event // since it was worked out
+	quiet       bool    // leaves them out
 	engine      *engine
 	moreFeats   int      // that its species lets it take
 	old         []string // packs of books from before there were effects
@@ -183,7 +187,10 @@ func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
 	s.engine.vm.StartTurn()
 	defer func() {
 		engines.Put(s.engine)
-		s.engine, s.scripts = nil, nil // they're this call's
+		s.engine = nil
+		for _, sc := range s.scripts { // compiled for that engine
+			sc.script = nil
+		}
 	}()
 	s.scores()
 	var classes []loadedClass
@@ -222,6 +229,7 @@ func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
 	s.companions(cat)
 	s.play()
 	s.adjust()
+	s.actionScripts()
 	s.notes()
 	s.todo(cat, classes)
 	return s
@@ -468,7 +476,7 @@ func (s *Sheet) items(cat *catalog.Catalog) []gear {
 		if g.b != nil {
 			if it.Attuned || g.b.Attunement == "" || g.b.Attunement == "optional" {
 				x := source{group: "Item", name: it.Label(), from: it.Label(), ref: g.ref, level: s.Level, item: g.n,
-					nth:   same[g.ref] + 1,
+					nth: same[g.ref] + 1, script: extract.Script(g.b),
 					armor: g.is("shield") || g.is("light armor") || g.is("medium armor") || g.is("heavy armor")}
 				same[g.ref]++
 				s.take(x, s.effectsOf(g.ref, g.b), map[string]bool{}, nil)

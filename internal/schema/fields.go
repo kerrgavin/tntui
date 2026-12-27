@@ -71,7 +71,7 @@ func describe[T any](ds ...Desc) {
 		panic("schema: " + t.String() + " described twice")
 	}
 	if f, ok := t.FieldByName("Effects"); ok && len(f.Index) == 1 && f.Type == reflect.TypeFor[[]effect.Effect]() {
-		ds = append(ds, effectsF())
+		ds = append(ds, effectsF(), scriptF())
 	}
 	if f, ok := t.FieldByName("Tags"); ok && f.Type == reflect.TypeFor[[]string]() && isBody(t) {
 		ds = append(ds, tagsF()) // every entry kind's last field (T74)

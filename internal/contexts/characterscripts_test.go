@@ -1,0 +1,140 @@
+package contexts
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"tntui/internal/character"
+	"tntui/internal/tui"
+)
+
+// playedChar opens the app on a character, in the tracker.
+func playedChar(t *testing.T, change func(c *character.Character)) (*tui.App, *Characters) {
+	t.Helper()
+	env := envFrom(t, srdDir(t))
+	env.CharacterDir = t.TempDir()
+	c := character.New("Grom", "2024")
+	c.Abilities = character.Scores{16, 14, 14, 10, 10, 10}
+	change(c)
+	data, err := c.Encode(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(env.CharacterDir, "grom.yaml"), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	a := appFrom(env, 150, 46)
+	typeKeys(a, ":characters", "enter", "enter")
+	return a, a.Context().(*Characters)
+}
+
+func row(t *testing.T, c *Characters, label string) {
+	t.Helper()
+	for i, r := range c.rows {
+		if strings.TrimSpace(r.label) == label {
+			c.play.Cursor = i
+			return
+		}
+	}
+	t.Fatalf("no row %q", label)
+}
+
+func TestRelentlessRage(t *testing.T) {
+	a, c := playedChar(t, func(c *character.Character) {
+		c.Classes = []character.Class{{Class: "Barbarian|XPHB", Level: 11}}
+		c.Play.Active = []string{"Rage"}
+	})
+	typeKeys(a, "-", "9", "9", "9", "enter") // dead outright
+	if c.prompt != nil || c.sheet.HP() != 0 {
+		t.Fatalf("prompt %+v, HP %d", c.prompt, c.sheet.HP())
+	}
+	typeKeys(a, "+", "3", "0", "enter", "-", "3", "0", "enter")
+	screenHas(t, screen(a), "Relentless Rage: Constitution save, DC 10: made it?")
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Relentless Rage: hit points 0 → 22")
+	typeKeys(a, "-", "2", "2", "enter")
+	screenHas(t, screen(a), "DC 15")
+	typeKeys(a, "esc") // failed
+	if c.prompt != nil || c.sheet.HP() != 0 || onlyChar(t, c).Play.Remembered == nil {
+		t.Errorf("prompt %+v, HP %d", c.prompt, c.sheet.HP())
+	}
+	typeKeys(a, "S", "enter")
+	screenHas(t, screen(a), "Grom finished a long rest")
+	if r := onlyChar(t, c).Play.Remembered; r != nil {
+		t.Errorf("still remembers %v", r)
+	}
+}
+
+// What costs something waits for a yes.
+func TestRelentlessEndurance(t *testing.T) {
+	a, c := playedChar(t, func(c *character.Character) {
+		c.Classes = []character.Class{{Class: "Fighter|XPHB", Level: 1}}
+		c.Species = "Orc|XPHB"
+	})
+	fall := func() { typeKeys(a, "-", "1", "2", "enter") }
+	fall()
+	screenHas(t, screen(a), "Relentless Endurance −1, hit points 0 → 1")
+	typeKeys(a, "esc")
+	if c.sheet.HP() != 0 || len(c.entry.C.Play.Uses) != 0 {
+		t.Errorf("after a no: HP %d, %v", c.sheet.HP(), c.entry.C.Play.Uses)
+	}
+	typeKeys(a, "+", "9", "enter")
+	fall()
+	typeKeys(a, "enter")
+	if ch := onlyChar(t, c); c.sheet.HP() != 1 || ch.Play.Uses["Relentless Endurance"] != 1 {
+		t.Errorf("after a yes: HP %d, %v", c.sheet.HP(), ch.Play.Uses)
+	}
+	fall()
+	if c.prompt != nil {
+		t.Errorf("asked again: %+v", c.prompt)
+	}
+}
+
+func TestSecondWind(t *testing.T) {
+	a, c := playedChar(t, func(c *character.Character) {
+		c.Classes = []character.Class{{Class: "Fighter|XPHB", Level: 5}}
+		c.Play.Damage = 20
+	})
+	hp := c.sheet.HP()
+	row(t, c, "Heal")
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Second Wind: Heal: Roll 1d10 + 5")
+	typeKeys(a, "x", "enter") // asked again
+	screenHas(t, screen(a), "Roll 1d10 + 5")
+	typeKeys(a, "esc")
+	if len(c.entry.C.Play.Uses) != 0 || len(c.queue) != 0 {
+		t.Errorf("called off: %v", c.entry.C.Play.Uses)
+	}
+	typeKeys(a, "enter", "1", "1", "enter")
+	if c.sheet.HP() != hp+11 || c.entry.C.Play.Uses["Second Wind"] != 1 {
+		t.Errorf("HP %d → %d, %v", hp, c.sheet.HP(), c.entry.C.Play.Uses)
+	}
+	c.entry.C.Play.Uses["Second Wind"] = 9
+	c.recompute()
+	row(t, c, "Heal")
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "not enough left: Second Wind")
+}
+
+func TestCast(t *testing.T) {
+	a, c := playedChar(t, func(c *character.Character) {
+		c.Classes = []character.Class{{Class: "Wizard|XPHB", Level: 3}}
+		c.Spells = []character.Spell{{Spell: "Fire Bolt|XPHB"}, {Spell: "Blur|XPHB"}}
+	})
+	typeKeys(a, "C", "enter")
+	screenHas(t, screen(a), "cast Fire Bolt")
+	typeKeys(a, "C", "j")
+	screenHas(t, screen(a), "Blur · level 2")
+	typeKeys(a, "enter", "enter")
+	if p := onlyChar(t, c).Play; p.Slots[2] != 1 || p.Concentrating != "Blur" {
+		t.Errorf("%+v", p)
+	}
+	typeKeys(a, "C", "j", "enter")
+	c.prompt.text = "1"
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "no level 1 slot left for it")
+	typeKeys(a, "i")
+	screenHas(t, screen(a), "initiative: 1d20 +2")
+}

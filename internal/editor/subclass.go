@@ -47,6 +47,7 @@ type featureForm struct {
 	Level   int             `json:"level"`
 	Entries entries.Nodes   `json:"entries"`
 	Effects []effect.Effect `json:"effects,omitzero"`
+	Script  string          `json:"script,omitempty"`
 }
 
 var (
@@ -68,6 +69,7 @@ var featureDescs = []schema.Desc{
 	{Name: "level", Label: "Level", Help: "The class level it's gained at.", Min: 1, Max: 20},
 	{Name: "entries", Label: "Text", Help: "What it does."},
 	featureEffects,
+	featureScript,
 }
 
 func subclassDescsOf(rt reflect.Type) []schema.Desc {
@@ -184,7 +186,7 @@ func (t *subclassTarget) load(sb *body.Subclass, feature func(model.Ref) (*body.
 	for _, fr := range sb.Features {
 		ff := featureForm{Name: fr.Name, Level: fr.Level}
 		if fb, ok := feature(fr.Ref); ok {
-			ff.Entries, ff.Effects = fb.Entries, fb.Effects
+			ff.Entries, ff.Effects, ff.Script = fb.Entries, fb.Effects, fb.Script
 		}
 		t.f.Features = append(t.f.Features, ff)
 	}
@@ -345,7 +347,7 @@ func (t *subclassTarget) built(cls model.Ref) (model.Ref, *body.Subclass, []stor
 		fname := strings.TrimSpace(f.Name)
 		fr := model.SubclassFeatureRef(fname, cls.Name, cls.Source, short, t.source, f.Level, t.source)
 		fb := &body.SubclassFeature{ClassFeature: body.ClassFeature{Name: fname, Source: t.source, ClassName: cls.Name,
-			ClassSource: cls.Source, Level: f.Level, Entries: f.Entries, Effects: f.Effects}, SubclassShortName: short, SubclassSource: t.source}
+			ClassSource: cls.Source, Level: f.Level, Entries: f.Entries, Effects: f.Effects, Script: f.Script}, SubclassShortName: short, SubclassSource: t.source}
 		out = append(out, store.Entity{Row: pack.IndexRow{Kind: model.KindSubclassFeature, Name: fname, RefName: fr.Name,
 			Source: t.source, Edition: t.edition, Parents: []model.Ref{ref}}, Body: fb})
 		sb.Features = append(sb.Features, body.FeatureRef{Name: fname, Level: f.Level, Ref: fr})

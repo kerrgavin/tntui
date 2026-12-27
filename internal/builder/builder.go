@@ -248,7 +248,11 @@ func (b *Builder) Build(outDir string) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	effects := &effectSetter{hand: hand, used: map[string]bool{}, scan: &res.Effects}
+	scripts, err := handScripts()
+	if err != nil {
+		return nil, err
+	}
+	effects := &effectSetter{hand: hand, scripts: scripts, used: map[string]bool{}, scan: &res.Effects}
 	groups, problems := b.convert(store, fluff, effects)
 	res.Problems = append(res.Problems, problems...)
 	if b.DataDir != "" && len(b.Homebrew) == 0 {

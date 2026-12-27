@@ -519,6 +519,11 @@ func describeOther() {
 	)
 }
 
+// scriptF describes the Lua that can stand in for them.
+func scriptF() Desc {
+	return f("script", "Script", "Lua that says what it does to a character sheet and in play. With one, the effects don't count.")
+}
+
 // effectsF describes the effects of the entries a character can have.
 func effectsF() Desc {
 	return f("effects", "Effects", "What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none.")

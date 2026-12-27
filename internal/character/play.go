@@ -17,9 +17,14 @@ func (s *Sheet) Hurt(n int) {
 	if n <= 0 {
 		return
 	}
+	was := s.HP()
 	soaked := min(p.TempHP, n)
 	p.TempHP -= soaked
 	p.Damage = min(p.Damage+n-soaked, s.MaxHP)
+	s.happened(OnDamage, "amount", n, "lost", n-soaked, "hp", s.HP())
+	if was > 0 && s.HP() == 0 {
+		s.happened(OnZeroHP, "amount", n, "beyond", n-soaked-was)
+	}
 }
 
 // Heal gives back n hit points. Getting any ends dying.
@@ -32,6 +37,7 @@ func (s *Sheet) Heal(n int) {
 	if s.HP() > 0 {
 		p.DeathSuccess, p.DeathFailure = 0, 0
 	}
+	s.happened(OnHeal, "amount", n, "hp", s.HP())
 }
 
 // Spend uses up n (or, below 0, gives back) of a used-up count kept in m,
@@ -51,6 +57,9 @@ func spend[K comparable](m *map[K]int, key K, n, limit int) {
 // UseSlot uses n spell slots of a level (1 to 9).
 func (s *Sheet) UseSlot(level, n int) {
 	if level >= 1 && level <= 9 {
+		if n = min(n, max(s.Slots[level-1]-s.C.Play.Slots[level], 0)); n > 0 {
+			s.happened(OnSpend, "name", effect.SpellSlot, "level", level, "amount", n)
+		}
 		m := s.C.Play.Slots
 		if extra := m[level]; extra < 0 { // slots a feature made
 			if n > 0 {
@@ -67,13 +76,20 @@ func (s *Sheet) UseSlot(level, n int) {
 
 // UsePact uses n pact slots.
 func (s *Sheet) UsePact(n int) {
+	if n = min(n, max(s.Pact-s.C.Play.PactSlots, 0)); n > 0 {
+		s.happened(OnSpend, "name", effect.PactSlot, "level", s.PactLvl, "amount", n)
+	}
 	s.C.Play.PactSlots = clamp(s.C.Play.PactSlots+n, 0, s.Pact)
 }
 
 // UseFeature uses n of a limited use, by its place in Uses.
 func (s *Sheet) UseFeature(i, n int) {
 	if i >= 0 && i < len(s.Uses) {
+		was := s.C.Play.Uses[s.Uses[i].Name]
 		spend(&s.C.Play.Uses, s.Uses[i].Name, n, s.Uses[i].Max)
+		if n = s.C.Play.Uses[s.Uses[i].Name] - was; n > 0 {
+			s.happened(OnSpend, "name", s.Uses[i].Name, "amount", n)
+		}
 	}
 }
 
@@ -224,6 +240,11 @@ func (s *Sheet) Enough(pool, cost int) bool {
 func (s *Sheet) Flip(i int, undo bool) {
 	w := s.Switches[i]
 	p := &s.C.Play
+	defer func() {
+		if on := p.isActive(w.Name); on != w.On && !undo {
+			s.happened(OnSwitch, "name", w.Name, "on", on)
+		}
+	}()
 	switch {
 	case w.On:
 		p.Active = slices.DeleteFunc(p.Active, func(a string) bool { return strings.EqualFold(a, w.Name) })
@@ -241,7 +262,11 @@ func (s *Sheet) Flip(i int, undo bool) {
 // UseHitDie uses n hit dice, by their place in HitDice.
 func (s *Sheet) UseHitDie(i, n int) {
 	if i >= 0 && i < len(s.HitDice) {
+		was := s.C.Play.HitDice[s.HitDice[i].Key()]
 		spend(&s.C.Play.HitDice, s.HitDice[i].Key(), n, s.HitDice[i].Max)
+		if n = s.C.Play.HitDice[s.HitDice[i].Key()] - was; n > 0 {
+			s.happened(OnSpend, "name", effect.HitDie, "amount", n)
+		}
 	}
 }
 
@@ -258,6 +283,7 @@ func (s *Sheet) HitDiceLeft() int {
 // of rolled, and brings back what a short rest does. The Constitution
 // modifier is added here.
 func (s *Sheet) ShortRest(dice, rolled int) {
+	defer s.only(OnShortRest)()
 	dice = clamp(dice, 0, s.HitDiceLeft())
 	if dice > 0 {
 		heal := rolled + dice*s.Mods[Con]
@@ -296,6 +322,7 @@ func (s *Sheet) ShortRest(dice, rolled int) {
 // LongRest brings back hit points, slots and uses, one level of
 // exhaustion, and hit dice: all in 2024, half the total in 2014.
 func (s *Sheet) LongRest() {
+	defer s.only(OnLongRest)()
 	p := &s.C.Play
 	p.Damage, p.TempHP, p.DeathSuccess, p.DeathFailure = 0, 0, 0, 0
 	p.Slots, p.PactSlots, p.Concentrating, p.Active = nil, 0, "", nil

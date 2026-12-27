@@ -26,6 +26,11 @@ const (
 	hookSheet = "character.sheet"
 	// hookAttack changes one attack, a. It's called for each.
 	hookAttack = "character.attack"
+	// hookActions lists what the player can do, for the tracker, with a
+	// function for each: see happen.go.
+	hookActions = "character.actions"
+	// hookOn is followed by one of Events. Those get e too: what happened.
+	hookOn = "character.on."
 )
 
 // engine runs scripts for one Compute at a time, and keeps them compiled for
@@ -52,7 +57,10 @@ func (e *engine) load(name, source string) (*script.Script, error) {
 		l.Script, l.err = e.vm.Load(name, source)
 		if l.err == nil {
 			for _, h := range l.Hooks() {
-				if !slices.Contains([]string{hookChoices, hookScores, hookSheet, hookAttack}, h) {
+				if event, on := strings.CutPrefix(h, hookOn); on && slices.Contains(Events, event) {
+					continue
+				}
+				if !slices.Contains([]string{hookChoices, hookScores, hookSheet, hookAttack, hookActions}, h) {
 					l.err = fmt.Errorf("%s: there's no %s to define", name, h)
 				}
 			}
@@ -66,6 +74,7 @@ func (e *engine) load(name, source string) (*script.Script, error) {
 type scripted struct {
 	source
 	script *script.Script
+	hooks  []string
 	picked map[string]bool // the options chosen in it
 	offers []source        // all the options it has
 	again  bool            // the same feature came before, at a lower level
@@ -74,17 +83,17 @@ type scripted struct {
 
 // takeScript is take for an entry with a script: it offers its choices now,
 // and the rest when that can be worked out.
-func (s *Sheet) takeScript(x source, src string, classes []loadedClass) {
-	if src == "" {
+func (s *Sheet) takeScript(x source, again bool, classes []loadedClass) {
+	if x.script == "" {
 		return
 	}
-	x.at = 2 * len(s.scripts)
-	sc := &scripted{source: x, picked: map[string]bool{}}
+	sc := &scripted{source: x, picked: map[string]bool{}, again: again}
 	var err error
-	if sc.script, err = s.engine.load(x.name, src); err != nil {
+	if sc.script, err = s.engine.load(x.name, x.script); err != nil {
 		s.scriptFailed(sc, err)
 		return
 	}
+	sc.hooks = sc.script.Hooks()
 	s.scripts = append(s.scripts, sc)
 	if !sc.script.Has(hookChoices) {
 		return
@@ -109,7 +118,10 @@ func (s *Sheet) runScripts(name string) {
 	seen := map[string]bool{}
 	for _, sc := range s.scripts {
 		key := func(x source) string { return strconv.Itoa(sc.item) + "/" + x.id() }
-		sc.again = seen[key(sc.source)]
+		sc.again = sc.again || seen[key(sc.source)]
+		if sc.again { // after one with effects, too
+			seen[key(sc.source)] = true
+		}
 		h := &hooking{s: s, sc: sc, hook: name}
 		if !sc.failed && sc.script.Has(name) && h.call(h.object(sc.source)) == nil {
 			if sc.nth > 1 {
@@ -193,6 +205,8 @@ type hooking struct {
 	classes []loadedClass
 	asked   []active
 	parts   []source
+	actions []Action
+	run     *running // when it can change the character
 }
 
 // call runs it. What it asked for counts only if there was no error.
@@ -232,6 +246,11 @@ func (h *hooking) object(x source) *script.Object {
 				return "2024", nil
 			}
 			return "2014", nil
+		}
+		if h.playing() {
+			if v, ok := s.playField(x, field); ok {
+				return v, nil
+			}
 		}
 		ability := slices.Index(Abilities[:], field)
 		if ability < 0 && !slices.Contains([]string{"scores", "armor", "shield", "weapons"}, field) {
@@ -300,6 +319,10 @@ func (h *hooking) object(x source) *script.Object {
 	add := func(name string, f script.Func) { o.Methods[name] = f }
 	if h.hook == hookChoices {
 		add("choose", func(args []any) (any, error) { return nil, h.choose(x, args) })
+		return o
+	}
+	if h.playing() {
+		h.playMethods(x, add)
 		return o
 	}
 	// c:switch("Rage") offers a switch for the tracker, and is whether it's
