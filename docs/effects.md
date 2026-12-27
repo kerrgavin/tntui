@@ -47,11 +47,12 @@ Each does one of these:
 | `use` | Limited uses: `name`, `max` and `reset` (`short rest`, `long rest`, `one per short rest`, `never`) |
 | `spend` | Something, by `name`, that takes `cost` (1) of the limited use named in `from`: `Ki Points`, `Superiority Dice`. Left out for a character without that use |
 | `dice` | What a feature rolls: `name` and `roll` |
+| `advantage` | Advantage `on` some d20 rolls: `saves`, `checks`, `attacks`, `initiative`, `death saves`, `str checks`, `wis saves`, or a skill. `only` says in words what limits it (`against being charmed`); `disadvantage: true` makes it that |
 | `note` | Words for the sheet's Notes, about something it can't work out |
 
 and can have:
 - `from: 5`, the level it starts at: the class's for a feature, the character's for the rest.
-- `when`, a list that must all hold: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`, `feature NAME`, `chose NAME`, `active NAME`.
+- `when`, a list that must all hold: `armor`, `no armor`, `no heavy armor`, `no medium armor`, `no shield`, `one weapon`, `feature NAME`, `chose NAME`, `active NAME`.
 - `part`, the trait of a species or option of a feature it belongs to.
 
 **Options.** A feature that lets the player pick one of several has a `choose` of `what: option`, and each option's effects say
@@ -74,6 +75,9 @@ effects:
     bonus: {to: [ac], add: 1}
 ```
 
+**Speeds**, under `grant`, are `fly 60 ft.`, or `climb` alone for one as fast as walking. `walk 35 ft.` is the least the walking
+speed can be; `bonus: {to: [speed], add: 10}` adds to it.
+
 **Weapons** are a list of alternatives. The words of each must all fit: `melee`, `ranged`, `simple`, `martial`, `magic`, `unarmed`,
 a property (`light`), a word of the weapon's name, `chosen` for the entry's own `weapon training`, or `this` for the item itself. `not`
 turns the next one around.
@@ -89,7 +93,7 @@ the same effects, not from more syntax here.
 ## Where the books' effects come from
 
 `tntui-pack build` works them out for each entry, from three places. For the same thing, a later one counts over an earlier:
-1. **The text.** Books put simple proficiencies, options, limited uses and their costs alike (`internal/effect/extract`).
+1. **The text.** Books put simple proficiencies, options, limited uses and their costs, advantage and speeds alike (`internal/effect/extract`).
 2. **5etools' own fields:** a feat's ability increase, a species' languages, an item's bonus.
 3. **Written by hand,** in [`internal/builder/effects`](../internal/builder/effects), a file for each book. A key is `Class/Feature`
    (a subclass's features go under its class), `Species/Trait`, `Feat/`, `Option/`, `Background/` or `Item/` and a name. These hold

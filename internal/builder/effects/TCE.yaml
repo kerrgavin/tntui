@@ -27,6 +27,8 @@ Wizard/Bladesong:
     bonus: {to: [ac], add: int min 1}
   - when: [active Bladesong, no shield]
     bonus: {to: [speed], add: 10}
+  - when: [active Bladesong, no shield]
+    advantage: {on: [Acrobatics]}
 Fighter/Giant's Might:
   - use: {name: Giant's Might, max: pb, reset: long rest}
   - dice: {name: Giant's Might, roll: 1d6 then 1d8 at 10 then 1d10 at 18}

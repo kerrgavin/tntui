@@ -121,6 +121,14 @@ func Of(b any, hand Hand, given []effect.Effect) (out []effect.Effect, ok bool) 
 		} else if given == nil {
 			r.out = item(b)
 		}
+		// What does a dozen things, such as an artifact or a deck, isn't
+		// read: which of them holds isn't in the words around it.
+		if t := text(b.Entries) + text(b.AdditionalEntries); len(t) < 3500 {
+			r.out = append(r.out, readAdvantage(b.Name, t, true)...)
+			if !slices.ContainsFunc(given, changesSpeed) {
+				r.out = append(r.out, readSpeeds(b.Name, t, true, false)...)
+			}
+		}
 	default:
 		return nil, false
 	}
@@ -190,7 +198,7 @@ func subjects(e effect.Effect) []string {
 			name string
 			list []string
 		}{{"armor", g.Armor}, {"weapon", g.Weapons}, {"tool", g.Tools}, {"language", g.Languages}, {"skill", g.Skills},
-			{"expertise", g.Expertise}, {"save", g.Saves}, {"resist", g.Resist}, {"spell", g.Spells}} {
+			{"expertise", g.Expertise}, {"save", g.Saves}, {"resist", g.Resist}, {"spell", g.Spells}, {"speed", g.Speeds}} {
 			if len(x.list) > 0 {
 				out = append(out, x.name)
 			}
@@ -209,6 +217,12 @@ func subjects(e effect.Effect) []string {
 		default:
 			out = append(out, c.What)
 		}
+	}
+	if e.Bonus != nil && slices.Contains(e.Bonus.To, "speed") {
+		out = append(out, "faster")
+	}
+	if e.Advantage != nil {
+		out = append(out, "advantage")
 	}
 	if e.Ability != nil {
 		out = append(out, "ability")
@@ -230,6 +244,7 @@ type reader struct {
 	hand         Hand
 	written, out []effect.Effect
 	species      bool
+	state        string          // the switch that what's inside a feature counts under
 	casts        map[string]bool // the uses that are of a spell cast with it
 }
 
@@ -305,8 +320,18 @@ func (r *reader) block(b block, part string, when []string) {
 	if x := readSpend(b.name, b.text); x != nil {
 		add([]effect.Effect{{Spend: x}})
 	}
+	add(during(r.state, readAdvantage(b.name, b.text, false)))
+	add(during(r.state, readSpeeds(b.name, b.text, false, r.species)))
+	outer := r.state
 	for _, in := range b.inner {
+		switch {
+		case oneAtATimeRe.MatchString(b.text):
+			r.state = in.name
+		case outer == "" && lastsRe.MatchString(b.text):
+			r.state = b.name
+		}
 		r.block(in, in.name, when)
+		r.state = outer
 	}
 }
 

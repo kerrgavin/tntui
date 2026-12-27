@@ -550,7 +550,7 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no medium armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -561,7 +561,7 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
 | `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
 | `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
-| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Ways to move, with the speed: fly 60 ft. Alone, climb is as fast as walking. walk 35 ft. is the least the walking speed can be. |
 | `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
 | `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
 | `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
@@ -598,6 +598,10 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
+| `effects[].advantage` | object? |  | **Gives advantage.** Advantage, or disadvantage, on d20 rolls. |
+| `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
+| `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -622,7 +626,7 @@ Kinds: `feat`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no medium armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -633,7 +637,7 @@ Kinds: `feat`.
 | `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
 | `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
 | `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
-| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Ways to move, with the speed: fly 60 ft. Alone, climb is as fast as walking. walk 35 ft. is the least the walking speed can be. |
 | `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
 | `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
 | `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
@@ -670,6 +674,10 @@ Kinds: `feat`.
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
+| `effects[].advantage` | object? |  | **Gives advantage.** Advantage, or disadvantage, on d20 rolls. |
+| `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
+| `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -791,7 +799,7 @@ Kinds: `classfeature`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no medium armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -802,7 +810,7 @@ Kinds: `classfeature`.
 | `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
 | `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
 | `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
-| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Ways to move, with the speed: fly 60 ft. Alone, climb is as fast as walking. walk 35 ft. is the least the walking speed can be. |
 | `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
 | `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
 | `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
@@ -839,6 +847,10 @@ Kinds: `classfeature`.
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
+| `effects[].advantage` | object? |  | **Gives advantage.** Advantage, or disadvantage, on d20 rolls. |
+| `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
+| `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 
 #### body.SubclassFeature
@@ -857,7 +869,7 @@ Kinds: `subclassfeature`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no medium armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -868,7 +880,7 @@ Kinds: `subclassfeature`.
 | `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
 | `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
 | `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
-| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Ways to move, with the speed: fly 60 ft. Alone, climb is as fast as walking. walk 35 ft. is the least the walking speed can be. |
 | `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
 | `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
 | `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
@@ -905,6 +917,10 @@ Kinds: `subclassfeature`.
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
+| `effects[].advantage` | object? |  | **Gives advantage.** Advantage, or disadvantage, on d20 rolls. |
+| `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
+| `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `subclassShortName` | string | yes | **Subclass.** The subclass's short name. |
 | `subclassSource` | string | yes | **Subclass source.** The subclass's source. |
@@ -956,7 +972,7 @@ Kinds: `optionalfeature`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no medium armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -967,7 +983,7 @@ Kinds: `optionalfeature`.
 | `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
 | `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
 | `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
-| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Ways to move, with the speed: fly 60 ft. Alone, climb is as fast as walking. walk 35 ft. is the least the walking speed can be. |
 | `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
 | `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
 | `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
@@ -1004,6 +1020,10 @@ Kinds: `optionalfeature`.
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
+| `effects[].advantage` | object? |  | **Gives advantage.** Advantage, or disadvantage, on d20 rolls. |
+| `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
+| `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -1034,7 +1054,7 @@ Kinds: `species`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no medium armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -1045,7 +1065,7 @@ Kinds: `species`.
 | `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
 | `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
 | `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
-| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Ways to move, with the speed: fly 60 ft. Alone, climb is as fast as walking. walk 35 ft. is the least the walking speed can be. |
 | `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
 | `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
 | `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
@@ -1082,6 +1102,10 @@ Kinds: `species`.
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
+| `effects[].advantage` | object? |  | **Gives advantage.** Advantage, or disadvantage, on d20 rolls. |
+| `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
+| `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -1104,7 +1128,7 @@ Kinds: `background`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no medium armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -1115,7 +1139,7 @@ Kinds: `background`.
 | `effects[].grant.saves` | []string |  | **Saving throws.** Saving throw proficiencies. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
 | `effects[].grant.resist` | []string |  | **Resistances.** Damage resistances. Usually: `acid`, `bludgeoning`, `cold`, `fire`, `force`, `lightning`, `necrotic`, `piercing`, `poison`, `psychic`, `radiant`, `slashing`, `thunder`. |
 | `effects[].grant.senses` | []string |  | **Senses.** Senses with their range: darkvision 60 ft. |
-| `effects[].grant.speeds` | []string |  | **Speeds.** Other ways to move: climb, fly 60 ft. |
+| `effects[].grant.speeds` | []string |  | **Speeds.** Ways to move, with the speed: fly 60 ft. Alone, climb is as fast as walking. walk 35 ft. is the least the walking speed can be. |
 | `effects[].grant.spells` | []ref (Name\|Source) |  | **Spells.** Spells it always has ready, as Name\|Source. |
 | `effects[].choose` | object? |  | **Lets you choose.** Something the player picks in the character builder. |
 | `effects[].choose.what` | string | yes | **What.** What the player chooses. One of: `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat`. |
@@ -1152,6 +1176,10 @@ Kinds: `background`.
 | `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
 | `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
+| `effects[].advantage` | object? |  | **Gives advantage.** Advantage, or disadvantage, on d20 rolls. |
+| `effects[].advantage.on` | []string | yes | **On.** The rolls: checks is every ability check, str checks those with Strength, or a skill. One of: `saves`, `str saves`, `dex saves`, `con saves`, `int saves`, `wis saves`, `cha saves`, `death saves`, `checks`, `str checks`, `dex checks`, `con checks`, `int checks`, `wis checks`, `cha checks`, `initiative`, `attacks`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
+| `effects[].advantage.only` | string |  | **Only.** What limits it, in words after the roll: against being charmed. Empty if it's always on. |
+| `effects[].advantage.disadvantage` | bool |  | **Disadvantage.** It's disadvantage instead. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 

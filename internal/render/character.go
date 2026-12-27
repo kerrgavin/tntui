@@ -106,7 +106,7 @@ func (r *Renderer) CharacterSheet(s *character.Sheet, spells []SheetSpell, width
 	}
 	speed := strconv.Itoa(s.Speed) + " ft."
 	if len(s.Speeds) > 0 {
-		speed += " (also " + strings.Join(s.Speeds, ", ") + ")"
+		speed += ", " + strings.Join(s.Speeds, ", ")
 	}
 	var facts []Seg
 	for i, f := range [][2]string{{"AC", strconv.Itoa(s.AC)}, {"HP", hp}, {"Initiative", signedInt(s.Initiative)},
@@ -133,6 +133,8 @@ func (r *Renderer) CharacterSheet(s *character.Sheet, spells []SheetSpell, width
 		labelled("Senses", strings.Join(s.Senses, ", "))
 	}
 	labelled("Resistances", strings.Join(s.Resist, ", "))
+	labelled("Advantage on", edgeText(s, false))
+	labelled("Disadvantage on", edgeText(s, true))
 	var conds []string
 	for _, x := range c.Play.Conditions {
 		conds = append(conds, character.RefName(x))
@@ -307,7 +309,7 @@ func abilityLines(s *character.Sheet, width int) []Line {
 			l.AddText(strings.ToUpper(character.Abilities[i]), Accent)
 			l.AddText(fmt.Sprintf(" %3d  ", s.Scores[i]), Bold)
 			l.AddText(fmt.Sprintf("%4s", signedInt(s.Mods[i])), Check)
-			l.AddText(fmt.Sprintf("  %3s%s  ", signedInt(s.Saves[i].Bonus), mark), 0)
+			l.AddText(fmt.Sprintf("  %3s%s%s ", signedInt(s.Saves[i].Bonus), mark, edgeMark(s.Saves[i].Edge)), 0)
 		}
 		out = append(out, l)
 	}
@@ -334,8 +336,46 @@ func skillLines(s *character.Sheet, width int) []Line {
 		l.AddText(mark, Check)
 		l.AddText(fmt.Sprintf("%3s ", signedInt(k.Bonus)), Check)
 		l.AddText(k.Name, st)
+		if k.Edge != 0 {
+			l.AddText(" "+edgeMark(k.Edge), Check)
+		}
 	}
 	return out
+}
+
+// edgeMark is ▲ for advantage and ▼ for disadvantage.
+func edgeMark(edge int) string {
+	switch {
+	case edge > 0:
+		return "▲"
+	case edge < 0:
+		return "▼"
+	}
+	return " "
+}
+
+// edgeText lists what has advantage, or disadvantage: "Perception that rely
+// on smell (Keen Nose) · saves against being charmed (Fey Ancestry)".
+func edgeText(s *character.Sheet, dis bool) string {
+	var out []string
+	for _, x := range s.Edges {
+		if x.Dis != dis {
+			continue
+		}
+		var on []string
+		for _, o := range x.On {
+			if len(o) > 4 && o[3] == ' ' { // "str saves"
+				o = strings.ToUpper(o[:3]) + o[3:]
+			}
+			on = append(on, o)
+		}
+		t := strings.Join(on, ", ")
+		if x.Only != "" {
+			t += " " + x.Only
+		}
+		out = append(out, t+" ("+x.From+")")
+	}
+	return strings.Join(out, " · ")
 }
 
 func clampCols(n, most int) int { return max(min(n, most), 1) }

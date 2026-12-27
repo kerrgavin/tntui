@@ -399,6 +399,8 @@ func (s *Sheet) applies(e active) bool {
 			ok = s.worn.armor == ""
 		case "no heavy armor":
 			ok = s.worn.armor != "heavy"
+		case "no medium armor":
+			ok = s.worn.armor != "heavy" && s.worn.armor != "medium"
 		case "no shield":
 			ok = !s.worn.shield
 		case "one weapon":

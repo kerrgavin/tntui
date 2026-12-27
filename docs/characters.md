@@ -62,7 +62,8 @@ what tntui can't work out.
 These still need you:
 - **Other bonuses** from feats, features and items. The Details step has a line for each number: `+1` adds to it, `15` replaces it.
   Counted already: most that are always on, and those of magic items you've equipped (and attuned to, if they need it).
-  Some that last a while, such as Rage's, count while they're on in the tracker. Charges of magic items don't.
+  ▲ marks a save or skill that always has advantage and ▼ disadvantage, such as Stealth in heavy armor; those that depend on
+something are listed in words. Some that last a while, such as Rage's, count while they're on in the tracker. Charges of magic items don't.
 - **Ability increases** from levels go in the Levels column of the Abilities step. Those of feats are added for you; if the feat
   lets you choose the ability, it's in the Features step.
 - **Spells of your choice** from feats and species are yours to add. The ones they name are added.

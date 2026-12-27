@@ -112,6 +112,8 @@ Barbarian/Rage:
     grant: {resist: [bludgeoning, piercing, slashing]}
   - when: [active Rage, no heavy armor]
     attack: {with: str, damage: table Rage Damage}
+  - when: [active Rage, no heavy armor]
+    advantage: {on: [str checks, str saves]}
 Fighter/Psionic Power:
   - use: {name: Psionic Energy Dice, max: 4 at 3 then 6 at 5 then 8 at 9 then 10 at 13 then 12 at 17, reset: one per short rest}
   - dice: {name: Psionic Energy Die, roll: 1d6 then 1d8 at 5 then 1d10 at 11 then 1d12 at 17}

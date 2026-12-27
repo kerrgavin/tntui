@@ -541,6 +541,7 @@ func describeEffects() {
 		f("use", "Limited uses", "Something with a number of uses, tracked on the sheet."),
 		f("spend", "Spends uses", "Something that takes some of another entry's limited uses: a feature that costs ki."),
 		f("dice", "Dice", "What a feature rolls, shown on the sheet."),
+		f("advantage", "Gives advantage", "Advantage, or disadvantage, on d20 rolls."),
 		f("note", "Note", "Something the sheet can't work out, for the player to see to."),
 	)
 	describe[effect.Grant](
@@ -553,7 +554,7 @@ func describeEffects() {
 		f("saves", "Saving throws", "Saving throw proficiencies.", enum(abilities...)),
 		f("resist", "Resistances", "Damage resistances.", suggest(damageTypes...)),
 		f("senses", "Senses", "Senses with their range: darkvision 60 ft."),
-		f("speeds", "Speeds", "Other ways to move: climb, fly 60 ft."),
+		f("speeds", "Speeds", "Ways to move, with the speed: fly 60 ft. Alone, climb is as fast as walking. walk 35 ft. is the least the walking speed can be."),
 		f("spells", "Spells", "Spells it always has ready, as Name|Source.", as(RefString)),
 	)
 	describe[effect.Choose](
@@ -587,6 +588,11 @@ func describeEffects() {
 		f("name", "Name", "What it's called on the sheet. The same name as in active NAME: switching it on spends them.", req),
 		f("from", "Spends", "The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity.", req),
 		f("cost", "How many", "1 if empty. "+amount),
+	)
+	describe[effect.Advantage](
+		f("on", "On", "The rolls: checks is every ability check, str checks those with Strength, or a skill.", req, enum(append(append([]string{}, effect.Rolls...), effect.Skills...)...)),
+		f("only", "Only", "What limits it, in words after the roll: against being charmed. Empty if it's always on."),
+		f("disadvantage", "Disadvantage", "It's disadvantage instead."),
 	)
 	describe[effect.Dice](
 		f("name", "Name", "What it's called on the sheet.", req),

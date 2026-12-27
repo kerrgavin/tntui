@@ -316,3 +316,45 @@ func TestSpendAndDice(t *testing.T) {
 		t.Errorf("%+v", a)
 	}
 }
+
+// Speeds are the best of each way of moving, and advantage counts once.
+func TestSpeedsAndEdges(t *testing.T) {
+	give := func(e ...effect.Effect) (out []active) {
+		for _, x := range e {
+			out = append(out, active{Effect: x, source: source{name: "Lamp"}})
+		}
+		return out
+	}
+	fast := func(x ...string) effect.Effect { return effect.Effect{Grant: &effect.Grant{Speeds: x}} }
+	adv := func(dis bool, only string, on ...string) effect.Effect {
+		return effect.Effect{Advantage: &effect.Advantage{On: on, Only: only, Disadvantage: dis}}
+	}
+	s := &Sheet{C: New("x", "2024"), Speed: 30, Speeds: []string{"swim"}}
+	s.effects = give(fast("fly 20 ft."), fast("fly 60 ft.", "climb"), fast("walk 35 ft."), effect.Effect{Bonus: &effect.Bonus{To: []string{"speed"}, Add: "10"}},
+		adv(false, "", "Stealth"), adv(false, "", "Stealth"), adv(true, "", "Stealth"), adv(false, "", "saves"), adv(false, "against soot", "checks"))
+	s.speeds()
+	if s.Speed != 45 || strings.Join(s.Speeds, ", ") != "fly 60 ft., climb 45 ft., swim 45 ft." {
+		t.Errorf("%d, %v", s.Speed, s.Speeds)
+	}
+	if s.edges(); len(s.Edges) != 4 || s.edge("checks", "Stealth") != 0 || s.edge("saves", "wis saves") != 1 || s.edge("checks", "Arcana") != 0 {
+		t.Errorf("%+v", s.Edges)
+	}
+}
+
+// Chain mail is loud, and a raging barbarian strong.
+func TestAdvantageOnSheet(t *testing.T) {
+	cat := load(t, "srd-packs")
+	c := New("x", "2024")
+	c.Classes = []Class{{Class: "Barbarian|XPHB", Level: 5}}
+	c.Play.Active = []string{"Rage"}
+	s := c.Compute(cat)
+	if s.Saves[0].Edge != 1 || s.Saves[1].Edge != 1 || s.Saves[2].Edge != 0 { // Danger Sense for Dexterity
+		t.Errorf("saves %+v", s.Saves)
+	}
+	c.Equipment = []Item{{Item: "Chain Mail|XPHB", Equipped: true}}
+	s = c.Compute(cat)
+	i := slices.IndexFunc(s.Skills, func(k Check) bool { return k.Name == "Stealth" })
+	if s.Skills[i].Edge != -1 || s.Saves[0].Edge != 0 {
+		t.Errorf("in chain mail: %+v, %+v", s.Skills[i], s.Saves[0])
+	}
+}

@@ -52,6 +52,7 @@ type Sheet struct {
 	Spends   []Spend  // what takes from Uses
 	Switches []Switch // what the player turns on and off
 	Dice     []DiceRoll
+	Edges    []Edge // advantage and disadvantage
 
 	Armor, Weapons, Tools, Languages []string
 
@@ -83,6 +84,7 @@ type Check struct {
 	Bonus int
 	Prof  int
 	From  string // the feature that gives the proficiency, if one does
+	Edge  int    // 1 for advantage always, -1 for disadvantage
 }
 
 // HitDie is the hit dice of one size.
@@ -313,7 +315,6 @@ func (s *Sheet) proficiencies(classes []loadedClass) {
 		add(&s.Tools, g.Tools...)
 		add(&s.Languages, g.Languages...)
 		add(&s.Resist, g.Resist...)
-		add(&s.Speeds, g.Speeds...)
 		give(g.Saves, e.from)
 		for _, k := range g.Skills {
 			s.givenSkills[k] = e.from
@@ -338,6 +339,10 @@ func (s *Sheet) proficiencies(classes []loadedClass) {
 		}
 		s.Saves[i].Bonus += s.plus("saves", nil)
 	}
+	s.edges()
+	for i := range s.Saves {
+		s.Saves[i].Edge = s.edge("saves", Abilities[i]+" saves")
+	}
 	untrained, checks := s.plus("untrained", nil), s.plus("checks", nil)
 	for _, k := range Skills {
 		ck := Check{Name: k.Name, Bonus: s.Mods[k.Ability], Prof: c.SkillLevel(k.Name), From: s.givenSkills[k.Name]}
@@ -351,13 +356,14 @@ func (s *Sheet) proficiencies(classes []loadedClass) {
 		if ck.Prof == 0 {
 			ck.Bonus += untrained
 		}
+		ck.Edge = s.edge("checks", Abilities[k.Ability]+" checks", k.Name)
 		s.Skills = append(s.Skills, ck)
 		if k.Name == "Perception" {
-			s.Passive = 10 + ck.Bonus + s.plus("passive-perception", nil)
+			s.Passive = 10 + ck.Bonus + 5*ck.Edge + s.plus("passive-perception", nil)
 		}
 	}
 	s.Initiative = s.Mods[Dex] + s.plus("initiative", nil) + checks
-	s.Speed += s.plus("speed", nil)
+	s.speeds()
 }
 
 // SkillLevel is 0, 1 for proficiency or 2 for expertise.

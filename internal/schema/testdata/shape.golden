@@ -315,6 +315,10 @@ effects[].spend.cost string omitempty
 effects[].dice object? omitempty
 effects[].dice.name string
 effects[].dice.roll string
+effects[].advantage object? omitempty
+effects[].advantage.on []string
+effects[].advantage.only string omitempty
+effects[].advantage.disadvantage bool omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Feat [feat]
@@ -381,6 +385,10 @@ effects[].spend.cost string omitempty
 effects[].dice object? omitempty
 effects[].dice.name string
 effects[].dice.roll string
+effects[].advantage object? omitempty
+effects[].advantage.on []string
+effects[].advantage.only string omitempty
+effects[].advantage.disadvantage bool omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Condition [condition disease status]
@@ -520,6 +528,10 @@ effects[].spend.cost string omitempty
 effects[].dice object? omitempty
 effects[].dice.name string
 effects[].dice.roll string
+effects[].advantage object? omitempty
+effects[].advantage.on []string
+effects[].advantage.only string omitempty
+effects[].advantage.disadvantage bool omitempty
 effects[].note string omitempty
 ## body.SubclassFeature [subclassfeature]
 name string
@@ -580,6 +592,10 @@ effects[].spend.cost string omitempty
 effects[].dice object? omitempty
 effects[].dice.name string
 effects[].dice.roll string
+effects[].advantage object? omitempty
+effects[].advantage.on []string
+effects[].advantage.only string omitempty
+effects[].advantage.disadvantage bool omitempty
 effects[].note string omitempty
 subclassShortName string
 subclassSource string
@@ -661,6 +677,10 @@ effects[].spend.cost string omitempty
 effects[].dice object? omitempty
 effects[].dice.name string
 effects[].dice.roll string
+effects[].advantage object? omitempty
+effects[].advantage.on []string
+effects[].advantage.only string omitempty
+effects[].advantage.disadvantage bool omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Species [species]
@@ -733,6 +753,10 @@ effects[].spend.cost string omitempty
 effects[].dice object? omitempty
 effects[].dice.name string
 effects[].dice.roll string
+effects[].advantage object? omitempty
+effects[].advantage.on []string
+effects[].advantage.only string omitempty
+effects[].advantage.disadvantage bool omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Background [background]
@@ -797,6 +821,10 @@ effects[].spend.cost string omitempty
 effects[].dice object? omitempty
 effects[].dice.name string
 effects[].dice.roll string
+effects[].advantage object? omitempty
+effects[].advantage.on []string
+effects[].advantage.only string omitempty
+effects[].advantage.disadvantage bool omitempty
 effects[].note string omitempty
 tags []string omitempty
 ## body.Reference [reference]

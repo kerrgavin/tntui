@@ -88,6 +88,8 @@ Barbarian/Rage:
     grant: {resist: [bludgeoning, piercing, slashing]}
   - when: [active Rage, no heavy armor]
     attack: {weapons: [melee, unarmed], with: str, damage: table Rage Damage}
+  - when: [active Rage, no heavy armor]
+    advantage: {on: [str checks, str saves]}
 Warlock/Mystic Arcanum (6th level): []
 Warlock/Mystic Arcanum (7th level): []
 Warlock/Mystic Arcanum (8th level): []

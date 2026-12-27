@@ -177,3 +177,34 @@ func TestHandParts(t *testing.T) {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }
+
+// Advantage and speeds, in made-up wordings.
+func TestReadState(t *testing.T) {
+	for text, want := range map[string]string{
+		"You have advantage on saving throws against soot.":                                     `[{"advantage":{"on":["saves"],"only":"against soot"}}]`,
+		"You have Advantage on Wisdom (Perception) checks that rely on lamplight.":              `[{"advantage":{"on":["Perception"],"only":"that rely on lamplight"}}]`,
+		"You have advantage on Wisdom and Charisma saving throws, and you can't be dazzled.":    `[{"advantage":{"on":["wis saves","cha saves"]}}]`,
+		"While raging, you have advantage on Strength checks.":                                  `[{"when":["active Rage"],"advantage":{"on":["str checks"]}}]`,
+		"You light it for 1 minute. While it burns, you smell of oil.":                          `null`,
+		"You glow for 10 minutes. You have advantage on Charisma (Performance) checks.":         `[{"when":["active Lamp"],"advantage":{"on":["Performance"]}}]`,
+		"You have advantage on the next attack roll you make.":                                  `null`,
+		"If a creature is within 5 feet of you, you have advantage on Dexterity saving throws.": `null`,
+		"You have a climbing speed equal to your walking speed.":                                `[{"grant":{"speeds":["climb"]}}]`,
+		"You gain a flying speed of 30 feet while you aren't wearing medium or heavy armor.":    `[{"when":["no medium armor"],"grant":{"speeds":["fly 30 ft."]}}]`,
+		"Your speed increases by 10 feet while you aren't wearing heavy armor.":                 `[{"when":["no heavy armor"],"bonus":{"to":["speed"],"add":"10"}}]`,
+		"Your walking speed increases to 35 feet.":                                              `[{"grant":{"speeds":["walk 35 ft."]}}]`,
+		"Until the end of the turn, your speed increases by 10 feet.":                           `null`,
+	} {
+		list := append(readAdvantage("Lamp", text, false), readSpeeds("Lamp", text, false, false)...)
+		if got := show(list); got != want {
+			t.Errorf("%s\n got %s\nwant %s", text, got, want)
+		}
+	}
+	// What's inside a feature that lasts a while, or gives one of several
+	// things, has a switch.
+	f := &body.ClassFeature{Name: "Lit", Entries: entries.Nodes{entries.Text("You shine for 10 minutes and gain these benefits."), block1("Glide", "You have a Fly Speed of 30 feet.")}}
+	none := func(string) ([]effect.Effect, bool) { return nil, false }
+	if list, _ := Of(f, none, nil); show(list) != `[{"part":"Glide","when":["active Lit"],"grant":{"speeds":["fly 30 ft."]}}]` {
+		t.Errorf("inside: %s", show(list))
+	}
+}

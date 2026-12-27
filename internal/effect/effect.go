@@ -38,16 +38,19 @@ type Effect struct {
 	Bonus   *Bonus   `json:"bonus,omitempty"`
 	Ability *Ability `json:"ability,omitempty"`
 	// ArmorClass is the armor class without armor; the best one counts.
-	ArmorClass Amount `json:"armorClass,omitempty"`
-	Use        *Use   `json:"use,omitempty"`
-	Spend      *Spend `json:"spend,omitempty"`
-	Dice       *Dice  `json:"dice,omitempty"`
+	ArmorClass Amount     `json:"armorClass,omitempty"`
+	Use        *Use       `json:"use,omitempty"`
+	Spend      *Spend     `json:"spend,omitempty"`
+	Dice       *Dice      `json:"dice,omitempty"`
+	Advantage  *Advantage `json:"advantage,omitempty"`
 	// Note is something the sheet can't work out, for the player to do.
 	Note string `json:"note,omitempty"`
 }
 
 // Grant gives things outright. Saves are ability codes ("wis"), Senses and
-// Speeds as printed ("darkvision 60 ft.", "climb"), Spells "Name|Source".
+// Speeds as printed ("darkvision 60 ft.", "fly 60 ft."; "climb" alone is as
+// fast as walking, and "walk 35 ft." the least it can be), Spells
+// "Name|Source".
 type Grant struct {
 	Armor     []string `json:"armor,omitempty"`
 	Weapons   []string `json:"weapons,omitempty"`
@@ -158,6 +161,18 @@ type Dice struct {
 	Roll Roll   `json:"roll"`
 }
 
+// Advantage is on d20 rolls: those in Rolls, or a skill by name. Only is
+// what limits it, in words: "against being charmed".
+type Advantage struct {
+	On           []string `json:"on"`
+	Only         string   `json:"only,omitempty"`
+	Disadvantage bool     `json:"disadvantage,omitempty"`
+}
+
+// Rolls are what Advantage can be on, besides skills.
+var Rolls = []string{"saves", "str saves", "dex saves", "con saves", "int saves", "wis saves", "cha saves", "death saves",
+	"checks", "str checks", "dex checks", "con checks", "int checks", "wis checks", "cha checks", "initiative", "attacks"}
+
 // When uses come back.
 const (
 	ResetShort = "short rest"
@@ -174,7 +189,7 @@ var Resets = []string{ResetShort, ResetLong, ResetOne, ResetNone}
 // Conditions are what When can ask for, besides "feature NAME" (the
 // character has it) and "chose NAME" (picked in an option choice of the
 // same entry) and "active NAME" (the player has switched it on: Rage).
-var Conditions = []string{"armor", "no armor", "no heavy armor", "no shield", "one weapon"}
+var Conditions = []string{"armor", "no armor", "no heavy armor", "no medium armor", "no shield", "one weapon"}
 
 // Bonuses are the numbers a Bonus can add to, besides skills. "untrained"
 // is every skill without proficiency, "checks" every skill and initiative,
@@ -199,6 +214,9 @@ func Chosen(when string) (string, bool) { return strings.CutPrefix(when, chosePr
 
 // NeedsFeature is the feature a "feature NAME" condition names.
 func NeedsFeature(when string) (string, bool) { return strings.CutPrefix(when, featPrefix) }
+
+// WhenActive is the condition that a switch is on.
+func WhenActive(name string) string { return actPrefix + name }
 
 // Active is the switch an "active NAME" condition needs on.
 func Active(when string) (string, bool) { return strings.CutPrefix(when, actPrefix) }
@@ -227,6 +245,7 @@ const (
 	KindUse        = "use"
 	KindSpend      = "spend"
 	KindDice       = "dice"
+	KindAdvantage  = "advantage"
 	KindNote       = "note"
 )
 
@@ -237,7 +256,7 @@ func (e Effect) Does() []string {
 		name string
 		on   bool
 	}{{KindGrant, e.Grant != nil}, {KindChoose, e.Choose != nil}, {KindAttack, e.Attack != nil}, {KindBonus, e.Bonus != nil},
-		{KindAbility, e.Ability != nil}, {KindArmorClass, e.ArmorClass != ""}, {KindUse, e.Use != nil}, {KindSpend, e.Spend != nil}, {KindDice, e.Dice != nil}, {KindNote, e.Note != ""}} {
+		{KindAbility, e.Ability != nil}, {KindArmorClass, e.ArmorClass != ""}, {KindUse, e.Use != nil}, {KindSpend, e.Spend != nil}, {KindDice, e.Dice != nil}, {KindAdvantage, e.Advantage != nil}, {KindNote, e.Note != ""}} {
 		if k.on {
 			out = append(out, k.name)
 		}
@@ -254,7 +273,7 @@ func (e Effect) Check() []Problem {
 	add := func(path, format string, args ...any) { out = append(out, Problem{path, fmt.Sprintf(format, args...)}) }
 	if does := e.Does(); len(does) != 1 {
 		if len(does) == 0 {
-			add("", "does nothing: it needs one of grant, choose, attack, bonus, ability, armorClass, use, spend, dice or note")
+			add("", "does nothing: it needs one of grant, choose, attack, bonus, ability, armorClass, use, spend, dice, advantage or note")
 		} else {
 			add("", "does %d things (%s): make each an effect of its own", len(does), strings.Join(does, ", "))
 		}
@@ -342,6 +361,19 @@ func (e Effect) Check() []Problem {
 		}
 	}
 	e.checkSpendDice(add)
+	if a := e.Advantage; a != nil {
+		if len(a.On) == 0 {
+			add("advantage.on", "required")
+		}
+		in("advantage.on", a.On, append(slices.Clone(Rolls), Skills...), "a roll ("+strings.Join(Rolls, ", ")+") or a skill")
+	}
+	if g := e.Grant; g != nil {
+		for i, x := range g.Speeds {
+			if _, _, ok := ReadSpeed(x); !ok {
+				add(fmt.Sprintf("grant.speeds[%d]", i), "can't read the speed %q: want climb, or fly 60 ft.", x)
+			}
+		}
+	}
 	return out
 }
 

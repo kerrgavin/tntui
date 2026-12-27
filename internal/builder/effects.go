@@ -484,6 +484,48 @@ func sometimes(text, key string) (when []string, unknown bool) {
 	return nil, false
 }
 
+// brieflyRe is an item that has to be used, for a while.
+var brieflyRe = regexp.MustCompile(`(?i)\b(?:for (?:up to )?(?:\d+|one|the next) (?:\w+ )?(?:minutes?|hours?)|as an? (?:magic |bonus )?action|command word|bonus action|magic action|expend|when you drink)\b`)
+
+// speedEffects reads how an item changes speeds. What has to be used first
+// is a switch.
+func speedEffects(name, text string, sp map[string]any) []effect.Effect {
+	var out []effect.Effect
+	var when []string
+	if len(text) > 3500 || strings.Contains(text, "piety") { // it does too much to tell when it holds
+		return []effect.Effect{{Note: "changes how fast you move: see its card"}}
+	}
+	if strings.HasPrefix(name, "Potion") {
+		when = []string{effect.WhenActive(name)}
+	}
+	last := ""
+	for _, s := range sentenceRe.FindAllString(text, -1) {
+		if low := strings.ToLower(s); strings.Contains(low, "speed") && brieflyRe.MatchString(last+s) {
+			when = []string{effect.WhenActive(name)}
+		}
+		last = s
+	}
+	var speeds []string
+	equal, static := fieldMap(sp["equal"]), fieldMap(sp["static"])
+	for _, mode := range []string{"walk", "burrow", "climb", "fly", "swim"} {
+		if n := fieldInt(static[mode]); n > 0 {
+			speeds = append(speeds, fmt.Sprintf("%s %d ft.", mode, n))
+		} else if equal[mode] != nil {
+			speeds = append(speeds, mode)
+		}
+	}
+	if len(speeds) > 0 {
+		out = append(out, effect.Effect{When: when, Grant: &effect.Grant{Speeds: speeds}})
+	}
+	if n := fieldInt(fieldMap(sp["bonus"])["*"]) + fieldInt(fieldMap(sp["bonus"])["walk"]); n != 0 {
+		out = append(out, effect.Effect{When: when, Bonus: &effect.Bonus{To: []string{"speed"}, Add: effect.Number(n)}})
+	}
+	if sp["multiply"] != nil {
+		out = append(out, effect.Effect{Note: "changes how fast you move: see its card"})
+	}
+	return out
+}
+
 // itemEffects reads an item's fields: what it adds while it's worn or held.
 func itemEffects(e *RawEntity, it *body.Item) []effect.Effect {
 	d := e.Data
@@ -556,7 +598,10 @@ func itemEffects(e *RawEntity, it *body.Item) []effect.Effect {
 		out = append(out, effect.Effect{Grant: &effect.Grant{Resist: r}})
 	}
 	if sp := fieldMap(d["modifySpeed"]); sp != nil {
-		out = append(out, effect.Effect{Note: "changes how fast you move: see its card"})
+		out = append(out, speedEffects(it.Name, text, sp)...)
+	}
+	if d["stealth"] == true {
+		out = append(out, effect.Effect{Advantage: &effect.Advantage{On: []string{"Stealth"}, Disadvantage: true}})
 	}
 	return out
 }
