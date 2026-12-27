@@ -44,7 +44,11 @@ In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip;
 | `Space` / `Backspace` | In the tracker: use one / give one back |
 | `s` / `S` | Short rest (asks for hit dice and what they rolled) / long rest |
 | `c` | Conditions |
+| `Space` on something that's off | Turn it on: Rage, Bladesong. It spends a use, and the sheet's numbers change. `Space` again turns it off; `Backspace` also gives the use back |
 | `a` / `x` | In the tracker: add a counter of your own (`Breath Weapon 3 long`) / remove it |
+
+Under a limited use, the tracker lists what spends it, with the cost: `Flurry of Blows −1` under Focus Points. A rest turns off
+what's on.
 
 On the sheet, spells, features, feats and items are links: `]` then `Enter` opens the card, `Esc` comes back.
 
@@ -58,7 +62,7 @@ what tntui can't work out.
 These still need you:
 - **Other bonuses** from feats, features and items. The Details step has a line for each number: `+1` adds to it, `15` replaces it.
   Counted already: most that are always on, and those of magic items you've equipped (and attuned to, if they need it).
-  Bonuses that only last a while, such as Rage's, aren't, nor are charges of magic items.
+  Some that last a while, such as Rage's, count while they're on in the tracker. Charges of magic items don't.
 - **Ability increases** from levels go in the Levels column of the Abilities step. Those of feats are added for you; if the feat
   lets you choose the ability, it's in the Features step.
 - **Spells of your choice** from feats and species are yours to add. The ones they name are added.

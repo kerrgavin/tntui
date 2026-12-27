@@ -1,0 +1,5 @@
+# What features of this book do, where the 5etools data and their wording
+# don't say enough. Names and numbers only: no book text. See docs/effects.md.
+Species/Breath Weapon:
+  - use: {name: Breath Weapon, max: 1, reset: short rest}
+  - dice: {name: Breath Weapon, roll: 2d6 then 3d6 at 6 then 4d6 at 11 then 5d6 at 16}

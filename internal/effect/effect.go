@@ -40,6 +40,8 @@ type Effect struct {
 	// ArmorClass is the armor class without armor; the best one counts.
 	ArmorClass Amount `json:"armorClass,omitempty"`
 	Use        *Use   `json:"use,omitempty"`
+	Spend      *Spend `json:"spend,omitempty"`
+	Dice       *Dice  `json:"dice,omitempty"`
 	// Note is something the sheet can't work out, for the player to do.
 	Note string `json:"note,omitempty"`
 }
@@ -80,6 +82,7 @@ const (
 	ThisWeapon  = "this"   // in Attack.Weapons: the item itself
 	chosePrefix = "chose "
 	featPrefix  = "feature "
+	actPrefix   = "active "
 )
 
 // Kinds are the values of Choose.What.
@@ -112,6 +115,10 @@ type Attack struct {
 	Proficient bool   `json:"proficient,omitempty"`
 	Hit        Amount `json:"hit,omitempty"`
 	Damage     Amount `json:"damage,omitempty"`
+	// With limits it to attacks made with this ability.
+	With string `json:"with,omitempty"`
+	// Dice are extra damage dice.
+	Dice Roll `json:"dice,omitempty"`
 }
 
 // Bonus adds to numbers: those in Bonuses, or skills by name.
@@ -136,6 +143,21 @@ type Use struct {
 	Reset string `json:"reset"`
 }
 
+// Spend is something that takes Cost (1 if not set) of another entry's
+// uses: ki points, a superiority die, a Channel Divinity.
+type Spend struct {
+	Name string `json:"name"`
+	From string `json:"from"` // the Use's name, or the class table column's
+	Cost Amount `json:"cost,omitempty"`
+}
+
+// Dice are what a feature rolls: a sneak attack's damage, a bard's
+// inspiration.
+type Dice struct {
+	Name string `json:"name"`
+	Roll Roll   `json:"roll"`
+}
+
 // When uses come back.
 const (
 	ResetShort = "short rest"
@@ -151,7 +173,7 @@ var Resets = []string{ResetShort, ResetLong, ResetOne, ResetNone}
 
 // Conditions are what When can ask for, besides "feature NAME" (the
 // character has it) and "chose NAME" (picked in an option choice of the
-// same entry).
+// same entry) and "active NAME" (the player has switched it on: Rage).
 var Conditions = []string{"armor", "no armor", "no heavy armor", "no shield", "one weapon"}
 
 // Bonuses are the numbers a Bonus can add to, besides skills. "untrained"
@@ -178,15 +200,18 @@ func Chosen(when string) (string, bool) { return strings.CutPrefix(when, chosePr
 // NeedsFeature is the feature a "feature NAME" condition names.
 func NeedsFeature(when string) (string, bool) { return strings.CutPrefix(when, featPrefix) }
 
+// Active is the switch an "active NAME" condition needs on.
+func Active(when string) (string, bool) { return strings.CutPrefix(when, actPrefix) }
+
 // CheckCondition reports whether When can hold w.
 func CheckCondition(w string) error {
-	for _, p := range []string{chosePrefix, featPrefix} {
+	for _, p := range []string{chosePrefix, featPrefix, actPrefix} {
 		if name, ok := strings.CutPrefix(w, p); ok && strings.TrimSpace(name) != "" {
 			return nil
 		}
 	}
 	if !slices.Contains(Conditions, w) {
-		return fmt.Errorf("unknown condition %q; it's one of %s, feature NAME or chose NAME", w, strings.Join(Conditions, ", "))
+		return fmt.Errorf("unknown condition %q; it's one of %s, feature NAME, chose NAME or active NAME", w, strings.Join(Conditions, ", "))
 	}
 	return nil
 }
@@ -200,6 +225,8 @@ const (
 	KindAbility    = "ability"
 	KindArmorClass = "armorClass"
 	KindUse        = "use"
+	KindSpend      = "spend"
+	KindDice       = "dice"
 	KindNote       = "note"
 )
 
@@ -210,7 +237,7 @@ func (e Effect) Does() []string {
 		name string
 		on   bool
 	}{{KindGrant, e.Grant != nil}, {KindChoose, e.Choose != nil}, {KindAttack, e.Attack != nil}, {KindBonus, e.Bonus != nil},
-		{KindAbility, e.Ability != nil}, {KindArmorClass, e.ArmorClass != ""}, {KindUse, e.Use != nil}, {KindNote, e.Note != ""}} {
+		{KindAbility, e.Ability != nil}, {KindArmorClass, e.ArmorClass != ""}, {KindUse, e.Use != nil}, {KindSpend, e.Spend != nil}, {KindDice, e.Dice != nil}, {KindNote, e.Note != ""}} {
 		if k.on {
 			out = append(out, k.name)
 		}
@@ -227,7 +254,7 @@ func (e Effect) Check() []Problem {
 	add := func(path, format string, args ...any) { out = append(out, Problem{path, fmt.Sprintf(format, args...)}) }
 	if does := e.Does(); len(does) != 1 {
 		if len(does) == 0 {
-			add("", "does nothing: it needs one of grant, choose, attack, bonus, ability, armorClass, use or note")
+			add("", "does nothing: it needs one of grant, choose, attack, bonus, ability, armorClass, use, spend, dice or note")
 		} else {
 			add("", "does %d things (%s): make each an effect of its own", len(does), strings.Join(does, ", "))
 		}
@@ -282,6 +309,12 @@ func (e Effect) Check() []Problem {
 		}
 		amount("attack.hit", a.Hit, false)
 		amount("attack.damage", a.Damage, false)
+		if a.With != "" && !slices.Contains(Abilities, a.With) {
+			add("attack.with", "%q isn't an ability (str … cha)", a.With)
+		}
+		if err := a.Dice.Check(); err != nil {
+			add("attack.dice", "%v", err)
+		}
 	}
 	if b := e.Bonus; b != nil {
 		if len(b.To) == 0 {
@@ -308,7 +341,33 @@ func (e Effect) Check() []Problem {
 			add("use.reset", "%q isn't one of %s", u.Reset, strings.Join(Resets, ", "))
 		}
 	}
+	e.checkSpendDice(add)
 	return out
+}
+
+// checkSpendDice is Check for what an effect spends or rolls.
+func (e Effect) checkSpendDice(add func(path, format string, args ...any)) {
+	if s := e.Spend; s != nil {
+		if s.Name == "" {
+			add("spend.name", "required")
+		}
+		if s.From == "" {
+			add("spend.from", "required")
+		}
+		if err := s.Cost.Check(); err != nil {
+			add("spend.cost", "%v", err)
+		}
+	}
+	if d := e.Dice; d != nil {
+		if d.Name == "" {
+			add("dice.name", "required")
+		}
+		if d.Roll == "" {
+			add("dice.roll", "required")
+		} else if err := d.Roll.Check(); err != nil {
+			add("dice.roll", "%v", err)
+		}
+	}
 }
 
 // Empty reports whether it gives nothing.
@@ -322,7 +381,8 @@ func (g Grant) Empty() bool {
 type Env struct {
 	Level, PB int
 	Mods      [6]int
-	Column    func(name string) int // of the class's table
+	Column    func(name string) int    // of the class's table
+	Cell      func(name string) string // the same, as printed
 }
 
 // Amount is a number: arithmetic on numbers, level, pb and the ability

@@ -40,7 +40,7 @@ var (
 	speakRe      = regexp.MustCompile(`(?i)\blearn to speak, read, and write ([A-Z]\w+)`)
 )
 
-var numberWords = map[string]int{"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+var numberWords = map[string]int{"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
 
 func countOf(s string) int {
 	if n, ok := numberWords[strings.ToLower(s)]; ok {

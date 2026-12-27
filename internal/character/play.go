@@ -2,7 +2,9 @@ package character
 
 import (
 	"slices"
+	"strings"
 
+	"tntui/internal/effect"
 	"tntui/internal/model"
 )
 
@@ -62,6 +64,106 @@ func (s *Sheet) UseFeature(i, n int) {
 	}
 }
 
+// Spend is something that takes Cost of a limited use: Uses[Pool].
+type Spend struct {
+	Name string
+	Pool int
+	Cost int
+}
+
+// Switch is something the player turns on for a while, such as Rage, and
+// what that takes: Cost of Uses[Pool], or nothing if Pool is -1.
+type Switch struct {
+	Name string
+	On   bool
+	Pool int
+	Cost int
+}
+
+// DiceRoll is what a feature rolls: "Sneak Attack", "3d6".
+type DiceRoll struct{ Name, Roll string }
+
+// samePools are what the two editions call one thing.
+var samePools = map[string]string{"ki points": "Focus Points", "focus points": "Ki Points"}
+
+// pool finds a limited use by name; -1 if the character hasn't got it.
+func (s *Sheet) pool(name string) int {
+	for _, n := range []string{name, samePools[strings.ToLower(name)]} {
+		if i := slices.IndexFunc(s.Uses, func(u Use) bool { return n != "" && strings.EqualFold(u.Name, n) }); i >= 0 {
+			return i
+		}
+	}
+	return -1
+}
+
+// play lists what's switched on and off, what costs uses, and dice.
+func (s *Sheet) play() {
+	cost := map[string]Spend{}
+	var spends []Spend
+	for _, e := range s.effects {
+		if x := e.Spend; x != nil && s.applies(e) {
+			sp := Spend{Name: x.Name, Pool: s.pool(x.From), Cost: 1}
+			if x.Cost != "" {
+				sp.Cost = max(x.Cost.At(s.env(e.source)), 0)
+			}
+			if _, has := cost[strings.ToLower(x.Name)]; !has && sp.Pool >= 0 {
+				cost[strings.ToLower(x.Name)] = sp
+				spends = append(spends, sp)
+			}
+		}
+		if d := e.Dice; d != nil && s.applies(e) {
+			roll := d.Roll.At(s.env(e.source))
+			if roll != "" && !slices.ContainsFunc(s.Dice, func(x DiceRoll) bool { return x.Name == d.Name }) {
+				s.Dice = append(s.Dice, DiceRoll{d.Name, roll})
+			}
+		}
+	}
+	for _, e := range s.effects {
+		for _, w := range e.When {
+			name, is := effect.Active(w)
+			if !is || slices.ContainsFunc(s.Switches, func(x Switch) bool { return strings.EqualFold(x.Name, name) }) {
+				continue
+			}
+			sw := Switch{Name: name, On: s.C.Play.isActive(name), Pool: -1}
+			if c, ok := cost[strings.ToLower(name)]; ok {
+				sw.Pool, sw.Cost = c.Pool, c.Cost
+			} else if i := s.pool(name); i >= 0 {
+				sw.Pool, sw.Cost = i, 1
+			}
+			s.Switches = append(s.Switches, sw)
+		}
+	}
+	for _, x := range spends { // a switch's own cost is spent by turning it on
+		if !slices.ContainsFunc(s.Switches, func(w Switch) bool { return strings.EqualFold(w.Name, x.Name) }) {
+			s.Spends = append(s.Spends, x)
+		}
+	}
+}
+
+// Enough reports whether a limited use has cost left.
+func (s *Sheet) Enough(pool, cost int) bool {
+	return pool < 0 || s.Uses[pool].Max-s.Uses[pool].Used >= cost
+}
+
+// Flip turns a switch, by its place in Switches, on or off. Turning it on
+// spends its cost; undo turns it off and gives that back.
+func (s *Sheet) Flip(i int, undo bool) {
+	w := s.Switches[i]
+	p := &s.C.Play
+	switch {
+	case w.On:
+		p.Active = slices.DeleteFunc(p.Active, func(a string) bool { return strings.EqualFold(a, w.Name) })
+		if undo && w.Pool >= 0 {
+			s.UseFeature(w.Pool, -w.Cost)
+		}
+	case !undo && s.Enough(w.Pool, w.Cost):
+		p.Active = append(p.Active, w.Name)
+		if w.Pool >= 0 {
+			s.UseFeature(w.Pool, w.Cost)
+		}
+	}
+}
+
 // UseHitDie uses n hit dice, by their place in HitDice.
 func (s *Sheet) UseHitDie(i, n int) {
 	if i >= 0 && i < len(s.HitDice) {
@@ -101,7 +203,7 @@ func (s *Sheet) ShortRest(dice, rolled int) {
 		s.UseHitDie(i, n)
 		dice -= n
 	}
-	s.C.Play.PactSlots = 0
+	s.C.Play.PactSlots, s.C.Play.Active = 0, nil
 	for i, u := range s.Uses {
 		switch u.Reset {
 		case ResetShort:
@@ -117,7 +219,7 @@ func (s *Sheet) ShortRest(dice, rolled int) {
 func (s *Sheet) LongRest() {
 	p := &s.C.Play
 	p.Damage, p.TempHP, p.DeathSuccess, p.DeathFailure = 0, 0, 0, 0
-	p.Slots, p.PactSlots, p.Concentrating = nil, 0, ""
+	p.Slots, p.PactSlots, p.Concentrating, p.Active = nil, 0, "", nil
 	p.Exhaustion = max(p.Exhaustion-1, 0)
 	for i, u := range s.Uses {
 		if u.Reset != ResetNone {

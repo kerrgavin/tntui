@@ -16,3 +16,7 @@ Rogue/Rakish Audacity:
 Warlock/Hex Warrior:
   - grant: {armor: [Medium armor, Shields], weapons: [Martial weapons]}
   - attack: {weapons: [not two-handed], pick: true, use: cha}
+Warlock/Hexblade's Curse:
+  - use: {name: Hexblade's Curse, max: 1, reset: short rest}
+  - when: ["active Hexblade's Curse"]
+    attack: {damage: pb}

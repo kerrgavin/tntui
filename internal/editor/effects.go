@@ -69,6 +69,10 @@ func setDoes(e *effect.Effect, kind string) {
 		e.ArmorClass = "10 + dex"
 	case effect.KindUse:
 		e.Use = &effect.Use{Max: "1", Reset: effect.ResetLong}
+	case effect.KindSpend:
+		e.Spend = &effect.Spend{}
+	case effect.KindDice:
+		e.Dice = &effect.Dice{Roll: "1d6"}
 	case effect.KindNote:
 		e.Note = "see its card"
 	}
@@ -211,6 +215,9 @@ func summary(e effect.Effect) string {
 				s += ", +" + string(x.n) + x.what
 			}
 		}
+		if e.Attack.Dice != "" {
+			s += ", +" + string(e.Attack.Dice)
+		}
 	case effect.KindBonus:
 		s = strings.Join(e.Bonus.To, ", ") + " +" + string(e.Bonus.Add)
 	case effect.KindAbility:
@@ -221,6 +228,13 @@ func summary(e effect.Effect) string {
 		s = "AC " + string(e.ArmorClass)
 	case effect.KindUse:
 		s = e.Use.Name + " × " + string(e.Use.Max) + " per " + e.Use.Reset
+	case effect.KindSpend:
+		if s = e.Spend.Name + " spends " + string(e.Spend.Cost); e.Spend.Cost == "" {
+			s += "1"
+		}
+		s += " of " + e.Spend.From
+	case effect.KindDice:
+		s = e.Dice.Name + " " + string(e.Dice.Roll)
 	case effect.KindNote:
 		s = e.Note
 	}

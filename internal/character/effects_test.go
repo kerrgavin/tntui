@@ -235,3 +235,84 @@ func TestOldPack(t *testing.T) {
 		t.Errorf("notes %v", s.Notes)
 	}
 }
+
+// Rage is turned on for a use, changes the sheet, and ends with a rest.
+func TestRage(t *testing.T) {
+	cat := load(t, "srd-packs")
+	for _, rules := range []string{"2014", "2024"} {
+		src := map[string]string{"2014": "PHB", "2024": "XPHB"}[rules]
+		c := New("x", rules)
+		c.Classes = []Class{{Class: "Barbarian|" + src, Level: 5}}
+		c.Abilities = Scores{16, 14, 14, 10, 10, 10}
+		c.Equipment = []Item{{Item: "Greataxe|" + src, Equipped: true}, {Item: "Longbow|" + src, Equipped: true}}
+		s := c.Compute(cat)
+		if len(s.Switches) != 1 || s.Switches[0].Name != "Rage" || s.Switches[0].On || len(s.Resist) != 0 {
+			t.Fatalf("%s: switches %+v, resist %v", rules, s.Switches, s.Resist)
+		}
+		pool := s.Switches[0].Pool
+		s.Flip(0, false)
+		s = c.Compute(cat)
+		if axe, bow := attack(s, "Greataxe"), attack(s, "Longbow"); axe.Damage != "1d12+5 slashing" || bow.Damage != "1d8+2 piercing" ||
+			len(s.Resist) != 3 || s.Uses[pool].Used != 1 || !s.Switches[0].On {
+			t.Errorf("%s: raging: %+v, %+v, resist %v, uses %+v", rules, axe, bow, s.Resist, s.Uses[pool])
+		}
+		s.Flip(0, true) // by mistake: the use comes back
+		if s = c.Compute(cat); s.Uses[pool].Used != 0 || s.Switches[0].On {
+			t.Errorf("%s: undone: %+v", rules, s.Uses[pool])
+		}
+		s.UseFeature(pool, 99)
+		s = c.Compute(cat)
+		if s.Flip(0, false); len(c.Play.Active) != 0 {
+			t.Errorf("%s: raged without any left", rules)
+		}
+		s.LongRest()
+		s = c.Compute(cat)
+		s.Flip(0, false)
+		data, err := c.Encode(cat)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if back, err := Parse(data); err != nil || !back.Play.isActive("rage") {
+			t.Errorf("%s: not kept: %v", rules, err)
+		}
+		if s = c.Compute(cat); s.C == c {
+			s.ShortRest(0, 0)
+		}
+		if len(c.Play.Active) != 0 {
+			t.Errorf("%s: still raging after a rest", rules)
+		}
+	}
+}
+
+// Ki, dice and extra damage dice.
+func TestSpendAndDice(t *testing.T) {
+	cat := load(t, "srd-packs")
+	roll := func(s *Sheet, name string) string {
+		for _, d := range s.Dice {
+			if d.Name == name {
+				return d.Roll
+			}
+		}
+		return ""
+	}
+	c := New("x", "2024")
+	c.Classes = []Class{{Class: "Monk|XPHB", Level: 5}}
+	s := c.Compute(cat)
+	i := slices.IndexFunc(s.Spends, func(x Spend) bool { return x.Name == "Flurry of Blows" })
+	if i < 0 || s.Uses[s.Spends[i].Pool].Name != "Focus Points" || s.Spends[i].Cost != 1 {
+		t.Errorf("spends %+v", s.Spends)
+	}
+	c.Classes = []Class{{Class: "Rogue|XPHB", Level: 5}}
+	if s = c.Compute(cat); roll(s, "Sneak Attack") != "3d6" {
+		t.Errorf("rogue's dice %+v", s.Dice)
+	}
+	c.Classes = []Class{{Class: "Fighter|XPHB", Level: 5}}
+	if s = c.Compute(cat); roll(s, "Second Wind") != "1d10+5" {
+		t.Errorf("fighter's dice %+v", s.Dice)
+	}
+	c.Classes = []Class{{Class: "Paladin|XPHB", Level: 11}}
+	c.Equipment = []Item{{Item: "Longsword|XPHB", Equipped: true}}
+	if a := attack(c.Compute(cat), "Longsword"); !strings.HasSuffix(a.Damage, "slashing + 1d8 (Radiant Strikes)") {
+		t.Errorf("%+v", a)
+	}
+}

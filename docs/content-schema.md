@@ -550,7 +550,7 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -576,6 +576,8 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
 | `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.with` | string |  | **Only with.** Only for attacks made with this ability. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.dice` | string |  | **Extra dice.** Extra damage dice. Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
 | `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
@@ -589,6 +591,13 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
+| `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
+| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
+| `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -613,7 +622,7 @@ Kinds: `feat`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -639,6 +648,8 @@ Kinds: `feat`.
 | `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
 | `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.with` | string |  | **Only with.** Only for attacks made with this ability. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.dice` | string |  | **Extra dice.** Extra damage dice. Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
 | `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
@@ -652,6 +663,13 @@ Kinds: `feat`.
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
+| `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
+| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
+| `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -773,7 +791,7 @@ Kinds: `classfeature`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -799,6 +817,8 @@ Kinds: `classfeature`.
 | `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
 | `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.with` | string |  | **Only with.** Only for attacks made with this ability. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.dice` | string |  | **Extra dice.** Extra damage dice. Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
 | `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
@@ -812,6 +832,13 @@ Kinds: `classfeature`.
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
+| `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
+| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
+| `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 
 #### body.SubclassFeature
@@ -830,7 +857,7 @@ Kinds: `subclassfeature`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -856,6 +883,8 @@ Kinds: `subclassfeature`.
 | `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
 | `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.with` | string |  | **Only with.** Only for attacks made with this ability. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.dice` | string |  | **Extra dice.** Extra damage dice. Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
 | `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
@@ -869,6 +898,13 @@ Kinds: `subclassfeature`.
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
+| `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
+| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
+| `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `subclassShortName` | string | yes | **Subclass.** The subclass's short name. |
 | `subclassSource` | string | yes | **Subclass source.** The subclass's source. |
@@ -920,7 +956,7 @@ Kinds: `optionalfeature`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -946,6 +982,8 @@ Kinds: `optionalfeature`.
 | `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
 | `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.with` | string |  | **Only with.** Only for attacks made with this ability. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.dice` | string |  | **Extra dice.** Extra damage dice. Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
 | `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
@@ -959,6 +997,13 @@ Kinds: `optionalfeature`.
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
+| `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
+| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
+| `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -989,7 +1034,7 @@ Kinds: `species`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -1015,6 +1060,8 @@ Kinds: `species`.
 | `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
 | `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.with` | string |  | **Only with.** Only for attacks made with this ability. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.dice` | string |  | **Extra dice.** Extra damage dice. Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
 | `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
@@ -1028,6 +1075,13 @@ Kinds: `species`.
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
+| `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
+| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
+| `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
@@ -1050,7 +1104,7 @@ Kinds: `background`.
 | `effects` | []object |  | **Effects.** What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none. |
 | `effects[].part` | string |  | **Part.** The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself. |
 | `effects[].from` | int |  | **From level.** The level it starts at, if later than the entry's own. 0–20. |
-| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
+| `effects[].when` | []string |  | **When.** All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage. Usually: `armor`, `no armor`, `no heavy armor`, `no shield`, `one weapon`. |
 | `effects[].grant` | object? |  | **Gives.** Proficiencies and the like, given outright. |
 | `effects[].grant.armor` | []string |  | **Armor.** Armor training. Usually: `Light armor`, `Medium armor`, `Heavy armor`, `Shields`. |
 | `effects[].grant.weapons` | []string |  | **Weapons.** Weapon proficiencies: kinds, or weapons by name. Usually: `Simple weapons`, `Martial weapons`. |
@@ -1076,6 +1130,8 @@ Kinds: `background`.
 | `effects[].attack.proficient` | bool |  | **Proficient.** It gives proficiency with them. |
 | `effects[].attack.hit` | string |  | **To hit.** Added to attack rolls. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].attack.damage` | string |  | **Damage.** Added to damage. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].attack.with` | string |  | **Only with.** Only for attacks made with this ability. Usually: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `effects[].attack.dice` | string |  | **Extra dice.** Extra damage dice. Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].bonus` | object? |  | **Adds to numbers.** An amount added to numbers of the sheet. |
 | `effects[].bonus.to` | []string | yes | **To.** The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency. One of: `ac`, `hp`, `initiative`, `speed`, `saves`, `checks`, `passive-perception`, `spell-dc`, `spell-attack`, `untrained`, `cantrips`, `Acrobatics`, `Animal Handling`, `Arcana`, `Athletics`, `Deception`, `History`, `Insight`, `Intimidation`, `Investigation`, `Medicine`, `Nature`, `Perception`, `Performance`, `Persuasion`, `Religion`, `Sleight of Hand`, `Stealth`, `Survival`. |
 | `effects[].bonus.add` | string | yes | **Amount.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
@@ -1089,6 +1145,13 @@ Kinds: `background`.
 | `effects[].use.name` | string | yes | **Name.** What it's called on the sheet. |
 | `effects[].use.max` | string | yes | **Uses.** A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
 | `effects[].use.reset` | string | yes | **Comes back.** When its uses come back. One of: `short rest`, `long rest`, `one per short rest`, `never`. |
+| `effects[].spend` | object? |  | **Spends uses.** Something that takes some of another entry's limited uses: a feature that costs ki. |
+| `effects[].spend.name` | string | yes | **Name.** What it's called on the sheet. The same name as in active NAME: switching it on spends them. |
+| `effects[].spend.from` | string | yes | **Spends.** The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity. |
+| `effects[].spend.cost` | string |  | **How many.** 1 if empty. A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level. |
+| `effects[].dice` | object? |  | **Dice.** What a feature rolls, shown on the sheet. |
+| `effects[].dice.name` | string | yes | **Name.** What it's called on the sheet. |
+| `effects[].dice.roll` | string | yes | **Roll.** Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level. |
 | `effects[].note` | string |  | **Note.** Something the sheet can't work out, for the player to see to. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 

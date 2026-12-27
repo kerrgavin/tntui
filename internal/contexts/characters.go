@@ -379,6 +379,7 @@ type playRow struct {
 	use                func(n int) // uses n, or gives back
 	text               bool        // asks for text rather than counting
 	counter            int         // of the user's own counters, + 1
+	short              string      // why it can't be used now
 }
 
 // playRows lists what the character can use up.
@@ -418,6 +419,25 @@ func (c *Characters) playRows() {
 	if s.Pact > 0 {
 		add(playRow{head: head, label: "Pact, level " + strconv.Itoa(s.PactLvl), value: render.SlotBoxes(s.Pact, p.PactSlots), use: s.UsePact})
 	}
+	short := func(pool, cost int) string {
+		if s.Enough(pool, cost) {
+			return ""
+		}
+		return "not enough left: " + s.Uses[pool].Name
+	}
+	head = "On and off"
+	for i, w := range s.Switches {
+		r := playRow{head: head, label: w.Name, value: "off", use: func(n int) { s.Flip(i, n < 0) }}
+		if w.On {
+			r.value = "on"
+		} else {
+			if r.short = short(w.Pool, w.Cost); w.Pool >= 0 {
+				r.value += fmt.Sprintf(" (−%d %s)", w.Cost, s.Uses[w.Pool].Name)
+			}
+		}
+		add(r)
+		head = ""
+	}
 	head = "Limited uses"
 	for i, u := range s.Uses {
 		r := playRow{head: head, label: u.Name, value: render.SlotBoxes(u.Max, u.Used), use: func(n int) { s.UseFeature(i, n) }}
@@ -428,6 +448,12 @@ func (c *Characters) playRows() {
 		}
 		add(r)
 		head = ""
+		for _, x := range s.Spends {
+			if x.Pool == i {
+				add(playRow{label: "  " + x.Name, value: "−" + strconv.Itoa(x.Cost), short: short(x.Pool, x.Cost),
+					use: func(n int) { s.UseFeature(x.Pool, n*x.Cost) }})
+			}
+		}
 	}
 	yes := map[bool]string{true: "yes", false: "no"}
 	add(playRow{head: "State", label: map[bool]string{true: "Inspiration", false: "Heroic Inspiration"}[s.Edition == model.EditionClassic],
@@ -467,6 +493,8 @@ func (c *Characters) playKey(k tea.KeyPressMsg) tea.Cmd {
 			c.entry.C.Play.Concentrating = s
 			return c.save()
 		}}
+	case key.Matches(k, keys.Use) && r.short != "":
+		return tui.Status(r.short)
 	case key.Matches(k, keys.Use):
 		r.use(1)
 		return c.save()

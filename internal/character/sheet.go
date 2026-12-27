@@ -49,6 +49,9 @@ type Sheet struct {
 
 	Features []Feature
 	Uses     []Use
+	Spends   []Spend  // what takes from Uses
+	Switches []Switch // what the player turns on and off
+	Dice     []DiceRoll
 
 	Armor, Weapons, Tools, Languages []string
 
@@ -200,6 +203,7 @@ func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
 	s.attacks(items, classes)
 	s.casting(cat, classes)
 	s.uses(classes)
+	s.play()
 	s.adjust()
 	s.notes()
 	s.todo(cat, classes)
@@ -578,7 +582,9 @@ func (s *Sheet) attacks(items []gear, classes []loadedClass) {
 		} else {
 			w = append(w, "not proficient")
 		}
+		on = slices.DeleteFunc(on, func(e active) bool { return e.Attack.With != "" && e.Attack.With != Abilities[with] })
 		plus := 0
+		dice := ""
 		extra := func(name string, hit, dmg int) {
 			a.Hit += hit
 			w.add(name, hit)
@@ -591,11 +597,14 @@ func (s *Sheet) attacks(items []gear, classes []loadedClass) {
 				name = "magic"
 			}
 			extra(name, e.Attack.Hit.At(s.env(e.source)), e.Attack.Damage.At(s.env(e.source)))
+			if d := e.Attack.Dice.At(s.env(e.source)); d != "" {
+				dice += " + " + d + " (" + name + ")"
+			}
 		}
 		if !g.unarmed {
 			extra("yours", s.C.Bonuses["attack"], s.C.Bonuses["damage"])
 		}
-		a.Damage = damage(bonus + plus)
+		a.Damage = damage(bonus+plus) + dice
 		if m := diceRe.FindString(a.Note); m != "" { // versatile
 			a.Note = strings.Replace(a.Note, m, m+signedOrNone(bonus+plus), 1)
 		}

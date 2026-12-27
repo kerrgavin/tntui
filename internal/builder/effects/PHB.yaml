@@ -10,6 +10,7 @@ Bard/Bardic Inspiration:
   - use: {name: Bardic Inspiration, max: cha min 1, reset: long rest}
   - from: 5
     use: {name: Bardic Inspiration, max: cha min 1, reset: short rest}
+  - dice: {name: Bardic Inspiration, roll: 1d6 then 1d8 at 5 then 1d10 at 10 then 1d12 at 15}
 Bard/Expertise:
   - choose: {what: expertise, count: 2}
 Bard/Jack of All Trades:
@@ -42,6 +43,7 @@ Fighter/Indomitable:
   - use: {name: Indomitable, max: 1 at 9 then 2 at 13 then 3 at 17, reset: long rest}
 Fighter/Second Wind:
   - use: {name: Second Wind, max: 1, reset: short rest}
+  - dice: {name: Second Wind, roll: 1d10 + level}
 Monk/Martial Arts:
   - when: [no armor, no shield]
     attack: {weapons: [simple melee not two-handed not heavy, shortsword, unarmed], use: dex}
@@ -80,10 +82,33 @@ Species/Dwarven Toughness:
   - bonus: {to: [hp], add: level}
 Wizard/Arcane Recovery:
   - use: {name: Arcane Recovery, max: 1, reset: long rest}
-Barbarian/Rage: []
+Barbarian/Rage:
+  - spend: {name: Rage, from: Rages}
+  - when: [active Rage, no heavy armor]
+    grant: {resist: [bludgeoning, piercing, slashing]}
+  - when: [active Rage, no heavy armor]
+    attack: {weapons: [melee, unarmed], with: str, damage: table Rage Damage}
 Warlock/Mystic Arcanum (6th level): []
 Warlock/Mystic Arcanum (7th level): []
 Warlock/Mystic Arcanum (8th level): []
 Warlock/Mystic Arcanum (9th level): []
 Wizard/Signature Spells:
   - use: {name: Signature Spells, max: 2, reset: short rest}
+Fighter/Superiority Dice:
+  - use: {name: Superiority Dice, max: 4 at 3 then 5 at 7 then 6 at 15, reset: short rest}
+  - dice: {name: Superiority Die, roll: 1d8 at 3 then 1d10 at 10 then 1d12 at 18}
+Rogue/Sneak Attack:
+  - dice: {name: Sneak Attack, roll: table Sneak Attack}
+Cleric/Divine Strike:
+  - dice: {name: Divine Strike, roll: 1d8 at 8 then 2d8 at 14}
+Paladin/Improved Divine Smite:
+  - attack: {weapons: [melee], dice: 1d8}
+Paladin/Sacred Weapon:
+  - spend: {name: Sacred Weapon, from: Channel Divinity}
+  - when: [active Sacred Weapon]
+    attack: {pick: true, hit: cha min 1}
+Ranger/Colossus Slayer:
+  - dice: {name: Colossus Slayer, roll: 1d8}
+Species/Breath Weapon:
+  - use: {name: Breath Weapon, max: 1, reset: short rest}
+  - dice: {name: Breath Weapon, roll: 2d6 then 3d6 at 6 then 4d6 at 11 then 5d6 at 16}

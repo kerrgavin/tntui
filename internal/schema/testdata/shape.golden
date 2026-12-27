@@ -293,6 +293,8 @@ effects[].attack.use string omitempty
 effects[].attack.proficient bool omitempty
 effects[].attack.hit string omitempty
 effects[].attack.damage string omitempty
+effects[].attack.with string omitempty
+effects[].attack.dice string omitempty
 effects[].bonus object? omitempty
 effects[].bonus.to []string
 effects[].bonus.add string
@@ -306,6 +308,13 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].spend object? omitempty
+effects[].spend.name string
+effects[].spend.from string
+effects[].spend.cost string omitempty
+effects[].dice object? omitempty
+effects[].dice.name string
+effects[].dice.roll string
 effects[].note string omitempty
 tags []string omitempty
 ## body.Feat [feat]
@@ -350,6 +359,8 @@ effects[].attack.use string omitempty
 effects[].attack.proficient bool omitempty
 effects[].attack.hit string omitempty
 effects[].attack.damage string omitempty
+effects[].attack.with string omitempty
+effects[].attack.dice string omitempty
 effects[].bonus object? omitempty
 effects[].bonus.to []string
 effects[].bonus.add string
@@ -363,6 +374,13 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].spend object? omitempty
+effects[].spend.name string
+effects[].spend.from string
+effects[].spend.cost string omitempty
+effects[].dice object? omitempty
+effects[].dice.name string
+effects[].dice.roll string
 effects[].note string omitempty
 tags []string omitempty
 ## body.Condition [condition disease status]
@@ -480,6 +498,8 @@ effects[].attack.use string omitempty
 effects[].attack.proficient bool omitempty
 effects[].attack.hit string omitempty
 effects[].attack.damage string omitempty
+effects[].attack.with string omitempty
+effects[].attack.dice string omitempty
 effects[].bonus object? omitempty
 effects[].bonus.to []string
 effects[].bonus.add string
@@ -493,6 +513,13 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].spend object? omitempty
+effects[].spend.name string
+effects[].spend.from string
+effects[].spend.cost string omitempty
+effects[].dice object? omitempty
+effects[].dice.name string
+effects[].dice.roll string
 effects[].note string omitempty
 ## body.SubclassFeature [subclassfeature]
 name string
@@ -531,6 +558,8 @@ effects[].attack.use string omitempty
 effects[].attack.proficient bool omitempty
 effects[].attack.hit string omitempty
 effects[].attack.damage string omitempty
+effects[].attack.with string omitempty
+effects[].attack.dice string omitempty
 effects[].bonus object? omitempty
 effects[].bonus.to []string
 effects[].bonus.add string
@@ -544,6 +573,13 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].spend object? omitempty
+effects[].spend.name string
+effects[].spend.from string
+effects[].spend.cost string omitempty
+effects[].dice object? omitempty
+effects[].dice.name string
+effects[].dice.roll string
 effects[].note string omitempty
 subclassShortName string
 subclassSource string
@@ -603,6 +639,8 @@ effects[].attack.use string omitempty
 effects[].attack.proficient bool omitempty
 effects[].attack.hit string omitempty
 effects[].attack.damage string omitempty
+effects[].attack.with string omitempty
+effects[].attack.dice string omitempty
 effects[].bonus object? omitempty
 effects[].bonus.to []string
 effects[].bonus.add string
@@ -616,6 +654,13 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].spend object? omitempty
+effects[].spend.name string
+effects[].spend.from string
+effects[].spend.cost string omitempty
+effects[].dice object? omitempty
+effects[].dice.name string
+effects[].dice.roll string
 effects[].note string omitempty
 tags []string omitempty
 ## body.Species [species]
@@ -666,6 +711,8 @@ effects[].attack.use string omitempty
 effects[].attack.proficient bool omitempty
 effects[].attack.hit string omitempty
 effects[].attack.damage string omitempty
+effects[].attack.with string omitempty
+effects[].attack.dice string omitempty
 effects[].bonus object? omitempty
 effects[].bonus.to []string
 effects[].bonus.add string
@@ -679,6 +726,13 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].spend object? omitempty
+effects[].spend.name string
+effects[].spend.from string
+effects[].spend.cost string omitempty
+effects[].dice object? omitempty
+effects[].dice.name string
+effects[].dice.roll string
 effects[].note string omitempty
 tags []string omitempty
 ## body.Background [background]
@@ -721,6 +775,8 @@ effects[].attack.use string omitempty
 effects[].attack.proficient bool omitempty
 effects[].attack.hit string omitempty
 effects[].attack.damage string omitempty
+effects[].attack.with string omitempty
+effects[].attack.dice string omitempty
 effects[].bonus object? omitempty
 effects[].bonus.to []string
 effects[].bonus.add string
@@ -734,6 +790,13 @@ effects[].use object? omitempty
 effects[].use.name string
 effects[].use.max string
 effects[].use.reset string
+effects[].spend object? omitempty
+effects[].spend.name string
+effects[].spend.from string
+effects[].spend.cost string omitempty
+effects[].dice object? omitempty
+effects[].dice.name string
+effects[].dice.roll string
 effects[].note string omitempty
 tags []string omitempty
 ## body.Reference [reference]

@@ -178,9 +178,14 @@ type Play struct {
 	DeathSuccess  int            `yaml:"death-successes,omitempty"`
 	DeathFailure  int            `yaml:"death-failures,omitempty"`
 	Conditions    []string       `yaml:"conditions,omitempty"`
+	Active        []string       `yaml:"active,omitempty,flow"` // switched on: "Rage"
 	Exhaustion    int            `yaml:"exhaustion,omitempty"`
 	Inspiration   bool           `yaml:"inspiration,omitempty"`
 	Concentrating string         `yaml:"concentrating-on,omitempty"`
+}
+
+func (p *Play) isActive(name string) bool {
+	return slices.ContainsFunc(p.Active, func(a string) bool { return strings.EqualFold(a, name) })
 }
 
 // Adjustable lists the keys of Bonuses and Overrides.

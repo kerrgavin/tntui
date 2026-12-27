@@ -527,10 +527,11 @@ func effectsF() Desc {
 func describeEffects() {
 	codes := suggest(abilities...)
 	amount := "A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level."
+	roll := "Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level."
 	describe[effect.Effect](
 		f("part", "Part", "The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself."),
 		f("from", "From level", "The level it starts at, if later than the entry's own.", rng(0, 20)),
-		f("when", "When", "All of these must hold. Also: feature NAME, for a feature the character has, and chose NAME, for an option picked in this entry.", suggest(effect.Conditions...)),
+		f("when", "When", "All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage.", suggest(effect.Conditions...)),
 		f("grant", "Gives", "Proficiencies and the like, given outright."),
 		f("choose", "Lets you choose", "Something the player picks in the character builder."),
 		f("attack", "Changes attacks", "What it does to attacks with some weapons."),
@@ -538,6 +539,8 @@ func describeEffects() {
 		f("ability", "Raises abilities", "An increase of ability scores."),
 		f("armorClass", "Armor Class unarmored", "The Armor Class without armor: 10 + dex + con. The best one counts."),
 		f("use", "Limited uses", "Something with a number of uses, tracked on the sheet."),
+		f("spend", "Spends uses", "Something that takes some of another entry's limited uses: a feature that costs ki."),
+		f("dice", "Dice", "What a feature rolls, shown on the sheet."),
 		f("note", "Note", "Something the sheet can't work out, for the player to see to."),
 	)
 	describe[effect.Grant](
@@ -567,6 +570,8 @@ func describeEffects() {
 		f("proficient", "Proficient", "It gives proficiency with them."),
 		f("hit", "To hit", "Added to attack rolls. "+amount),
 		f("damage", "Damage", "Added to damage. "+amount),
+		f("with", "Only with", "Only for attacks made with this ability.", codes),
+		f("dice", "Extra dice", "Extra damage dice. "+roll),
 	)
 	describe[effect.Bonus](
 		f("to", "To", "The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency.", req, enum(append(append([]string{}, effect.Bonuses...), effect.Skills...)...)),
@@ -577,6 +582,15 @@ func describeEffects() {
 		f("add", "Increase", "By how much.", rng(-10, 10)),
 		f("set", "Set to", "The score they become, if they're lower.", rng(0, 30)),
 		f("max", "Up to", "The highest score it can reach; 20 if 0.", rng(0, 30)),
+	)
+	describe[effect.Spend](
+		f("name", "Name", "What it's called on the sheet. The same name as in active NAME: switching it on spends them.", req),
+		f("from", "Spends", "The limited use it takes from, by name: Ki Points, Superiority Dice, Channel Divinity.", req),
+		f("cost", "How many", "1 if empty. "+amount),
+	)
+	describe[effect.Dice](
+		f("name", "Name", "What it's called on the sheet.", req),
+		f("roll", "Roll", roll, req),
 	)
 	describe[effect.Use](
 		f("name", "Name", "What it's called on the sheet.", req),

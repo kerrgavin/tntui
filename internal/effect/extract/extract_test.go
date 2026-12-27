@@ -138,3 +138,42 @@ func TestReadLanguages(t *testing.T) {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }
+
+// What it costs, in made-up features.
+func TestReadSpend(t *testing.T) {
+	for text, want := range map[string]string{
+		"You can spend 2 ki points to light a lamp.":                             "Ki Points 2",
+		"You can expend one use of your Bardic Inspiration to snuff it.":         "Bardic Inspiration ",
+		"As an action, you light the lamp, using your Channel Divinity.":         "Channel Divinity ",
+		"You can expend a Superiority Die and add it to the light.":              "Superiority Dice ",
+		"Whenever you spend 1 sorcery point, the lamp flickers.":                 "",
+		"You light it without expending a use of your Wild Shape.":               "",
+		"You can expend 1 to 5 sorcery points to make it brighter.":              "",
+		"When you hit, you can expend 7 Focus Points to put the creature's out.": "Focus Points 7",
+	} {
+		got := ""
+		if x := readSpend("Lamp", text); x != nil {
+			got = x.From + " " + string(x.Cost)
+		}
+		if got != want {
+			t.Errorf("%s: %q, want %q", text, got, want)
+		}
+	}
+	if readSpend("Channel Divinity", "You can use your Channel Divinity to glow.") != nil {
+		t.Error("a pool spends itself")
+	}
+}
+
+// Parts of a feature written by hand still say what they cost.
+func TestHandParts(t *testing.T) {
+	f := &body.ClassFeature{Name: "Lamp Oil", Entries: entries.Nodes{entries.Text("You have oil. You gain proficiency with shields."),
+		block1("Flare", "You can expend one use of your Wild Shape to flare. You gain proficiency with heavy armor.")}}
+	hand := func(name string) ([]effect.Effect, bool) {
+		return []effect.Effect{{Use: &effect.Use{Name: "Lamp Oil", Max: "1", Reset: effect.ResetLong}}}, name == "Lamp Oil"
+	}
+	list, _ := Of(f, hand, nil)
+	want := `[{"use":{"name":"Lamp Oil","max":"1","reset":"long rest"}},{"part":"Flare","spend":{"name":"Flare","from":"Wild Shape"}}]`
+	if got := show(list); got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}

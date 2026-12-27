@@ -62,7 +62,13 @@ type active struct {
 }
 
 func (s *Sheet) env(x source) effect.Env {
-	return effect.Env{Level: x.level, PB: s.PB, Mods: s.Mods, Column: func(name string) int { return columnInt(x.table, x.level, name) }}
+	return effect.Env{Level: x.level, PB: s.PB, Mods: s.Mods, Column: func(name string) int { return columnInt(x.table, x.level, name) },
+		Cell: func(name string) string {
+			if f := column(x.table, name); f != nil {
+				return f(x.level)
+			}
+			return ""
+		}}
 }
 
 // effectsOf are an entry's effects. One that doesn't say, such as homebrew
@@ -247,7 +253,10 @@ func (s *Sheet) scores() {
 	for _, set := range []bool{false, true} { // increases, then the scores items set
 		for _, e := range s.effects {
 			a := e.Ability
-			if a == nil || (a.Set > 0) != set {
+			if a == nil || (a.Set > 0) != set || slices.ContainsFunc(e.When, func(w string) bool {
+				name, is := effect.Active(w)
+				return is && !s.C.Play.isActive(name)
+			}) {
 				continue
 			}
 			for _, k := range a.Of {
@@ -375,6 +384,12 @@ func (s *Sheet) applies(e active) bool {
 	for _, c := range e.When {
 		if _, option := effect.Chosen(c); option {
 			continue // seen to by take
+		}
+		if name, is := effect.Active(c); is {
+			if !s.C.Play.isActive(name) {
+				return false
+			}
+			continue
 		}
 		ok := false
 		switch c {

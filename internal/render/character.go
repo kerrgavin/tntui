@@ -140,6 +140,15 @@ func (r *Renderer) CharacterSheet(s *character.Sheet, spells []SheetSpell, width
 	if c.Play.Exhaustion > 0 {
 		conds = append(conds, fmt.Sprintf("Exhaustion %d", c.Play.Exhaustion))
 	}
+	var on []string
+	for _, w := range s.Switches {
+		if w.On {
+			on = append(on, w.Name)
+		}
+	}
+	if len(on) > 0 {
+		out = append(out, Wrap([]Seg{{Text: "Active ", Style: Accent}, {Text: strings.Join(on, ", "), Style: Bold}}, width)...)
+	}
 	if len(conds) > 0 {
 		out = append(out, Wrap([]Seg{{Text: "Conditions ", Style: Accent}, {Text: strings.Join(conds, ", "), Style: Condition}}, width)...)
 	}
@@ -161,6 +170,12 @@ func (r *Renderer) CharacterSheet(s *character.Sheet, spells []SheetSpell, width
 		}
 		out = append(out, prefixed(Wrap(segs, max(width-2, 1)), Line{}, TextLine("  ", 0))...)
 	}
+
+	var dice []string
+	for _, d := range s.Dice {
+		dice = append(dice, d.Name+" "+d.Roll)
+	}
+	labelled("Dice:", strings.Join(dice, " · "))
 
 	if len(s.Casting) > 0 || len(spells) > 0 {
 		head("Spells")

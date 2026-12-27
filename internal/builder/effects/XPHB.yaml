@@ -12,6 +12,7 @@ Bard/Bardic Inspiration:
   - use: {name: Bardic Inspiration, max: cha min 1, reset: long rest}
   - from: 5
     use: {name: Bardic Inspiration, max: cha min 1, reset: short rest}
+  - dice: {name: Bardic Inspiration, roll: table Bardic Die}
 Bard/Expertise:
   - choose: {what: expertise, count: 2}
 Bard/Jack of All Trades:
@@ -100,3 +101,48 @@ Wizard/Scholar:
 Warlock/Mystic Arcanum: []
 Wizard/Signature Spells:
   - use: {name: Signature Spells, max: 2, reset: short rest}
+Fighter/Superiority Dice:
+  - use: {name: Superiority Dice, max: 4 at 3 then 5 at 7 then 6 at 15, reset: short rest}
+  - dice: {name: Superiority Die, roll: 1d8 at 3 then 1d10 at 10 then 1d12 at 18}
+Rogue/Sneak Attack:
+  - dice: {name: Sneak Attack, roll: table Sneak Attack}
+Barbarian/Rage:
+  - spend: {name: Rage, from: Rages}
+  - when: [active Rage, no heavy armor]
+    grant: {resist: [bludgeoning, piercing, slashing]}
+  - when: [active Rage, no heavy armor]
+    attack: {with: str, damage: table Rage Damage}
+Fighter/Psionic Power:
+  - use: {name: Psionic Energy Dice, max: 4 at 3 then 6 at 5 then 8 at 9 then 10 at 13 then 12 at 17, reset: one per short rest}
+  - dice: {name: Psionic Energy Die, roll: 1d6 then 1d8 at 5 then 1d10 at 11 then 1d12 at 17}
+  - spend: {name: Protective Field, from: Psionic Energy Dice}
+  - spend: {name: Psionic Strike, from: Psionic Energy Dice}
+Rogue/Psionic Power:
+  - use: {name: Psionic Energy Dice, max: 4 at 3 then 6 at 5 then 8 at 9 then 10 at 13 then 12 at 17, reset: one per short rest}
+  - dice: {name: Psionic Energy Die, roll: 1d6 then 1d8 at 5 then 1d10 at 11 then 1d12 at 17}
+  - spend: {name: Psi-Bolstered Knack, from: Psionic Energy Dice}
+  - spend: {name: Psychic Whispers, from: Psionic Energy Dice}
+Fighter/Second Wind:
+  - dice: {name: Second Wind, roll: 1d10 + level}
+Cleric/Divine Strike:
+  - dice: {name: Divine Strike, roll: 1d8 at 7 then 2d8 at 14}
+Druid/Primal Strike:
+  - dice: {name: Primal Strike, roll: 1d8 at 7 then 2d8 at 15}
+Paladin/Radiant Strikes:
+  - attack: {weapons: [melee, unarmed], dice: 1d8}
+Paladin/Sacred Weapon:
+  - spend: {name: Sacred Weapon, from: Channel Divinity}
+  - when: [active Sacred Weapon]
+    attack: {weapons: [melee], pick: true, hit: cha min 1}
+Ranger/Colossus Slayer:
+  - dice: {name: Colossus Slayer, roll: 1d8}
+Sorcerer/Innate Sorcery:
+  - use: {name: Innate Sorcery, max: 2, reset: long rest}
+  - when: [active Innate Sorcery]
+    bonus: {to: [spell-dc], add: 1}
+Species/Breath Weapon:
+  - use: {name: Breath Weapon, max: pb, reset: long rest}
+  - dice: {name: Breath Weapon, roll: 1d10 then 2d10 at 5 then 3d10 at 11 then 4d10 at 17}
+Species/Healing Hands:
+  - use: {name: Healing Hands, max: 1, reset: long rest}
+  - dice: {name: Healing Hands, roll: pb d4}

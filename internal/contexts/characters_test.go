@@ -511,3 +511,47 @@ func TestFeatureChoices(t *testing.T) {
 		t.Errorf("back is %s", k)
 	}
 }
+
+// Rage in the tracker: on spends one and shows on the sheet, and without
+// any left it says so.
+func TestTrackerSwitch(t *testing.T) {
+	a, c := charApp(t, srdDir(t))
+	ch := character.New("Krug", "2024")
+	ch.Classes = []character.Class{{Class: "Barbarian|XPHB", Level: 1}}
+	e, err := c.store.Create(ch, c.env.Catalog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.choose(e)
+	at := func(label string) playRow {
+		for i, r := range c.rows {
+			if r.label == label {
+				c.play.Cursor = i
+				return r
+			}
+		}
+		t.Fatalf("no row %s in %+v", label, c.rows)
+		return playRow{}
+	}
+	if r := at("Rage"); r.value != "off (−1 Rages)" {
+		t.Errorf("off: %q", r.value)
+	}
+	c.playKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	if r := at("Rage"); r.value != "on" || at("Rages").value != "■□" {
+		t.Errorf("on: %q, %q", r.value, at("Rages").value)
+	}
+	if !strings.Contains(screen(a), "Active Rage") {
+		t.Errorf("the sheet doesn't say it's active:\n%s", screen(a))
+	}
+	at("Rage")
+	c.playKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}) // off, on, off
+	c.playKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	c.playKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	if r := at("Rage"); r.short == "" || at("Rages").value != "□□" {
+		t.Errorf("none left: %+v", r)
+	}
+	at("Rage")
+	if c.playKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}); len(c.entry.C.Play.Active) != 0 {
+		t.Error("raged without any left")
+	}
+}

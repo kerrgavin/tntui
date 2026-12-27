@@ -1,0 +1,5 @@
+# What features of this book do, where the 5etools data and their wording
+# don't say enough. Names and numbers only: no book text. See docs/effects.md.
+Species/Healing Hands:
+  - use: {name: Healing Hands, max: 1, reset: long rest}
+  - dice: {name: Healing Hands, roll: pb d4}

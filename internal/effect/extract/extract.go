@@ -35,10 +35,24 @@ func Text(n entries.Node) string {
 			b.WriteString(markup.Plain(string(t)))
 		} else if t, ok := n.(entries.Bonus); ok { // "+10 ft." in a class table
 			fmt.Fprintf(&b, "%+d", t.Value)
+		} else if t, ok := n.(entries.Dice); ok { // "2d6"
+			b.WriteString(diceText(t))
 		}
 		return true
 	})
 	return b.String()
+}
+
+func diceText(d entries.Dice) string {
+	var out []string
+	for _, t := range d.Terms {
+		s := fmt.Sprintf("%dd%d", max(t.Number, 1), t.Faces)
+		if t.Modifier != 0 {
+			s += fmt.Sprintf("%+d", t.Modifier)
+		}
+		out = append(out, s)
+	}
+	return strings.Join(out, "+")
 }
 
 func text(ns entries.Nodes) string {
@@ -202,6 +216,9 @@ func subjects(e effect.Effect) []string {
 	if e.Use != nil {
 		out = append(out, "use "+strings.ToLower(e.Use.Name))
 	}
+	if e.Spend != nil {
+		out = append(out, "spend "+strings.ToLower(e.Spend.Name))
+	}
 	if e.Note == Unread { // one of these
 		out = append(out, "armor", "weapon", "tool", "skill", "save")
 	}
@@ -239,6 +256,21 @@ func (r *reader) feature(name string, ns entries.Nodes) { r.block(readBlock(name
 func (r *reader) block(b block, part string, when []string) {
 	if list, ok := r.hand(b.name); ok {
 		r.byHand(list, part, when)
+		if len(list) > 0 {
+			// The parts named in it are still their own: a paladin's two
+			// uses of Channel Divinity. Of their text only the cost is
+			// read; the entry covers the rest.
+			in := &reader{hand: r.hand, casts: map[string]bool{}}
+			for _, x := range b.inner {
+				in.block(x, x.name, when)
+			}
+			r.written = merge(r.written, in.written, nil) // this entry comes first
+			for _, e := range in.out {
+				if e.Spend != nil {
+					r.out = append(r.out, e)
+				}
+			}
+		}
 		return
 	}
 	if b.optional {
@@ -269,6 +301,9 @@ func (r *reader) block(b block, part string, when []string) {
 	if u := readUse(b.name, b.text); u != nil {
 		r.casts[b.name] = castRe.MatchString(b.text)
 		add([]effect.Effect{{Use: u}})
+	}
+	if x := readSpend(b.name, b.text); x != nil {
+		add([]effect.Effect{{Spend: x}})
 	}
 	for _, in := range b.inner {
 		r.block(in, in.name, when)
