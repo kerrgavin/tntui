@@ -74,7 +74,7 @@ will look.
 | `E` | Edit the field in `$VISUAL` or `$EDITOR` (default `vi`); on a group or list, all of it as JSON. Nothing else starts your editor |
 | `o` / `O` | Add an item to a list after / before this one (on the list's own row: at the end / start) |
 | `dd` | Delete the list item |
-| `s` | In Effects: add those read from the text |
+| `s` | On Script: write what's read from the text |
 | `J` / `K` | Move the list item down / up |
 | `{` / `}` | Skip to the previous / next list item |
 | `?` | Markup help: the card text syntax and the tags |
@@ -148,11 +148,11 @@ Fields you've changed keep your value. Other kinds have lines that follow in the
 header follows its category and prerequisite, an optional feature's type its type codes, and a
 skill's subtitle its ability.
 
-## Effects
+## Scripts
 
-Feats, features, options, species, backgrounds and items have an Effects list: what they do to a character sheet. Left alone,
-it's read from the text, and the row says what's understood. `s` puts that in the list to check and change; `o` adds an effect,
-first asking what it does. See [effects.md](effects.md).
+Feats, features, options, species, backgrounds and items have a Script: what they do to a character sheet and in play, in Lua.
+Left empty, it's read from the text, and the row says what's understood. `s` writes that as a script to check and change; `o` adds
+a ready-made piece. See [scripts.md](scripts.md).
 
 ## Tags
 

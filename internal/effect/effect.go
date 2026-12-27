@@ -1,26 +1,20 @@
-// Package effect says what a feature, feat, trait, item or option does to a
-// character sheet, as data: it grants something, offers a choice, changes
-// weapon attacks, adds to a number, or has limited uses.
+// Package effect holds the things a script can ask of a character sheet, as
+// data: it grants something, offers a choice, changes weapon attacks, adds
+// to a number, or has limited uses. internal/character makes one from each
+// call of a script and applies them; reading an entry's text (package
+// extract) gives them too, and package tolua writes those as Lua.
 //
-// Entries carry their effects in packs (the Effects field of a body). The
-// pack builder works them out from the 5etools data, the books' wording
-// (package extract) and what's written by hand; your own entries get them
-// in the editor. They stay data on purpose: conditions are a short list
-// (Conditions) and amounts plain arithmetic. What needs more than that is
-// for a script.
+// Packs held them as JSON until schema version 4, which is what the tags
+// are for.
 package effect
 
 import (
-	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
-
-	"gopkg.in/yaml.v3"
 )
 
 // Effect is one thing an entry does. What's set says which kind it is;
@@ -594,48 +588,4 @@ func parse(text string) (func(Env) int, error) {
 		}
 		return least(n)
 	}, nil
-}
-
-// Table holds effects written by hand, by feature: "Class/Feature", with
-// "Species", "Feat", "Option" (invocations, fighting styles, …),
-// "Background" or "Item" for those not of a class. An entry covers all the
-// feature's own text; one without effects says there's nothing to do.
-type Table map[string][]Effect
-
-// Key is a table's key for a feature.
-func Key(group, name string) string { return strings.ToLower(group + "/" + name) }
-
-// ParseTable reads and checks a table in YAML.
-func ParseTable(data []byte) (Table, error) {
-	var tree map[string]any
-	if err := yaml.Unmarshal(data, &tree); err != nil {
-		return nil, err
-	}
-	raw, err := json.Marshal(tree)
-	if err != nil {
-		return nil, err
-	}
-	var in Table
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&in); err != nil {
-		return nil, err
-	}
-	t := Table{}
-	var errs []error
-	for k, list := range in {
-		if !strings.Contains(k, "/") {
-			errs = append(errs, fmt.Errorf("%s: want Class/Feature", k))
-		}
-		for i, e := range list {
-			for _, p := range e.Check() {
-				errs = append(errs, fmt.Errorf("%s, effect %d: %s: %s", k, i+1, p.Path, p.Msg))
-			}
-		}
-		if list == nil {
-			list = []Effect{}
-		}
-		t[strings.ToLower(k)] = list
-	}
-	return t, errors.Join(errs...)
 }

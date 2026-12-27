@@ -5,7 +5,41 @@ import (
 
 	"tntui/internal/markup"
 	"tntui/internal/render"
+	"tntui/internal/script"
 )
+
+// scriptHelp is the help over a script: what docs/scripts.md has more of.
+func scriptHelp(h int) string {
+	lines := []string{
+		boxTitle.Render("Functions a script can define"),
+		"character.choices(c)   what the player picks: c:choose{what=…, from={…}}",
+		"character.scores(c)    c:raise(\"str\", 2)   c:set_score(\"str\", 19)",
+		"character.sheet(c)     c:bonus(\"ac\", 1)   c:grant{skills={…}}   c:armor_class(n)",
+		"                       c:use{name=…, max=…, reset=\"long rest\"}   c:dice(name, roll)",
+		"                       c:attack{…}   c:spend{…}   c:regain{…}   c:advantage(on, only)",
+		"                       c:note(text)   c:switch(name)   c:part(name):…",
+		"character.attack(c, a) for each attack: a.name   a:is(\"melee\")   a:add{hit=1}",
+		"character.actions(c)   c:action{name=…, from=…, run=function() … end}",
+		"character.on.EVENT(c, e)   " + strings.Join(script.Events[:6], ", ") + ",",
+		"                       " + strings.Join(script.Events[6:], ", "),
+		"",
+		boxTitle.Render("What c knows"),
+		"c.level, c.character_level, c.pb, c.rules, c.str … c.cha, c.scores.str,",
+		"c.armor, c.shield, c.weapons   c:has(feature)   c:chose(option)",
+		"c:column(name)   c:by_level{[1] = 2, [5] = 3}",
+		"",
+		boxTitle.Render("In actions and events"),
+		"c.hp, c.max_hp, c.temp_hp, c.state.NAME   c:left(use)   c:is_on(switch)",
+		"c:roll(\"1d8 + 2\")   c:confirm(text)   c:pick(text, {…})   c:ask_number(text)",
+		"c:spend(use, n)   c:regain(use, n)   c:heal(n)   c:hurt(n)   c:set_hp(n)",
+		"c:turn_on(switch)   c:add_condition(name)   c:remember(name, value)   c:tell(text)",
+		"", dim.Render("docs/scripts.md has them all · any key closes"),
+	}
+	if len(lines) > h {
+		lines = append(lines[:max(h-1, 1)], dim.Render("…"))
+	}
+	return strings.Join(lines, "\n")
+}
 
 // markupHelp is the help over a text field (T70): the text form's syntax
 // and the tags the app knows, from the same lists as the spec (T61).

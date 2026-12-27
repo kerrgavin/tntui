@@ -4,7 +4,6 @@ import (
 	"slices"
 
 	"tntui/internal/body"
-	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/model"
 )
@@ -45,7 +44,6 @@ func init() {
 	describeItem()
 	describeClass()
 	describeOther()
-	describeEffects()
 }
 
 func describeMonster() {
@@ -519,108 +517,7 @@ func describeOther() {
 	)
 }
 
-// scriptF describes the Lua that can stand in for them.
+// scriptF describes the script of the entries a character can have.
 func scriptF() Desc {
-	return f("script", "Script", "Lua that says what it does to a character sheet and in play. With one, the effects don't count.")
-}
-
-// effectsF describes the effects of the entries a character can have.
-func effectsF() Desc {
-	return f("effects", "Effects", "What it does to a character sheet; see effects.md. Without any they're read from the text; an empty list means there are none.")
-}
-
-func describeEffects() {
-	codes := suggest(abilities...)
-	amount := "A number, or arithmetic on numbers, level, pb and str … cha: 1 + cha min 1. table Rages is a class table's column, and 1 at 2 then 2 at 17 changes with the level."
-	roll := "Dice, and what's added: 2d6, 1d10 + level, pb d4 (as many as the proficiency bonus). table Sneak Attack is a class table's column, and 1d8 at 11 then 2d8 at 14 changes with the level."
-	describe[effect.Effect](
-		f("part", "Part", "The named part of the entry it belongs to: a species' trait, or an option of a feature. Empty for the entry itself."),
-		f("from", "From level", "The level it starts at, if later than the entry's own.", rng(0, 20)),
-		f("when", "When", "All of these must hold. Also: feature NAME, for a feature the character has, chose NAME, for an option picked in this entry, and active NAME, for something the player switches on in play: Rage.", suggest(effect.Conditions...)),
-		f("grant", "Gives", "Proficiencies and the like, given outright."),
-		f("choose", "Lets you choose", "Something the player picks in the character builder."),
-		f("attack", "Changes attacks", "What it does to attacks with some weapons."),
-		f("bonus", "Adds to numbers", "An amount added to numbers of the sheet."),
-		f("ability", "Raises abilities", "An increase of ability scores."),
-		f("armorClass", "Armor Class unarmored", "The Armor Class without armor: 10 + dex + con. The best one counts."),
-		f("use", "Limited uses", "Something with a number of uses, tracked on the sheet."),
-		f("spend", "Spends uses", "Something that takes some of another entry's limited uses: a feature that costs ki."),
-		f("dice", "Dice", "What a feature rolls, shown on the sheet."),
-		f("advantage", "Gives advantage", "Advantage, or disadvantage, on d20 rolls."),
-		f("regain", "Gives back", "Slots or uses it gives back, and what that takes."),
-		f("note", "Note", "Something the sheet can't work out, for the player to see to."),
-	)
-	describe[effect.Grant](
-		f("armor", "Armor", "Armor training.", suggest("Light armor", "Medium armor", "Heavy armor", "Shields")),
-		f("weapons", "Weapons", "Weapon proficiencies: kinds, or weapons by name.", suggest("Simple weapons", "Martial weapons")),
-		f("tools", "Tools", "Tool proficiencies: Thieves' Tools."),
-		f("languages", "Languages", "Languages."),
-		f("skills", "Skills", "Skill proficiencies.", enum(effect.Skills...)),
-		f("expertise", "Expertise", "Skills with expertise.", enum(effect.Skills...)),
-		f("saves", "Saving throws", "Saving throw proficiencies.", enum(abilities...)),
-		f("resist", "Resistances", "Damage resistances.", suggest(damageTypes...)),
-		f("senses", "Senses", "Senses with their range: darkvision 60 ft."),
-		f("speeds", "Speeds", "Ways to move, with the speed: fly 60 ft. Alone, climb is as fast as walking. walk 35 ft. is the least the walking speed can be."),
-		f("spells", "Spells", "Spells it always has ready, as Name|Source.", as(RefString)),
-	)
-	describe[effect.Choose](
-		f("what", "What", "What the player chooses.", req, enum(effect.Kinds...)),
-		f("count", "How many", "1 if empty. "+amount),
-		f("from", "From", "The names to choose from; empty for any. For tools it can be a type (artisan's tools), for skills class, for abilities str … cha."),
-		f("add", "Increase", "For abilities: by how much; 1 if 0.", rng(0, 10)),
-		f("max", "Up to", "For abilities: the highest score it can reach; 20 if 0.", rng(0, 30)),
-		f("change", "Changed on", "The rest after which another can be chosen, in the tracker; empty for a choice made for good.", enum(effect.ResetShort, effect.ResetLong)),
-	)
-	describe[effect.Attack](
-		f("weapons", "Weapons", "What it covers, each a list of words that must all fit: simple melee, not two-handed, magic, unarmed, light, longsword, chosen (in this entry's weapon training choice), this (the item itself). Empty for any weapon."),
-		f("pick", "One weapon", "It's for one such weapon, which the player picks."),
-		f("use", "Ability", "An ability to attack with instead, if it's better.", codes),
-		f("proficient", "Proficient", "It gives proficiency with them."),
-		f("hit", "To hit", "Added to attack rolls. "+amount),
-		f("damage", "Damage", "Added to damage. "+amount),
-		f("with", "Only with", "Only for attacks made with this ability.", codes),
-		f("dice", "Extra dice", "Extra damage dice. "+roll),
-	)
-	describe[effect.Bonus](
-		f("to", "To", "The numbers it adds to; checks is every skill and initiative, untrained every skill without proficiency.", req, enum(append(append([]string{}, effect.Bonuses...), effect.Skills...)...)),
-		f("add", "Amount", amount, req),
-	)
-	describe[effect.Ability](
-		f("of", "Abilities", "The abilities.", req, enum(abilities...)),
-		f("add", "Increase", "By how much.", rng(-10, 10)),
-		f("set", "Set to", "The score they become, if they're lower.", rng(0, 30)),
-		f("max", "Up to", "The highest score it can reach; 20 if 0.", rng(0, 30)),
-	)
-	describe[effect.Spend](
-		f("name", "Name", "What it's called on the sheet. The same name as in active NAME: switching it on spends them.", req),
-		f("from", "Spends", "The limited use it takes from, by name; or spell slot, pact slot or hit die.", req),
-		f("cost", "Cost", "How many it takes, 1 if empty; for a spell slot, the lowest level. "+amount),
-	)
-	describe[effect.Advantage](
-		f("on", "On", "The rolls: checks is every ability check, str checks those with Strength, or a skill.", req, enum(append(append([]string{}, effect.Rolls...), effect.Skills...)...)),
-		f("only", "Only", "What limits it, in words after the roll: against being charmed. Empty if it's always on."),
-		f("disadvantage", "Disadvantage", "It's disadvantage instead."),
-	)
-	describe[effect.Regain](
-		f("name", "Name", "What it's called. A use of the same name is spent with it.", req),
-		f("what", "What", "What comes back: spell slots, spell levels (slots whose levels add up to the amount), pact slots, exhaustion, or the name of a limited use.", req),
-		f("amount", "Amount", "How many; empty for all. slot level is the level of the slot it's for."),
-		f("upto", "Up to", "The amount is how many there are afterwards."),
-		f("level", "Highest level", "The highest spell slot it gives."),
-		f("new", "Extra", "The slot is one more than usual, until a long rest."),
-		f("for", "For", "What it takes: spell slot, pact slot, or the name of a limited use."),
-		f("cost", "Cost", "How many it takes, 1 if empty; for a spell slot, the lowest level."),
-		f("costs", "Costs by level", "What a slot of level 1, 2 and so on costs."),
-		f("when", "When", "short rest if it happens by itself then; initiative to say so in the tracker.", enum(effect.ResetShort, effect.Initiative)),
-	)
-	describe[effect.Dice](
-		f("name", "Name", "What it's called on the sheet.", req),
-		f("roll", "Roll", roll, req),
-	)
-	describe[effect.Use](
-		f("name", "Name", "What it's called on the sheet.", req),
-		f("max", "Uses", amount, req),
-		f("reset", "Comes back", "When its uses come back.", req, enum(effect.Resets...)),
-		f("back", "At dawn", "For dawn: how many come back, a number or dice such as 1d6 + 1; empty for all."),
-	)
+	return f("script", "Script", "Lua that says what it does to a character sheet and in play; see scripts.md. In homebrew without one, it's read from the text.", as(Lua))
 }

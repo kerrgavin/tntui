@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 
-	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/model"
 	"tntui/internal/schema"
@@ -35,6 +34,7 @@ const (
 	rowGroup                  // an object: its fields follow
 	rowItems                  // a list of objects: its items follow
 	rowItem                   // one item of a list of objects, when there are several
+	rowScript                 // Lua: a text area, or $EDITOR
 	rowJSON                   // anything else: $EDITOR as JSON
 	rowBlock                  // text with a form of its own: a table row's roll (T91)
 	rowRefs                   // other entries, or one: a search picker (T79, T72)
@@ -70,8 +70,7 @@ type row struct {
 	ref   refHint    // rowRefs: what it names
 	block *blockForm // rowBlock; on a list, all of it as text, for $EDITOR
 	// part is set on the rows of a named entry in a list of them (T79):
-	// "name" or "text", the part of the entries.Entries at the locator; or
-	// partDoes, what the effect there does.
+	// "name" or "text", the part of the entries.Entries at the locator.
 	part string
 	// blank makes a new item for the list the row is in; nil: a zero item.
 	blank func() reflect.Value
@@ -198,6 +197,8 @@ func walk(t reflect.Type, cur reflect.Value, prefix, labelPrefix string, depth i
 			r.kind = rowEntries
 		case ft.Kind() == reflect.String && len(d.Enum) > 0:
 			r.kind = rowEnum
+		case ft.Kind() == reflect.String && d.As == schema.Lua:
+			r.kind = rowScript
 		case ft.Kind() == reflect.String && d.As == schema.Markup:
 			r.kind = rowMarkup
 		case ft.Kind() == reflect.String:
@@ -293,13 +294,6 @@ func walk(t reflect.Type, cur reflect.Value, prefix, labelPrefix string, depth i
 				ip := path + "[" + strconv.Itoa(i) + "]"
 				here := &inList{path: path, at: fieldAt, item: i}
 				itemDepth, itemLabel := depth+1, full
-				if ft.Elem() == effectType {
-					num := strconv.Itoa(i + 1)
-					does := row{path: ip, label: num, full: full + " " + num, depth: depth + 1, at: itemAt, listPath: path, list: fieldAt, item: i}
-					out = append(out, effectRows(does, fv.Index(i).Interface().(effect.Effect),
-						walk(ft.Elem(), fv.Index(i), ip, does.full, depth+2, itemAt, h, descs, here))...)
-					continue
-				}
 				if n > 1 {
 					num := strconv.Itoa(i + 1)
 					out = append(out, row{path: ip, label: num, full: full + " " + num, kind: rowItem,
@@ -427,9 +421,6 @@ func (r *row) value(body any) reflect.Value {
 	if !ok {
 		return reflect.Value{}
 	}
-	if r.part == partDoes {
-		return reflect.ValueOf(doesOf(v.Interface().(effect.Effect)))
-	}
 	if r.part != "" { // a copy: write goes through write
 		e, ok := v.Interface().(entries.Entries)
 		if !ok {
@@ -455,12 +446,6 @@ func (r *row) write(body any, f func(v reflect.Value)) {
 	}
 	slot, ok := r.at(reflect.ValueOf(body).Elem(), true)
 	if !ok {
-		return
-	}
-	if e, ok := slot.Addr().Interface().(*effect.Effect); ok {
-		kind := reflect.New(reflect.TypeFor[string]()).Elem()
-		f(kind)
-		setDoes(e, kind.String())
 		return
 	}
 	e, _ := slot.Interface().(entries.Entries)
@@ -525,20 +510,14 @@ func (r *row) display(body any) string {
 		if len(ns) == 0 {
 			return ""
 		}
-		text := entries.Print(ns)
-		first, _, _ := strings.Cut(text, "\n")
-		if n := strings.Count(strings.TrimRight(text, "\n"), "\n"); n > 0 {
-			first += fmt.Sprintf("  (+%d lines)", n)
-		}
-		return first
+		return firstLine(entries.Print(ns))
+	case rowScript:
+		return firstLine(v.String())
 	case rowGroup, rowItem:
 		return ""
 	case rowItems:
 		switch v.Len() {
 		case 0:
-			if v.Type() == effectsType && v.IsNil() {
-				return "" // read from the text: its note says
-			}
 			return "none"
 		case 1:
 			return ""
@@ -680,6 +659,14 @@ func (r *row) setText(body any, s string) error {
 	return nil
 }
 
+func firstLine(text string) string {
+	first, _, _ := strings.Cut(text, "\n")
+	if n := strings.Count(strings.TrimRight(text, "\n"), "\n"); n > 0 {
+		first += fmt.Sprintf("  (+%d lines)", n)
+	}
+	return first
+}
+
 // editText is what $EDITOR starts with: the entries text form, or JSON.
 func (r *row) editText(body any) string {
 	if r.pending != "" {
@@ -695,6 +682,11 @@ func (r *row) editText(body any) string {
 			return ""
 		}
 		return entries.Print(v.Interface().(entries.Nodes))
+	case rowScript:
+		if !v.IsValid() {
+			return ""
+		}
+		return v.String()
 	case rowText, rowMarkup:
 		if !v.IsValid() || v.String() == "" {
 			return ""
@@ -739,6 +731,13 @@ func (r *row) setEditText(body any, text string) {
 			ns = nil
 		}
 		r.write(body, func(v reflect.Value) { v.Set(reflect.ValueOf(ns)) })
+		return
+	}
+	if r.kind == rowScript {
+		if text = strings.TrimSpace(strings.ReplaceAll(text, "\r", "")); text != "" {
+			text += "\n"
+		}
+		r.write(body, func(v reflect.Value) { v.SetString(text) })
 		return
 	}
 	if r.kind == rowText || r.kind == rowMarkup { // one line: lines join
@@ -804,7 +803,7 @@ func (r *row) deleteItem(body any) (next int, ok bool) {
 	n := reflect.MakeSlice(l.Type(), 0, l.Len()-1)
 	n = reflect.AppendSlice(n, l.Slice(0, r.item))
 	n = reflect.AppendSlice(n, l.Slice(r.item+1, l.Len()))
-	if n.Len() == 0 && l.Type() != effectsType { // no effects is something to say
+	if n.Len() == 0 {
 		n = reflect.Zero(l.Type()) // an empty list is left out of the JSON
 	}
 	l.Set(n)

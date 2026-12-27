@@ -37,9 +37,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	debug := flags.Bool("debug", false, "show load times and warnings in the status bar")
 	noColor := flags.Bool("no-color", false, "no colours, only bold and italic (as with $NO_COLOR)")
 	resetSettings := flags.Bool("reset-settings", false, "forget the remembered edition and sources (start from defaults)")
+	noScripts := flags.Bool("no-scripts", false, "don't run the Lua in packs, the books' included: sheets then leave out what features do")
 	if err := flags.Parse(args); err != nil {
 		return 2
 	}
+	character.NoScripts = *noScripts
 	if *showVersion {
 		fmt.Fprintln(stdout, "tntui", version.Version)
 		return 0

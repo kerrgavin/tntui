@@ -10,8 +10,10 @@ import (
 	"tntui/internal/catalog"
 	"tntui/internal/effect"
 	"tntui/internal/effect/extract"
+	"tntui/internal/effect/tolua"
 	"tntui/internal/markup"
 	"tntui/internal/model"
+	"tntui/internal/schema"
 )
 
 // Choice is something a feature lets the player pick. What's picked is kept
@@ -62,11 +64,10 @@ type source struct {
 	table []body.ClassTableGroup
 	// item is the piece of equipment it is, from 1; armor that it's armor
 	// or a shield, whose bonus counts only when it's the one worn.
-	item  int
-	armor bool
-	nth   int // of the same item, from 1: another wand has charges of its own
-	at    int // its place among those with effects or scripts
-	// script is Lua that counts in place of its effects.
+	item   int
+	armor  bool
+	nth    int // of the same item, from 1: another wand has charges of its own
+	at     int // its place among those with a script
 	script string
 }
 
@@ -88,79 +89,33 @@ func (s *Sheet) env(x source) effect.Env {
 		}}
 }
 
-// effectsOf are an entry's effects. One that doesn't say, such as homebrew
-// without any or a book packed before there were effects, has those its
-// wording gives.
-func (s *Sheet) effectsOf(r model.Ref, b any) []effect.Effect {
-	if f := extract.Field(b); f != nil && *f == nil {
-		if id, ok := s.cat.Linked(r); ok {
-			if m := s.cat.Entity(id).Pack.Manifest; !m.Homebrew() && !slices.Contains(s.old, m.ID) {
-				s.old = append(s.old, m.ID)
-			}
-		}
-	}
-	return extract.Effects(b)
-}
+// NoScripts turns off all scripts, those of the books included (tntui
+// -no-scripts). Set it before anything else happens.
+var NoScripts bool
 
-// viaLua, set in tests, turns effects into scripts and uses those instead.
-// Entries will carry scripts themselves; until then this shows that the
-// two come to the same.
-var viaLua func([]effect.Effect) string
-
-// take adds an entry's effects, and the choices they offer. A feature
-// listed again at a higher level adds only what it gives or lets the
-// player choose: the rest grows with the level by itself.
-func (s *Sheet) take(x source, list []effect.Effect, seen map[string]bool, classes []loadedClass) {
-	x.at = 2 * s.taken // what a script picks comes between
-	s.taken++
-	if viaLua != nil && x.script == "" {
-		x.script = viaLua(list)
+// scriptOf is an entry's script. Homebrew without one, and a book packed
+// before packs said what entries do, has what its wording gives.
+func (s *Sheet) scriptOf(r model.Ref, b any) string {
+	if NoScripts {
+		return ""
 	}
-	if viaLua != nil || x.script != "" {
-		s.takeScript(x, seen[x.id()], classes)
-		seen[x.id()] = true
-		return
+	if src := *extract.ScriptField(b); src != "" {
+		return src
 	}
-	if x.nth > 1 {
-		list = numbered(list, x.nth)
+	id, ok := s.cat.Linked(r)
+	if !ok {
+		return ""
 	}
-	entry := x.name
-	var mine []string
-	picked := map[string]bool{}
-	// Which options were picked comes first: what they do depends on it,
-	// wherever in the list it's written.
-	options := func(e effect.Effect) bool { return e.Choose != nil && e.Choose.What == effect.Option }
-	var ordered []effect.Effect
-	for _, first := range []bool{true, false} {
-		for _, e := range list {
-			if options(e) == first {
-				ordered = append(ordered, e)
-			}
+	if m := s.cat.Entity(id).Pack.Manifest; !m.Homebrew() {
+		if schema.Of(m) >= 4 {
+			return "" // it does nothing
+		}
+		if !slices.Contains(s.old, m.ID) {
+			s.old = append(s.old, m.ID)
 		}
 	}
-	for _, e := range ordered {
-		x.name = entry
-		if e.Part != "" {
-			x.name = e.Part
-		}
-		if !slices.Contains(mine, x.id()) {
-			mine = append(mine, x.id())
-		}
-		if e.From > x.level || slices.ContainsFunc(e.When, func(w string) bool { o, ok := effect.Chosen(w); return ok && !picked[o] }) {
-			continue
-		}
-		c := e.Choose
-		if c == nil {
-			if !seen[x.id()] || e.Grant != nil {
-				s.effects = append(s.effects, active{e, x})
-			}
-			continue
-		}
-		s.offer(x, c, picked, classes)
-	}
-	for _, id := range mine {
-		seen[id] = true
-	}
+	list, _ := extract.Of(b, nil)
+	return tolua.Script(list)
 }
 
 // offer adds a choice, and what's picked for it does. An option picked is
@@ -227,7 +182,7 @@ func (s *Sheet) offer(x source, c *effect.Choose, picked map[string]bool, classe
 	}
 }
 
-// gather collects the effects of all the character's features, feats,
+// gather collects the scripts of all the character's features, feats,
 // options, species and background, and of what was picked in them.
 func (s *Sheet) gather(classes []loadedClass) {
 	seen := map[string]bool{}
@@ -241,11 +196,11 @@ func (s *Sheet) gather(classes []loadedClass) {
 			if !ok {
 				return
 			}
-			x := source{group: name, name: b.Name, from: from, ref: f.Ref, gain: f.Level, level: l.Level, script: extract.Script(b)}
+			x := source{group: name, name: b.Name, from: from, ref: f.Ref, gain: f.Level, level: l.Level, script: s.scriptOf(f.Ref, b)}
 			if l.cls != nil {
 				x.table = l.cls.Table
 			}
-			s.take(x, s.effectsOf(f.Ref, b), seen, classes)
+			s.takeScript(x, seen, classes)
 		}
 		if l.cls != nil {
 			for _, f := range l.cls.Features {
@@ -259,7 +214,7 @@ func (s *Sheet) gather(classes []loadedClass) {
 		}
 	}
 	take := func(group, name string, r model.Ref, b any) {
-		s.take(source{group: group, name: name, from: name, ref: r, level: s.Level, script: extract.Script(b)}, s.effectsOf(r, b), seen, classes)
+		s.takeScript(source{group: group, name: name, from: name, ref: r, level: s.Level, script: s.scriptOf(r, b)}, seen, classes)
 	}
 	if r, ok := ref(model.KindSpecies, s.C.Species); ok {
 		if b, ok := Lookup[body.Species](s.cat, r); ok {
@@ -340,8 +295,11 @@ func (s *Sheet) notes() {
 			s.Notes = append(s.Notes, n)
 		}
 	}
+	if NoScripts {
+		s.Notes = append(s.Notes, "scripts are off (-no-scripts), so what features and items do isn't counted")
+	}
 	if len(s.old) > 0 {
-		s.Notes = append(s.Notes, strings.Join(s.old, ", ")+" was packed before packs held effects, so less of what its features do is counted: "+
+		s.Notes = append(s.Notes, strings.Join(s.old, ", ")+" was packed before packs said what entries do, so less of what its features do is counted: "+
 			"build it again (tntui-pack build)")
 	}
 }

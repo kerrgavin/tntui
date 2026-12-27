@@ -34,10 +34,6 @@ const (
 	OnLevelUp    = "level_up" // level
 )
 
-// Events lists them.
-var Events = []string{OnDamage, OnZeroHP, OnHeal, OnShortRest, OnLongRest, OnDawn, OnSpend, OnCast, OnCondition, OnSwitch,
-	OnInitiative, OnLevelUp}
-
 // Event is something that happened to the character.
 type Event struct {
 	Name string

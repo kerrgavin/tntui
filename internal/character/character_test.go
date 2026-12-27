@@ -32,11 +32,6 @@ func load(tb testing.TB, dir string) *catalog.Catalog {
 		tb.Fatal(err)
 	}
 	tb.Cleanup(func() { c.Close() })
-	if r, ok := ref(model.KindFeat, "Alert|XPHB"); ok {
-		if b, ok := Lookup[body.Feat](c, r); ok && b.Effects == nil {
-			tb.Skipf("%s was built before packs held effects: run make packs", dir)
-		}
-	}
 	return c
 }
 

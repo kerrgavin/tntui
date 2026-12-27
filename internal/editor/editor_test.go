@@ -64,6 +64,8 @@ func press(ed *Editor, keys ...string) tea.Cmd {
 			msg = tea.KeyPressMsg{Code: tea.KeyEscape}
 		case "ctrl+s":
 			msg = tea.KeyPressMsg{Code: 's', Mod: tea.ModCtrl}
+		case "ctrl+g":
+			msg = tea.KeyPressMsg{Code: 'g', Mod: tea.ModCtrl}
 		case "ctrl+u":
 			msg = tea.KeyPressMsg{Code: 'u', Mod: tea.ModCtrl}
 		case "tab":

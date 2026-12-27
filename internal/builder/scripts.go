@@ -22,43 +22,14 @@ import (
 	"tntui/internal/textutil"
 )
 
-// What entries do to a character sheet (package effect) comes from three
-// places, the later over the earlier about the same thing: the wording
-// (package extract), the data's own fields (givenEffects), and what's
-// written by hand in effects/, a file for each book, for the features that
-// neither says enough about.
-
-//go:embed effects/*.yaml
-var effectFiles embed.FS
-
-// handEffects reads effects/, by lower-cased source.
-func handEffects() (map[string]effect.Table, error) {
-	files, err := effectFiles.ReadDir("effects")
-	if err != nil {
-		return nil, err
-	}
-	out := map[string]effect.Table{}
-	for _, f := range files {
-		data, err := effectFiles.ReadFile(path.Join("effects", f.Name()))
-		if err != nil {
-			return nil, err
-		}
-		t, err := effect.ParseTable(data)
-		if err != nil {
-			return nil, fmt.Errorf("effects/%s: %w", f.Name(), err)
-		}
-		out[strings.ToLower(strings.TrimSuffix(f.Name(), ".yaml"))] = t
-	}
-	return out, nil
-}
-
-// Lua for what features do in play, which effects can't say: a file for each
-// book, in parts.
+// What entries do to a character comes from their wording (package
+// extract) and the data's own fields (givenEffects), written as Lua; or,
+// where those don't say enough, whole from scripts/, a file for each book.
 //
 //go:embed scripts/*.lua
 var scriptFiles embed.FS
 
-// handScripts reads scripts/, by lower-cased source and then effect.Key.
+// handScripts reads scripts/, by lower-cased source and then scriptKey.
 func handScripts() (map[string]map[string]string, error) {
 	files, err := scriptFiles.ReadDir("scripts")
 	if err != nil {
@@ -71,74 +42,78 @@ func handScripts() (map[string]map[string]string, error) {
 			return nil, err
 		}
 		parts := map[string]string{}
+		var keys []string // that share a script
 		for _, part := range strings.Split("\n"+string(data), "\n--- ")[1:] {
 			title, src, _ := strings.Cut(part, "\n")
 			group, name, ok := strings.Cut(strings.TrimSpace(title), "/")
 			if !ok {
 				return nil, fmt.Errorf("scripts/%s: %q isn't Group/Name", f.Name(), title)
 			}
-			k := effect.Key(group, name)
-			if _, twice := parts[k]; twice {
-				return nil, fmt.Errorf("scripts/%s: %s is there twice", f.Name(), title)
+			keys = append(keys, scriptKey(group, name))
+			if src = strings.TrimSpace(src) + "\n"; src == "\n" {
+				continue
 			}
-			parts[k] = strings.TrimSpace(src) + "\n"
+			for _, k := range keys {
+				if _, twice := parts[k]; twice {
+					return nil, fmt.Errorf("scripts/%s: %s is there twice", f.Name(), k)
+				}
+				parts[k] = src
+			}
+			keys = nil
 		}
 		out[strings.ToLower(strings.TrimSuffix(f.Name(), ".lua"))] = parts
 	}
 	return out, nil
 }
 
-// EffectScan is what a build found of effects.
-type EffectScan struct {
-	Entries int // that can have effects
-	With    int // that have some
-	ByHand  int // of those, with some written by hand
+func scriptKey(group, name string) string { return strings.ToLower(group + "/" + name) }
+
+// ScriptScan is what a build found of what entries do to a character.
+type ScriptScan struct {
+	Entries int // that can have a script
+	With    int // that have one: the others do nothing
+	ByHand  int // written by hand, or said there to do nothing
 	// Unread are the features that give a proficiency in words that aren't
-	// understood, and Unused the hand-written entries that name nothing.
+	// understood, and Unused the hand-written scripts for nothing there is.
 	Unread []string
 	Unused []string
 }
 
-type effectSetter struct {
-	hand    map[string]effect.Table
-	scripts map[string]map[string]string
-	used    map[string]bool
-	scan    *EffectScan
+type scriptSetter struct {
+	hand map[string]map[string]string
+	used map[string]bool
+	scan *ScriptScan
 }
 
-// set gives a body its effects; an empty list when it has none.
-func (s *effectSetter) set(e *RawEntity, b any) {
-	field := extract.Field(b)
-	if field == nil {
-		return
-	}
-	src := strings.ToLower(e.Source)
-	table, group, byHand := s.hand[src], effectGroup(e.Kind, b), false
-	list, _ := extract.Of(b, func(name string) ([]effect.Effect, bool) {
-		k := effect.Key(group, name)
-		got, ok := table[k]
-		if ok {
-			s.used[src+" "+k], byHand = true, true
-		}
-		return got, ok
-	}, givenEffects(e, b))
-	if list == nil {
-		list = []effect.Effect{}
-	}
-	*field = list
-	if name, ok := entryName(b); ok {
-		k := effect.Key(group, name)
-		if src, ok := s.scripts[src][k]; ok { // with its effects, which it replaces
-			*extract.ScriptField(b) = tolua.Script(list) + src
-			s.used[strings.ToLower(e.Source)+" script "+k], byHand = true, true
-		}
+// does works out what an entry does: its script if it's written by hand,
+// else effects for writeScript to write, once it's known what they can name.
+func (s *scriptSetter) does(e *RawEntity, b any) []effect.Effect {
+	script := extract.ScriptField(b)
+	if script == nil {
+		return nil
 	}
 	s.scan.Entries++
+	src, group := strings.ToLower(e.Source), effectGroup(e.Kind, b)
+	name := reflect.ValueOf(b).Elem().FieldByName("Name").String()
+	keys := []string{scriptKey(group, name)}
+	if f, ok := b.(*body.SubclassFeature); ok { // several have a Channel Divinity
+		keys = []string{scriptKey(group+": "+f.SubclassShortName, name), keys[0]}
+	}
+	for _, k := range keys {
+		if hand, ok := s.hand[src][k]; ok {
+			s.used[src+": "+k] = true
+			s.scan.ByHand++
+			if *script = hand; hand == tolua.Nothing {
+				*script = ""
+				return nil
+			}
+			s.scan.With++
+			return nil
+		}
+	}
+	list, _ := extract.Of(b, givenEffects(e, b))
 	if len(list) > 0 {
 		s.scan.With++
-	}
-	if byHand {
-		s.scan.ByHand++
 	}
 	for _, x := range list {
 		if x.Note == extract.Unread {
@@ -149,12 +124,23 @@ func (s *effectSetter) set(e *RawEntity, b any) {
 			s.scan.Unread = append(s.scan.Unread, group+": "+name+" ("+e.Source+")")
 		}
 	}
+	return list
 }
 
-// entryName is the name in a body that can have effects.
-func entryName(b any) (string, bool) {
-	f := reflect.ValueOf(b).Elem().FieldByName("Name")
-	return f.String(), f.IsValid()
+// writeScripts gives the entries that have none by hand theirs. Homebrew
+// says so if an entry does nothing, as its text would be read again.
+func writeScripts(groups map[string][]converted, homebrew bool) {
+	for _, items := range groups {
+		for _, c := range items {
+			script := extract.ScriptField(c.body)
+			if script == nil || *script != "" {
+				continue
+			}
+			if *script = tolua.Script(c.effects); *script == "" && homebrew {
+				*script = tolua.Nothing
+			}
+		}
+	}
 }
 
 func effectGroup(k model.Kind, b any) string {
@@ -169,28 +155,21 @@ func effectGroup(k model.Kind, b any) string {
 	return map[model.Kind]string{model.KindFeat: "Feat", model.KindSpecies: "Species", model.KindBackground: "Background"}[k]
 }
 
-// unused lists the hand-written entries of books that were read but name
-// none of their features.
-func (s *effectSetter) unused(store *Store) {
+// unused lists the hand-written scripts of books that were read that are for
+// none of their entries.
+func (s *scriptSetter) unused(store *Store) {
 	read := map[string]bool{}
 	for _, e := range store.All() {
 		read[strings.ToLower(e.Source)] = true
 	}
-	for src, t := range s.hand {
+	for src, parts := range s.hand {
 		if !read[src] {
 			s.scan.Unused = append(s.scan.Unused, src+": no such book")
 			continue
 		}
-		for k := range t {
-			if !s.used[src+" "+k] {
-				s.scan.Unused = append(s.scan.Unused, src+": "+k)
-			}
-		}
-	}
-	for src, parts := range s.scripts {
 		for k := range parts {
-			if read[src] && !s.used[src+" script "+k] {
-				s.scan.Unused = append(s.scan.Unused, src+": script "+k)
+			if !s.used[src+": "+k] {
+				s.scan.Unused = append(s.scan.Unused, src+": "+k)
 			}
 		}
 	}
@@ -737,28 +716,31 @@ func chargeEffects(d fields, name, text string) []effect.Effect {
 	return out
 }
 
-// trimEffects takes out of an SRD pack's effects what names something
-// outside the release.
-func trimEffects(b any, in map[string]bool) {
-	f := extract.Field(b)
-	if f == nil {
-		return
+// neededRe is a part of a script for a character with some feature.
+var neededRe = regexp.MustCompile(`(?ms)^  if c:has\(.*?^  end\n`)
+
+// trimScript takes out of what an SRD pack's entry does what names
+// something outside the release.
+func trimScript(c *converted, in map[string]bool) {
+	if script := extract.ScriptField(c.body); script != nil {
+		*script = neededRe.ReplaceAllString(*script, "")
 	}
-	out := []effect.Effect{}
-	for _, e := range *f {
+	var out []effect.Effect
+	for _, e := range c.effects {
 		if slices.ContainsFunc(e.When, func(w string) bool { _, ok := effect.NeedsFeature(w); return ok }) {
 			continue
 		}
 		if e.Grant != nil && len(e.Grant.Spells) > 0 {
-			e.Grant.Spells = slices.DeleteFunc(e.Grant.Spells, func(s string) bool {
+			g := *e.Grant // the book's pack has it too
+			g.Spells = slices.DeleteFunc(slices.Clone(g.Spells), func(s string) bool {
 				n, src, _ := strings.Cut(s, "|")
 				return !inRelease(model.Ref{Kind: model.KindSpell, Name: n, Source: src}, in)
 			})
-			if e.Grant.Empty() {
+			if e.Grant = &g; g.Empty() {
 				continue
 			}
 		}
 		out = append(out, e)
 	}
-	*f = out
+	c.effects = out
 }

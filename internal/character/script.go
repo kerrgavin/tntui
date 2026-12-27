@@ -56,14 +56,7 @@ func (e *engine) load(name, source string) (*script.Script, error) {
 		}
 		l.Script, l.err = e.vm.Load(name, source)
 		if l.err == nil {
-			for _, h := range l.Hooks() {
-				if event, on := strings.CutPrefix(h, hookOn); on && slices.Contains(Events, event) {
-					continue
-				}
-				if !slices.Contains([]string{hookChoices, hookScores, hookSheet, hookAttack, hookActions}, h) {
-					l.err = fmt.Errorf("%s: there's no %s to define", name, h)
-				}
-			}
+			l.err = l.CheckHooks()
 		}
 		e.loaded[key] = l
 	}
@@ -81,13 +74,18 @@ type scripted struct {
 	failed bool
 }
 
-// takeScript is take for an entry with a script: it offers its choices now,
-// and the rest when that can be worked out.
-func (s *Sheet) takeScript(x source, again bool, classes []loadedClass) {
+// takeScript adds an entry's script: it offers its choices now, and the
+// rest when that can be worked out. A feature listed again at a higher
+// level, one in seen, adds only what it gives or lets the player choose: the
+// rest grows with the level by itself.
+func (s *Sheet) takeScript(x source, seen map[string]bool, classes []loadedClass) {
 	if x.script == "" {
 		return
 	}
-	sc := &scripted{source: x, picked: map[string]bool{}, again: again}
+	x.at = 2 * s.taken // what's picked comes between
+	s.taken++
+	sc := &scripted{source: x, picked: map[string]bool{}, again: seen[x.id()]}
+	seen[x.id()] = true
 	var err error
 	if sc.script, err = s.engine.load(x.name, x.script); err != nil {
 		s.scriptFailed(sc, err)
@@ -108,18 +106,20 @@ func (s *Sheet) takeScript(x source, again bool, classes []loadedClass) {
 
 func (s *Sheet) scriptFailed(sc *scripted, err error) {
 	sc.failed = true
+	if s.tryErr == nil {
+		s.tryErr = err
+	}
 	s.Notes = append(s.Notes, "a script failed, so what it does isn't counted: "+err.Error())
 }
 
 // runScripts calls a hook of every script that has it, and adds what they
-// ask for. A feature listed again at a higher level adds only what it
-// gives, as in take.
+// ask for.
 func (s *Sheet) runScripts(name string) {
 	seen := map[string]bool{}
 	for _, sc := range s.scripts {
 		key := func(x source) string { return strconv.Itoa(sc.item) + "/" + x.id() }
 		sc.again = sc.again || seen[key(sc.source)]
-		if sc.again { // after one with effects, too
+		if sc.again {
 			seen[key(sc.source)] = true
 		}
 		h := &hooking{s: s, sc: sc, hook: name}

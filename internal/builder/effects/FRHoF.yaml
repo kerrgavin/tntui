@@ -1,7 +1,0 @@
-# What features of this book do, where the 5etools data and their wording
-# don't say enough. Names and numbers only: no book text. See docs/effects.md.
-
-Cleric/Blessings of Knowledge:
-  - choose: {what: tool, from: [artisan's tools]}
-  - choose: {what: skill, count: 2, from: [Arcana, History, Nature, Religion]}
-  - choose: {what: expertise, count: 2}

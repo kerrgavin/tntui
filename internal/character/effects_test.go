@@ -2,14 +2,19 @@ package character
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
 	"tntui/internal/body"
 	"tntui/internal/effect"
+	"tntui/internal/effect/tolua"
 	"tntui/internal/entries"
 	"tntui/internal/model"
+	"tntui/internal/script"
+	"tntui/internal/testutil"
 )
 
 func attack(s *Sheet, name string) Attack {
@@ -212,27 +217,69 @@ func TestGivenEffects(t *testing.T) {
 	}
 }
 
-// A book's entry that doesn't say what it does is from an old pack: the
-// sheet reads its text, and says so. Homebrew needn't say.
+// A book from before packs said what entries do: the sheet reads the text,
+// and says so. In one from since, no script means there's nothing.
 func TestOldPack(t *testing.T) {
 	cat := load(t, "srd-packs")
 	c := New("x", "2024")
 	c.Classes = []Class{{Class: "Cleric|XPHB", Level: 1}}
 	s := c.Compute(cat)
-	r, ok := ref(model.KindFeat, "Grappler|XPHB")
+	r, _ := ref(model.KindFeat, "Grappler|XPHB")
+	id, ok := cat.Linked(r)
 	if !ok || len(s.old) > 0 {
 		t.Fatalf("a new pack is taken for an old one: %v", s.old)
 	}
-	s.effectsOf(r, &body.Feat{Name: "Grappler", Effects: []effect.Effect{}})
-	if len(s.old) > 0 {
-		t.Error("no effects was taken for not said")
+	b := &body.Feat{Name: "Grappler", Entries: entries.Nodes{entries.Text("You gain proficiency with shields.")}}
+	if got := s.scriptOf(r, b); got != "" || len(s.old) > 0 {
+		t.Errorf("read %q in a new pack, old %v", got, s.old)
 	}
-	got := s.effectsOf(r, &body.Feat{Name: "Grappler", Entries: entries.Nodes{entries.Text("You gain proficiency with shields.")}})
-	if len(got) != 1 || len(s.old) != 1 {
-		t.Errorf("%+v, old packs %v", got, s.old)
+	cat.Entity(id).Pack.Manifest.SchemaVersion = 3
+	if got := s.scriptOf(r, b); !strings.Contains(got, "Shields") || len(s.old) != 1 {
+		t.Errorf("read %q, old packs %v", got, s.old)
 	}
 	if s.notes(); !slices.ContainsFunc(s.Notes, func(n string) bool { return strings.Contains(n, "packed before") }) {
 		t.Errorf("notes %v", s.Notes)
+	}
+	if b.Script = tolua.Nothing; s.scriptOf(r, b) != tolua.Nothing {
+		t.Error("read the text in spite of a script")
+	}
+}
+
+func TestNoScripts(t *testing.T) {
+	cat := load(t, "srd-packs")
+	NoScripts = true
+	defer func() { NoScripts = false }()
+	c := New("x", "2024")
+	c.Classes = []Class{{Class: "Barbarian|XPHB", Level: 11}}
+	s := c.Compute(cat)
+	if len(s.scripts)+len(s.Switches)+len(s.Actions) > 0 || !slices.ContainsFunc(s.Notes, func(n string) bool { return strings.Contains(n, "scripts are off") }) {
+		t.Errorf("switches %v, notes %q", s.Switches, s.Notes)
+	}
+}
+
+func TestTry(t *testing.T) {
+	for src, want := range map[string]string{
+		`function character.sheet(c) c:bonus("ac", 1) c:use{name = "Lamp", max = c.pb, reset = "dawn"} end
+		function character.on.zero_hp(c, e) c:spend("Lamp") c:set_hp(c:roll("1d4")) end`: "",
+		`function character.sheet(c) c:bonus("armour", 1) end`:                                                                                      `line 1: c:bonus: bonus.to[0]: "armour"`,
+		`function character.sheet(c) if c.level > 10 then oops() end end`:                                                                           "line 1:",
+		`function character.sheet(c) if c:switch("Glow") then oops() end end`:                                                                       "line 1:",
+		`function character.choices(c) c:choose{what = "option", from = {"A"}} end function character.sheet(c) if c:chose("A") then oops() end end`: "line 1:",
+		`function character.on.short_rest(c, e) c:heal(e.amount) end`:                                                                               `on short_rest, e has no "amount"`,
+		`function character.actions(c) c:action{name = "Go", run = function() c:heal("x") end} end`:                                                 "Go, line 1: c:heal",
+		`function character.on.dawn(c, e) c:spend("Ki Points") end`:                                                                                 "", // another feature's
+	} {
+		got := strings.Join(Try(src), "\n")
+		if want == "" && got != "" || !strings.Contains(got, want) {
+			t.Errorf("%s\n got %q, want %q", src, got, want)
+		}
+	}
+}
+
+func BenchmarkTry(b *testing.B) {
+	for b.Loop() {
+		Try(`function character.sheet(c) if c:switch("Glow") then c:bonus("ac", 1) end end
+			function character.on.zero_hp(c, e) c:set_hp(c:roll("1d4")) end`)
 	}
 }
 
@@ -521,5 +568,27 @@ func TestCharges(t *testing.T) {
 	s.Refill(pearl, 0)
 	if s = c.Compute(cat); s.Uses[b].Used != 2 || s.Uses[pearl].Used != 0 {
 		t.Errorf("after dawn %+v", s.Uses)
+	}
+}
+
+// The examples in the docs work.
+func TestDocs(t *testing.T) {
+	doc, err := os.ReadFile(filepath.Join(testutil.RepoRoot(t), "docs", "scripts.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, part := range strings.Split(string(doc), "```lua\n")[1:] {
+		src, _, _ := strings.Cut(part, "```")
+		n++
+		if err := script.Check(src); err != nil {
+			t.Errorf("%v\n%s", err, src)
+		}
+		for _, p := range Try(src) {
+			t.Errorf("%s\n%s", p, src)
+		}
+	}
+	if n < 5 {
+		t.Errorf("%d examples", n)
 	}
 }

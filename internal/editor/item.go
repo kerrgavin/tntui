@@ -250,7 +250,7 @@ func weightText(lb float64) string {
 var baseFields = []string{"Damage", "DamageType", "Properties", "Mastery", "Weight", "WeightLb", "Types"}
 
 // variantFields are what an item takes from its generic variant.
-var variantFields = []string{"Effects", "Rarity", "Attunement", "Tier", "Sentient", "Cursed"}
+var variantFields = []string{"Script", "Rarity", "Attunement", "Tier", "Sentient", "Cursed"}
 
 // ownEntries are a generic variant's own text, without the list of base
 // items the builder adds.

@@ -1,7 +1,6 @@
 package body
 
 import (
-	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/model"
 )
@@ -77,10 +76,8 @@ type ClassFeature struct {
 	ClassSource string        `json:"classSource"`
 	Level       int           `json:"level"`
 	Entries     entries.Nodes `json:"entries,omitempty"`
-	// Effects are what it does to a character sheet. None at all (null)
-	// means they're read from the text; an empty list, that there are none.
-	Effects []effect.Effect `json:"effects,omitzero"`
-	// Script is Lua that says what it does, in place of Effects.
+	// Script is Lua that says what it does to a character (docs/scripts.md).
+	// Empty in homebrew, it's read from the text.
 	Script string `json:"script,omitempty"`
 }
 

@@ -54,3 +54,22 @@ func TestCheck(t *testing.T) {
 		t.Errorf("newer pack: %v", err)
 	}
 }
+
+// Effects, from before version 4, become a script.
+func TestEffectsToScript(t *testing.T) {
+	for in, want := range map[string]string{
+		`{"name":"A","effects":[{"when":["no armor"],"bonus":{"to":["ac"],"add":"1 + cha min 1"}}]}`: `{"name":"A","script":"function character.sheet(c)\n  if not c.armor then\n    c:bonus(\"ac\", math.max(1 + c.cha, 1))\n  end\nend\n"}`,
+		`{"name":"A","effects":[]}`:   `{"name":"A","script":"-- Nothing the sheet counts.\n"}`,
+		`{"name":"A","effects":null}`: `{"name":"A"}`,
+		`{"name":"A"}`:                `{"name":"A"}`,
+		`{"name":"A","effects":[{"note":"x"}],"script":"-- mine"}`: `{"name":"A","script":"-- mine"}`,
+	} {
+		if got, err := Migrate(3, model.KindFeat, []byte(in)); err != nil || string(got) != want {
+			t.Errorf("%s\n got %s, %v\nwant %s", in, got, err, want)
+		}
+	}
+	raw := []byte(`{"name": "Goblin"}`)
+	if got, _ := Migrate(3, model.KindMonster, raw); string(got) != string(raw) {
+		t.Errorf("a monster was decoded: %s", got)
+	}
+}

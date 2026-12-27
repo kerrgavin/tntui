@@ -253,3 +253,20 @@ func TestCallback(t *testing.T) {
 		}
 	}
 }
+
+func TestCheck(t *testing.T) {
+	for src, want := range map[string]string{
+		"":                                     "",
+		"-- a comment":                         "",
+		"function character.sheet(c) end":      "",
+		"function character.on.dawn(c, e) end": "",
+		"function character.sheet(c)\n  if":    "line 2: ",
+		"function character.shet(c) end":       "there's no character.shet to define",
+		"function character.on.noon(c) end":    "there's no character.on.noon to define",
+	} {
+		err := Check(src)
+		if (err == nil) != (want == "") || err != nil && !strings.Contains(err.Error(), want) {
+			t.Errorf("%q: %v, want %q", src, err, want)
+		}
+	}
+}

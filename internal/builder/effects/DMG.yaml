@@ -1,5 +1,0 @@
-# What features of this book do, where the 5etools data and their wording
-# don't say enough. Names and numbers only: no book text. See docs/effects.md.
-
-Paladin/Channel Divinity:
-  - use: {name: Channel Divinity, max: 1, reset: short rest}

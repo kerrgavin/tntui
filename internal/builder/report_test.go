@@ -29,9 +29,9 @@ func TestScanText(t *testing.T) {
 					entries.Unknown{Type: "mystery", Raw: `{"x": "{@creature nope}"}`},
 				},
 				Spells: []string{"{@spell fireball}"},
-			}, nil, nil},
-			{row(model.KindMonster, "Hobgoblin", "MM"), &testBody{Text: "{@item longsword|phb}"}, nil, nil},
-			{row(model.KindBaseItem, "Longsword", "PHB"), &testBody{}, nil, nil},
+			}, nil, nil, nil},
+			{row(model.KindMonster, "Hobgoblin", "MM"), &testBody{Text: "{@item longsword|phb}"}, nil, nil, nil},
+			{row(model.KindBaseItem, "Longsword", "PHB"), &testBody{}, nil, nil, nil},
 		},
 	}
 	s := scanText(groups, nil)

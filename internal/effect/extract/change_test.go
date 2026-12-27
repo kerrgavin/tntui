@@ -19,7 +19,7 @@ func TestReadChange(t *testing.T) {
 		{"Choose one of the following lamp models. You can change the lamp's model whenever you finish a short or long rest.",
 			`[{"choose":{"what":"option","from":["Bright","Dim"],"change":"short rest"}` + after},
 	} {
-		if got := show(Effects(parts(tc.lead))); got != tc.want {
+		if got := show(effects(parts(tc.lead))); got != tc.want {
 			t.Errorf("%s\n got %s\nwant %s", tc.lead, got, tc.want)
 		}
 	}

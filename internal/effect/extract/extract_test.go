@@ -94,28 +94,16 @@ func show(list []effect.Effect) string {
 	return string(b)
 }
 
-// What's written by hand counts over the data's fields, and those over the
-// wording, about the same thing.
+// The data's fields count over the wording about the same thing.
 func TestSources(t *testing.T) {
-	ft := &body.Feat{Name: "Lamplighter", Entries: entries.Nodes{
-		entries.Text("You gain proficiency in the Arcana skill and with Glassblower's Tools."), block1("Wick", "You gain proficiency with shields.")}}
-	given := []effect.Effect{{Grant: &effect.Grant{Skills: []string{"Stealth"}}}}
-	hand := func(name string) ([]effect.Effect, bool) {
-		if name == "Wick" {
-			return []effect.Effect{{Bonus: &effect.Bonus{To: []string{"ac"}, Add: "1"}}}, true
+	ft := &body.Feat{Name: "Lamplighter", Entries: entries.Nodes{entries.Text("You gain proficiency with shields.")}}
+	for given, want := range map[*effect.Grant]string{
+		{Armor: []string{"Light armor"}}: `[{"grant":{"armor":["Light armor"]}}]`,
+		{Tools: []string{"Lute"}}:        `[{"grant":{"tools":["Lute"]}},{"grant":{"armor":["Shields"]}}]`,
+	} {
+		if list, ok := Of(ft, []effect.Effect{{Grant: given}}); !ok || show(list) != want {
+			t.Errorf("got  %s\nwant %s", show(list), want)
 		}
-		return nil, false
-	}
-	list, ok := Of(ft, hand, given)
-	want := `[{"part":"Wick","bonus":{"to":["ac"],"add":"1"}},{"grant":{"skills":["Stealth"]}}]`
-	if got := show(list); !ok || got != want {
-		t.Errorf("got  %s\nwant %s", got, want)
-	}
-	if ft.Effects = []effect.Effect{}; len(Effects(ft)) != 0 {
-		t.Error("an empty list was taken as none given")
-	}
-	if ft.Effects = nil; len(Effects(ft)) == 0 {
-		t.Error("the wording wasn't read")
 	}
 }
 
@@ -123,7 +111,7 @@ func TestSources(t *testing.T) {
 func TestOptions(t *testing.T) {
 	f := &body.ClassFeature{Name: "Trade", Entries: entries.Nodes{entries.Text("You gain one of the following options of your choice."),
 		entries.Entries{Children: entries.Nodes{block1("Snuffer", "You gain proficiency with shields."), block1("Trimmer", "You see well.")}}}}
-	list, _ := Of(f, nil, nil)
+	list, _ := Of(f, nil)
 	want := `[{"choose":{"what":"option","from":["Snuffer","Trimmer"]}},{"part":"Snuffer","when":["chose Snuffer"],"grant":{"armor":["Shields"]}}]`
 	if got := show(list); got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
@@ -132,7 +120,7 @@ func TestOptions(t *testing.T) {
 
 func TestReadLanguages(t *testing.T) {
 	sp := &body.Species{Name: "Mothfolk", Entries: entries.Nodes{block1("Languages", "You can speak, read, and write Common and Moth and one extra language of your choice.")}}
-	list, _ := Of(sp, nil, nil)
+	list, _ := Of(sp, nil)
 	want := `[{"part":"Languages","grant":{"languages":["Common","Moth"]}},{"part":"Languages","choose":{"what":"language"}}]`
 	if got := show(list); got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
@@ -164,20 +152,6 @@ func TestReadSpend(t *testing.T) {
 	}
 }
 
-// Parts of a feature written by hand still say what they cost.
-func TestHandParts(t *testing.T) {
-	f := &body.ClassFeature{Name: "Lamp Oil", Entries: entries.Nodes{entries.Text("You have oil. You gain proficiency with shields."),
-		block1("Flare", "You can expend one use of your Wild Shape to flare. You gain proficiency with heavy armor.")}}
-	hand := func(name string) ([]effect.Effect, bool) {
-		return []effect.Effect{{Use: &effect.Use{Name: "Lamp Oil", Max: "1", Reset: effect.ResetLong}}}, name == "Lamp Oil"
-	}
-	list, _ := Of(f, hand, nil)
-	want := `[{"use":{"name":"Lamp Oil","max":"1","reset":"long rest"}},{"part":"Flare","spend":{"name":"Flare","from":"Wild Shape"}}]`
-	if got := show(list); got != want {
-		t.Errorf("got  %s\nwant %s", got, want)
-	}
-}
-
 // Advantage and speeds, in made-up wordings.
 func TestReadState(t *testing.T) {
 	for text, want := range map[string]string{
@@ -203,8 +177,7 @@ func TestReadState(t *testing.T) {
 	// What's inside a feature that lasts a while, or gives one of several
 	// things, has a switch.
 	f := &body.ClassFeature{Name: "Lit", Entries: entries.Nodes{entries.Text("You shine for 10 minutes and gain these benefits."), block1("Glide", "You have a Fly Speed of 30 feet.")}}
-	none := func(string) ([]effect.Effect, bool) { return nil, false }
-	if list, _ := Of(f, none, nil); show(list) != `[{"part":"Glide","when":["active Lit"],"grant":{"speeds":["fly 30 ft."]}}]` {
+	if list, _ := Of(f, nil); show(list) != `[{"part":"Glide","when":["active Lit"],"grant":{"speeds":["fly 30 ft."]}}]` {
 		t.Errorf("inside: %s", show(list))
 	}
 }
@@ -273,4 +246,9 @@ func TestReadCostsAndDice(t *testing.T) {
 	if r, _ := readRestore("Lamp", "You can't light it again until you finish a long rest, unless you expend a spell slot of 2nd level or higher to use this feature again."); r == nil || r.For != effect.SpellSlot || r.Cost != "2" {
 		t.Errorf("again: %+v", r)
 	}
+}
+
+func effects(b any) []effect.Effect {
+	list, _ := Of(b, nil)
+	return list
 }

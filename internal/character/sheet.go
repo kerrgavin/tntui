@@ -75,9 +75,10 @@ type Sheet struct {
 
 	effects     []active
 	scripts     []*scripted
-	taken       int     // how many entries' effects or scripts it has
+	taken       int     // how many entries' scripts it has
 	events      []Event // since it was worked out
 	quiet       bool    // leaves them out
+	tryErr      error   // the first script that failed
 	engine      *engine
 	moreFeats   int      // that its species lets it take
 	old         []string // packs of books from before there were effects
@@ -476,10 +477,10 @@ func (s *Sheet) items(cat *catalog.Catalog) []gear {
 		if g.b != nil {
 			if it.Attuned || g.b.Attunement == "" || g.b.Attunement == "optional" {
 				x := source{group: "Item", name: it.Label(), from: it.Label(), ref: g.ref, level: s.Level, item: g.n,
-					nth: same[g.ref] + 1, script: extract.Script(g.b),
+					nth: same[g.ref] + 1, script: s.scriptOf(g.ref, g.b),
 					armor: g.is("shield") || g.is("light armor") || g.is("medium armor") || g.is("heavy armor")}
 				same[g.ref]++
-				s.take(x, s.effectsOf(g.ref, g.b), map[string]bool{}, nil)
+				s.takeScript(x, map[string]bool{}, nil)
 			} else {
 				s.Notes = append(s.Notes, it.Label()+" isn't attuned, so its magic isn't counted")
 			}

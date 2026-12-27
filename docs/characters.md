@@ -74,7 +74,7 @@ On the sheet, spells, features, feats and items are links: `]` then `Enter` open
 
 Hit points, armor class, saves, skills, attacks, spell slots, save DCs and most classes' limited uses are worked out for you.
 Attacks show how: `+5 to hit (Str +3, proficiency +2)`. What features, feats,
-species, backgrounds, options and items do comes with them in their packs, as [effects](effects.md). The sheet's Notes name
+species, backgrounds, options and items do comes with them in their packs, as [scripts](scripts.md). The sheet's Notes name
 what tntui can't work out.
 
 These still need you:

@@ -8,7 +8,6 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
-	"tntui/internal/effect/extract"
 	"tntui/internal/model"
 )
 
@@ -19,17 +18,11 @@ func (s *Sheet) speciesSpeaks() bool {
 
 // SpeciesSkills are the skills a species gives outright.
 func SpeciesSkills(cat *catalog.Catalog, species string) []string {
-	r, ok := ref(model.KindSpecies, species)
-	if !ok {
-		return nil
-	}
-	b, ok := Lookup[body.Species](cat, r)
-	if !ok {
-		return nil
-	}
+	c := New("", "2024")
+	c.Species = species
 	var out []string
-	for _, e := range extract.Effects(b) {
-		if e.Grant != nil {
+	for _, e := range c.Compute(cat).effects {
+		if e.group == "Species" && e.Grant != nil {
 			out = append(out, e.Grant.Skills...)
 		}
 	}

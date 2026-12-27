@@ -1,14 +1,33 @@
 package builder
 
-import "testing"
+import (
+	"testing"
 
-func TestHandEffects(t *testing.T) {
-	hand, err := handEffects()
+	"tntui/internal/script"
+)
+
+func TestHandScripts(t *testing.T) {
+	hand, err := handScripts()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(hand["xphb"]) == 0 {
 		t.Error("nothing for the XPHB")
+	}
+	for src, parts := range hand {
+		for k, s := range parts {
+			if err := script.Check(s); err != nil {
+				t.Errorf("%s, %s: %v", src, k, err)
+			}
+		}
+	}
+}
+
+func TestNeededRe(t *testing.T) {
+	const kept = "function character.sheet(c)\n  if c.shield then\n    c:note(\"x\")\n  end\n"
+	got := neededRe.ReplaceAllString(kept+"  if c:has(\"Lamp Oil\") then\n    c:bonus(\"ac\", 1)\n  end\nend\n", "")
+	if got != kept+"end\n" {
+		t.Errorf("got %q", got)
 	}
 }
 

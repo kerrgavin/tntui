@@ -19,7 +19,7 @@ func TestReadCharges(t *testing.T) {
 		{"slot", "You regain one expended spell slot of level 3 or lower. The lamp can't be used again until the next dawn.",
 			`[{"use":{"name":"Lamp","max":"1","reset":"dawn"}},{"regain":{"name":"Lamp","what":"spell slots","amount":"1","level":"3"}}]`},
 	} {
-		got := show(Effects(&body.Item{Name: "Lamp", Entries: entries.Nodes{entries.Text(tc.text)}}))
+		got := show(effects(&body.Item{Name: "Lamp", Entries: entries.Nodes{entries.Text(tc.text)}}))
 		if got != tc.want {
 			t.Errorf("%s: %s, want %s", tc.name, got, tc.want)
 		}

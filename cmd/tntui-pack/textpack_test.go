@@ -140,3 +140,29 @@ func TestImportProblems(t *testing.T) {
 		t.Errorf("locked: %s", e)
 	}
 }
+
+// Whoever imports somebody's pack hears that it has scripts, and a broken
+// one is refused.
+func TestImportScripts(t *testing.T) {
+	dir := t.TempDir()
+	runOK(t, "new", "Brew", "--name", "Brew", "--edition", "2024", "--dir", dir)
+	file := filepath.Join(dir, "brew.yaml")
+	write := func(name, script string) {
+		text := "feat:\n  - name: " + name + "\n    source: Brew\n    entries: You glow.\n    script: |\n      " + script + "\n"
+		if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("Glow", `function character.sheet(c) c:bonus("ac", 1) end`)
+	if out := runOK(t, "import", file, "--dir", dir, "--into", "Brew"); !strings.Contains(out, "1 of them has a script") || !strings.Contains(out, "-no-scripts") {
+		t.Errorf("not said:\n%s", out)
+	}
+	write("Dull", "-- Nothing the sheet counts.")
+	if out := runOK(t, "import", file, "--dir", dir, "--into", "Brew"); strings.Contains(out, "script") {
+		t.Errorf("a comment is a script:\n%s", out)
+	}
+	write("Broken", "function character.shet(c) end")
+	if e := runErr(t, "import", file, "--dir", dir, "--into", "Brew"); !strings.Contains(e, "there's no character.shet to define") {
+		t.Errorf("not refused:\n%s", e)
+	}
+}

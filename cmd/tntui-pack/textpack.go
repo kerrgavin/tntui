@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"tntui/internal/catalog"
+	"tntui/internal/effect/extract"
 	"tntui/internal/model"
 	"tntui/internal/store"
 	"tntui/internal/textpack"
@@ -126,6 +127,19 @@ func runImport(args []string, stdout, stderr io.Writer) error {
 		return problems(stderr, ps)
 	}
 	fmt.Fprintf(stdout, "imported %d entries into %s\n", n, p.Path)
+	scripts := 0
+	for _, e := range f.Entries {
+		if s := extract.ScriptField(e.Body); s != nil && strings.Contains(*s, "function") {
+			scripts++
+		}
+	}
+	if scripts > 0 {
+		some := "1 of them has a script, which runs for characters that use it. It"
+		if scripts > 1 {
+			some = fmt.Sprintf("%d of them have scripts, which run for characters that use them. They", scripts)
+		}
+		fmt.Fprintf(stdout, "%s can't reach your files or the network;\ntntui -no-scripts turns all scripts off.\n", some)
+	}
 	return nil
 }
 

@@ -64,10 +64,11 @@ type session struct {
 	area     *textArea // a text area for the current row (T70)
 	pick     *picker
 	confirm  *confirm
-	help     bool              // the markup help is up
-	pendingD bool              // d was pressed: dd deletes an item
-	effects  map[string]string // what effects come to, by row path
-	problems []schema.Problem  // live validation
+	help     bool                // the markup help is up
+	pendingD bool                // d was pressed: dd deletes an item
+	notes    map[string]string   // beside a row, by its path
+	tried    map[string][]string // what character.Try said, by script
+	problems []schema.Problem    // live validation
 	saveErr  string
 	preview  tui.Pager
 	done     bool // saved or closed: a snapshot of it restores nothing
@@ -228,10 +229,18 @@ func (ed *Editor) refreshAt(path string) {
 	}
 	s.cur = cur
 	s.problems = s.t.problems(ed)
-	s.effects = ed.effectNotes()
 	s.doubts = nil
 	if t, ok := s.t.(*entityTarget); ok {
 		s.doubts = t.doubts()
+	}
+	var odd map[string][]string
+	if s.notes, odd = ed.scriptNotes(); len(odd) > 0 {
+		if s.doubts == nil {
+			s.doubts = map[string][]string{}
+		}
+		for path, d := range odd {
+			s.doubts[path] = append(s.doubts[path], d...)
+		}
 	}
 	ed.followRow()
 }
@@ -518,13 +527,15 @@ func (ed *Editor) key(k tea.KeyPressMsg) tea.Cmd {
 			return ed.openEditor(s.cur)
 		}
 	case "o", "O":
-		if r := &s.rows[s.cur]; r.inItems() {
+		if r := &s.rows[s.cur]; r.kind == rowScript {
+			return ed.addSnippet()
+		} else if r.inItems() {
 			ed.addItem(r, k.String() == "O")
 		}
 	case "v":
 		ed.nextPrinting()
 	case "s":
-		return ed.suggestEffects()
+		return ed.scriptFromText()
 	case "d":
 		if s.rows[s.cur].item >= 0 {
 			s.pendingD = true
@@ -642,7 +653,7 @@ func (ed *Editor) editRow() tea.Cmd {
 		s.pick = p
 	case rowRefs:
 		ed.pickRefs(s.cur)
-	case rowEntries, rowJSON, rowBlock:
+	case rowEntries, rowJSON, rowBlock, rowScript:
 		if r.oneLine() {
 			s.input, s.inputErr = newLineInput(r.text(b)), ""
 			return nil
@@ -735,6 +746,8 @@ func (ed *Editor) openEditor(i int) tea.Cmd {
 	ext := ".json"
 	if r.kind == rowEntries || r.kind == rowText || r.kind == rowMarkup || r.block != nil {
 		ext = ".txt"
+	} else if r.kind == rowScript {
+		ext = ".lua"
 	}
 	f, err := os.CreateTemp("", "tntui-edit-*"+ext)
 	if err != nil {
@@ -898,7 +911,7 @@ func (ed *Editor) formView(w, h int) string {
 		val := r.display(b)
 		n := s.t.note(ed, r.path)
 		if n == "" {
-			n = s.effects[r.path]
+			n = s.notes[r.path]
 		}
 		if n != "" && r.pending == "" {
 			if val != "" {
@@ -1023,6 +1036,9 @@ func (ed *Editor) Overlay(w, h int) string {
 	case s.confirm != nil:
 		return boxStyle.Render(s.confirm.question)
 	case s.help:
+		if s.rows[s.cur].kind == rowScript {
+			return boxStyle.Render(scriptHelp(h - 4))
+		}
 		return boxStyle.Render(markupHelp(min(w-6, 76), h-4))
 	case s.pick != nil:
 		return boxStyle.Render(s.pick.view(min(w-6, 80), h-4))
@@ -1049,9 +1065,6 @@ func (ed *Editor) addItem(r *row, before bool) {
 	ed.toItemStart(list, i)
 	ed.pickAdded(list, i)
 	ed.startRow(list, i)
-	if ed.s.rows[ed.s.cur].part == partDoes {
-		ed.editRow() // what it does comes first
-	}
 }
 
 // jumpItem moves to the next list item (dir 1) or the one before (-1),
@@ -1112,6 +1125,8 @@ func (ed *Editor) keyHints() string {
 		return `enter done · \goblin isn't linked · ctrl+s save`
 	case s.area != nil && s.rows[s.cur].kind == rowBlock:
 		return "esc done · a line each · ctrl+g markup help · ctrl+s save"
+	case s.area != nil && s.rows[s.cur].kind == rowScript:
+		return "esc done · ctrl+g script help · ctrl+s save"
 	case s.area != nil:
 		return "esc done · ctrl+g markup help · ctrl+s save"
 	case s.input != nil && s.inputErr != "":
@@ -1125,8 +1140,8 @@ func (ed *Editor) keyHints() string {
 	switch {
 	case r.item >= 0 && r.kind == rowRefs && r.ref.kind == model.KindMonster:
 		return "enter pick · v other printing · o add · dd delete · J/K move · ctrl+s save"
-	case r.inEffects(s.t.body()) && r.item < 0:
-		return "o add · s suggest from the text · x leave it to the text · E as JSON · ctrl+s save"
+	case r.kind == rowScript:
+		return "enter edit · o add a piece · s write it from the text · x leave it to the text · E $EDITOR · ? help"
 	case r.item >= 0:
 		return "o/O add · dd delete · J/K move · { } skip · enter edit · ctrl+s save · esc close"
 	case r.inItems() && r.block != nil:

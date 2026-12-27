@@ -149,7 +149,7 @@ func (b *Builder) srdGroups(groups map[string][]converted) (map[string][]convert
 				if row.Name != oldName {
 					renameBody(body, oldName, row.Name)
 				}
-				items = append(items, converted{row: row, body: body, raw: c.raw})
+				items = append(items, converted{row: row, body: body, raw: c.raw, effects: c.effects})
 			}
 		}
 		for i := range items {
@@ -177,7 +177,7 @@ func (b *Builder) srdGroups(groups map[string][]converted) (map[string][]convert
 					return false
 				})
 			}
-			trimEffects(items[i].body, in)
+			trimScript(&items[i], in)
 			if m, ok := items[i].body.(*body.Monster); ok && len(m.Treasure) > 0 && !inRelease(lootTheme, in) {
 				m.Treasure = nil // its themes link the 2024 DMG's tables (T96); the SRD prints none
 			}

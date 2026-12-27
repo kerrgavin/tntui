@@ -79,19 +79,11 @@ func Traits(ns entries.Nodes) []entries.Entries {
 	return out
 }
 
-// Hand finds the effects written by hand for a named feature or part. They
-// stand for all its own text.
-type Hand func(name string) ([]effect.Effect, bool)
-
 // Of works out the effects of an entry, a pointer to its body. given are
 // those its data holds as fields: they count over the wording about the
-// same thing, and hand (nil for none) over both. ok is false for a kind
-// that has no effects.
-func Of(b any, hand Hand, given []effect.Effect) (out []effect.Effect, ok bool) {
-	if hand == nil {
-		hand = func(string) ([]effect.Effect, bool) { return nil, false }
-	}
-	r := &reader{hand: hand, casts: map[string]bool{}}
+// same thing. ok is false for a kind that has no effects.
+func Of(b any, given []effect.Effect) (out []effect.Effect, ok bool) {
+	r := &reader{casts: map[string]bool{}}
 	switch b := b.(type) {
 	case *body.ClassFeature:
 		r.feature(b.Name, b.Entries)
@@ -104,29 +96,18 @@ func Of(b any, hand Hand, given []effect.Effect) (out []effect.Effect, ok bool) 
 		r.feature(b.Name, b.Entries)
 	case *body.Species:
 		r.species = true
-		if list, ok := hand(b.Name); ok {
-			r.byHand(list, "", nil)
-		}
 		for _, t := range Traits(b.Entries) {
 			r.block(readBlock(t.Name, t.Children), t.Name, nil)
 		}
 	case *body.Background:
-		if list, ok := hand(b.Name); ok {
-			r.byHand(list, "", nil)
-		} else {
-			r.out = background(b)
-		}
+		r.out = background(b)
 	case *body.Item:
-		if list, ok := hand(b.Name); ok {
-			r.byHand(list, "", nil)
-		} else if given == nil {
+		if given == nil {
 			r.out = item(b)
 		}
-		if len(r.written) == 0 {
-			r.out = append(r.out, itemUses(b, slices.ContainsFunc(given, func(e effect.Effect) bool {
-				return e.Use != nil && !strings.EqualFold(e.Use.Name, b.Name)
-			}))...)
-		}
+		r.out = append(r.out, itemUses(b, slices.ContainsFunc(given, func(e effect.Effect) bool {
+			return e.Use != nil && !strings.EqualFold(e.Use.Name, b.Name)
+		}))...)
 		// What does a dozen things, such as an artifact or a deck, isn't
 		// read: which of them holds isn't in the words around it.
 		if t := text(b.Entries) + text(b.AdditionalEntries); len(t) < 3500 {
@@ -141,36 +122,7 @@ func Of(b any, hand Hand, given []effect.Effect) (out []effect.Effect, ok bool) 
 	if slices.ContainsFunc(given, func(e effect.Effect) bool { return e.Use != nil }) { // by spell
 		r.out = slices.DeleteFunc(r.out, func(e effect.Effect) bool { return e.Use != nil && r.casts[e.Use.Name] })
 	}
-	return merge(r.written, given, r.out), true
-}
-
-// Field is a body's Effects field; nil for a kind without one.
-func Field(b any) *[]effect.Effect {
-	switch b := b.(type) {
-	case *body.ClassFeature:
-		return &b.Effects
-	case *body.SubclassFeature:
-		return &b.Effects
-	case *body.Feat:
-		return &b.Effects
-	case *body.OptionalFeature:
-		return &b.Effects
-	case *body.Species:
-		return &b.Effects
-	case *body.Background:
-		return &b.Effects
-	case *body.Item:
-		return &b.Effects
-	}
-	return nil
-}
-
-// Script is an entry's Lua, which counts in place of its effects.
-func Script(b any) string {
-	if p := ScriptField(b); p != nil {
-		return *p
-	}
-	return ""
+	return merge(given, r.out), true
 }
 
 // ScriptField is a body's Script field; nil for a kind without one.
@@ -194,31 +146,19 @@ func ScriptField(b any) *string {
 	return nil
 }
 
-// Effects are an entry's: its own, or those of its wording.
-func Effects(b any) []effect.Effect {
-	if f := Field(b); f != nil && *f != nil {
-		return *f
-	}
-	out, _ := Of(b, nil, nil)
-	return out
-}
-
-// merge puts together what's written by hand, given as fields, and read
-// from the wording. About each subject (skills, tools, …) the first that
-// says anything counts.
-func merge(written, given, read []effect.Effect) []effect.Effect {
-	out := append([]effect.Effect{}, written...)
-	for _, more := range [][]effect.Effect{given, read} {
-		about := map[string]bool{}
-		for _, e := range out {
-			for _, a := range subjects(e) {
-				about[a] = true
-			}
+// merge puts together what's given as fields and what's read from the
+// wording. About each subject (skills, tools, …) a field counts over that.
+func merge(given, read []effect.Effect) []effect.Effect {
+	out := append([]effect.Effect{}, given...)
+	about := map[string]bool{}
+	for _, e := range given {
+		for _, a := range subjects(e) {
+			about[a] = true
 		}
-		for _, e := range more {
-			if !slices.ContainsFunc(subjects(e), func(a string) bool { return about[a] }) {
-				out = append(out, e)
-			}
+	}
+	for _, e := range read {
+		if !slices.ContainsFunc(subjects(e), func(a string) bool { return about[a] }) {
+			out = append(out, e)
 		}
 	}
 	return out
@@ -282,11 +222,10 @@ func subjects(e effect.Effect) []string {
 
 // reader gathers an entry's effects.
 type reader struct {
-	hand         Hand
-	written, out []effect.Effect
-	species      bool
-	state        string          // the switch that what's inside a feature counts under
-	casts        map[string]bool // the uses that are of a spell cast with it
+	out     []effect.Effect
+	species bool
+	state   string          // the switch that what's inside a feature counts under
+	casts   map[string]bool // the uses that are of a spell cast with it
 }
 
 // add takes effects of a part, which count under the conditions when.
@@ -302,36 +241,10 @@ func add(to *[]effect.Effect, list []effect.Effect, part string, when []string) 
 	}
 }
 
-func (r *reader) byHand(list []effect.Effect, part string, when []string) {
-	add(&r.written, list, part, when)
-}
-
 func (r *reader) feature(name string, ns entries.Nodes) { r.block(readBlock(name, ns), "", nil) }
 
 // block reads a feature or a part of one, named part ("" for the entry).
 func (r *reader) block(b block, part string, when []string) {
-	if list, ok := r.hand(b.name); ok {
-		if again, _ := readRestore(b.name, b.text); again != nil && slices.ContainsFunc(list, func(e effect.Effect) bool { return e.Use != nil && e.Use.Name == b.name }) {
-			list = append(slices.Clone(list), effect.Effect{Regain: again})
-		}
-		r.byHand(changing(b.text, list), part, when)
-		if len(list) > 0 {
-			// The parts named in it are still their own: a paladin's two
-			// uses of Channel Divinity. Of their text only the cost is
-			// read; the entry covers the rest.
-			in := &reader{hand: r.hand, casts: map[string]bool{}}
-			for _, x := range b.inner {
-				in.block(x, x.name, when)
-			}
-			r.written = merge(r.written, in.written, nil) // this entry comes first
-			for _, e := range in.out {
-				if e.Spend != nil {
-					r.out = append(r.out, e)
-				}
-			}
-		}
-		return
-	}
 	if b.optional {
 		return
 	}

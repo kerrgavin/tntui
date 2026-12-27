@@ -10,6 +10,9 @@ import (
 	"tntui/internal/effect"
 )
 
+// Nothing is the script of an entry that does nothing a sheet can count.
+const Nothing = "-- Nothing the sheet counts.\n"
+
 // Script is the script for an entry with these effects; "" for none.
 func Script(list []effect.Effect) string {
 	var choices, scores, sheet hook

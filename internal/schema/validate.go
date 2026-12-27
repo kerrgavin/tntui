@@ -8,10 +8,10 @@ import (
 	"strconv"
 	"strings"
 
-	"tntui/internal/effect"
 	"tntui/internal/entries"
 	"tntui/internal/markup"
 	"tntui/internal/model"
+	"tntui/internal/script"
 )
 
 // Problem is one thing wrong with a body: Path names the field
@@ -130,17 +130,6 @@ func (c *checker) field(v reflect.Value, path string, d Desc) {
 			return
 		}
 		c.object(v, path)
-		if e, ok := v.Interface().(effect.Effect); ok {
-			for _, p := range e.Check() {
-				at := join(path, p.Path)
-				if p.Path == "" {
-					at = path
-				}
-				if !slices.ContainsFunc(c.out, func(q Problem) bool { return q.Path == at }) { // said already
-					c.add(at, "%s", p.Msg)
-				}
-			}
-		}
 	}
 }
 
@@ -169,6 +158,10 @@ func (c *checker) value(s, path string, d Desc) {
 	case CR:
 		if !crRe.MatchString(s) && s != "Unknown" && s != "None" {
 			c.add(path, "%q isn't a challenge rating (0, 1/8, 1/4, 1/2, 1–30)", s)
+		}
+	case Lua:
+		if err := script.Check(s); err != nil {
+			c.add(path, "%v", err)
 		}
 	case RefString:
 		if name, _, _ := strings.Cut(s, "|"); strings.TrimSpace(name) == "" {
