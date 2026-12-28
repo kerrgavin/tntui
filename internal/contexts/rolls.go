@@ -56,9 +56,13 @@ func (l *rollLog) roll(name string, d dice.Dice) (dice.Result, string) {
 	return r, line
 }
 
-func (l *rollLog) keep(name string, d dice.Dice, line string) {
+func (l *rollLog) add(line string) {
 	l.lines = append(l.lines, line)
 	l.lines = l.lines[max(len(l.lines)-keptRolls, 0):]
+}
+
+func (l *rollLog) keep(name string, d dice.Dice, line string) {
+	l.add(line)
 	l.last = &namedRoll{name, d}
 }
 
@@ -353,6 +357,11 @@ func (r *roller) key(k tea.KeyPressMsg) (cmd tea.Cmd, closed bool) {
 func (r *roller) roll(i int) tea.Cmd {
 	x := r.rolls[i]
 	name := x.Name
+	if x.Fails != "" {
+		line := name + ": fails (" + x.Fails + ")"
+		r.log.add(line)
+		return r.tell(line)
+	}
 	if x.Does == character.RollDamage && r.crit {
 		name += ", critical"
 	}
@@ -435,6 +444,9 @@ func (r *roller) view(w, h int) string {
 				what += " critical"
 			}
 		}
+		if x.Fails != "" {
+			what = "fails: " + x.Fails
+		}
 		l := cut(fmt.Sprintf("  %-30s %s", x.Name, what))
 		if on {
 			l = pickSel.Render(l)
@@ -444,17 +456,23 @@ func (r *roller) view(w, h int) string {
 	if len(r.shown) == 0 {
 		list = []string{pickDim.Render("nothing by that name")}
 	}
-	room := max(h-9-len(recent), 1)
+	notes := []string{""} // on two lines at most
+	if len(r.shown) > 0 {
+		notes = strings.Split(ansi.Wordwrap(r.rolls[r.shown[r.cursor]].Note, maxW, ""), "\n")
+		if len(notes) > 2 {
+			notes = []string{notes[0], notes[1] + "…"}
+		}
+	}
+	room := max(h-8-len(notes)-len(recent), 1)
 	from := max(min(at-room/2, len(list)-room), 0)
 	list = list[from:min(from+room, len(list))]
 	for len(list) < min(room, len(r.rolls)) { // the box keeps its size
 		list = append(list, "")
 	}
-	note := ""
-	if len(r.shown) > 0 {
-		note = r.rolls[r.shown[r.cursor]].Note
+	lines = append(lines, list...)
+	for _, n := range notes {
+		lines = append(lines, pickDim.Render(cut(n)))
 	}
-	lines = append(append(lines, list...), pickDim.Render(cut(note)))
 	for i, l := range recent {
 		if len(log)-len(recent)+i < r.from {
 			l = pickDim.Render(cut(l))
@@ -471,7 +489,7 @@ func (r *roller) view(w, h int) string {
 		switch x := r.rolls[r.shown[r.cursor]]; {
 		case x.Does == character.RollDamage:
 			tab = "tab critical hit · "
-		case x.Dice.Check():
+		case x.Dice.Check() && x.Fails == "":
 			tab = "tab advantage · "
 		}
 	}

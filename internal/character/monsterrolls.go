@@ -114,7 +114,9 @@ func (s *Sheet) CompanionRolls(x *CompanionSheet, c Creature) []Roll {
 			c.Attack, c.Spell = &cast.Hit, &s.Mods[cast.Ability]
 		}
 	}
-	return MonsterRolls(x.Body, c)
+	rolls := MonsterRolls(x.Body, c)
+	hinder(rolls, x.Conditions, s.Edition)
+	return rolls
 }
 
 func plainD20(bonus int) dice.Dice {

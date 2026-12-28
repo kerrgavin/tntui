@@ -295,8 +295,7 @@ func (s *Sheet) SpellRolls(sp *body.Spell, slot int, spent bool) []Roll {
 	rolls := SpellRolls(sp, level, c)
 	for i := range rolls {
 		if rolls[i].Does == RollHit && c.Attack != nil {
-			_, _, others := s.tired()
-			rolls[i].Dice, rolls[i].Note = s.d20(*c.Attack, s.edge("attacks"), others), s.notesOn("attacks")
+			rolls[i] = s.d20(rolls[i], *c.Attack, "attacks")
 		}
 	}
 	for _, a := range s.spellScripts(sp, slot, rolls) {

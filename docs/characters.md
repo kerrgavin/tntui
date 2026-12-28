@@ -61,14 +61,18 @@ turns one into Sorcery Points, and `Use it again −slot, level 3+` pays to use 
 
 ### Rolling
 
-**`r` opens the roll box,** with everything the sheet can roll and its bonuses, advantage and exhaustion counted in.
+**`r` opens the roll box,** with everything the sheet can roll and its bonuses, advantage, exhaustion and conditions counted in.
 - Type to find one (`ste` for Stealth, `con` for the Constitution save), `↑`/`↓` move, `Enter` rolls. `Esc` closes it.
 - **An attack** goes on to its damage, and then back for the next attack. A natural 20 makes the damage a critical hit's: twice
   the dice.
 - **`Tab`** gives the next d20 advantage, then disadvantage. On damage it makes it a critical hit, for one you rolled yourself or a
   feature that needs less than a 20.
 - **At 0 hit points** the death save comes first in the list, and rolling it marks it in the tracker.
-- Advantage that depends on something is named under the list for you to judge; conditions such as Poisoned aren't counted.
+- **Conditions** (`c`) give the advantage or disadvantage their rules say, 2014's or 2024's, named under the list: `disadvantage:
+  Poisoned`. A save that fails by itself, such as Dexterity while Stunned, says so in place of dice. A companion's count for its rolls.
+- What depends on something is only named, for you to judge and press `Tab`: `Frightened: disadvantage while the source of fear is in
+  sight`.
+- The sheet's own numbers stay as they are without conditions and exhaustion.
 
 **Anything that asks for a roll** (a short rest, a wand at dawn, Second Wind, hit points for a level) takes the total you rolled.
 `Enter` alone rolls it. Damage and healing take dice too: `-`, then `2d6+3`.

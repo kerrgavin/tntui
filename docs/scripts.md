@@ -245,6 +245,7 @@ In actions and events `c` also has `hp`, `max_hp`, `temp_hp`, `ac`, `exhaustion`
 | Say | `c:tell(text)` |
 
 - `c:roll` and `c:save` ask for the total: the player types it, or has it rolled with the character's bonuses.
+  A save that a condition makes the character fail isn't asked for: `c:save` is `false`.
 - **All or nothing:** if a script fails, or the player leaves a question with esc, nothing it did counts.
 - **It runs again from the top after each answer**, so what comes before a question must not depend on being run once.
   `math.random` gives the same numbers each time.

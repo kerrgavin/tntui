@@ -295,3 +295,24 @@ func TestRollOnceACasting(t *testing.T) {
 	typeKeys(a, "esc", "C", "enter", "enter")
 	screenHas(t, screen(a), "2d6+3 fire")
 }
+
+func TestRollWithConditions(t *testing.T) {
+	a, c := playedChar(t, func(ch *character.Character) {
+		asFighter(5)(ch)
+		ch.Play.Conditions = []string{"Paralyzed|XPHB", "Poisoned|XPHB"}
+	})
+	typeKeys(a, "r", "dexterity save")
+	screenHas(t, screen(a), "fails: Paralyzed")
+	theDice(t)
+	typeKeys(a, "tab", "enter")
+	screenHas(t, screen(a), "Dexterity save: fails (Paralyzed)")
+	typeKeys(a, "esc", "r", "longsword to hit")
+	screenHas(t, screen(a), "1d20+6 disadvantage", "disadvantage: Poisoned; Paralyzed: can't act")
+	typeKeys(a, "esc")
+	c.entry.C.Play.Conditions = nil
+	c.recompute()
+	typeKeys(a, "r", "longsword to hit")
+	if s := screen(a); strings.Contains(s, "disadvantage") {
+		t.Error(s)
+	}
+}

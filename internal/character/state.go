@@ -36,7 +36,12 @@ func (s *Sheet) edges() {
 // edge is 1 if a roll, known by any of names, always has advantage, -1 for
 // disadvantage, and 0 for neither or both.
 func (s *Sheet) edge(names ...string) int {
-	up, down := 0, 0
+	up, down := s.sides(names...)
+	return up - down
+}
+
+// sides is whether it has each: 1 or 0.
+func (s *Sheet) sides(names ...string) (up, down int) {
 	for _, x := range s.Edges {
 		if x.Only == "" && slices.ContainsFunc(x.On, func(o string) bool {
 			return slices.ContainsFunc(names, func(n string) bool { return strings.EqualFold(n, o) })
@@ -48,7 +53,7 @@ func (s *Sheet) edge(names ...string) int {
 			}
 		}
 	}
-	return up - down
+	return up, down
 }
 
 // speeds works out how fast the character moves: the best of each way.

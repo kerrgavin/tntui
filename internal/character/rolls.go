@@ -20,7 +20,9 @@ type Roll struct {
 	Does int    // what it is, besides a number: RollHit and so on
 	More []Part // the rest of a damage roll, of other types
 	Need int    // what a recharge has to roll
-	Once bool   // it has something added that's for one roll of a casting
+	// Fails are the conditions that make it fail, without a roll.
+	Fails string
+	Once  bool // it has something added that's for one roll of a casting
 }
 
 // Part is some of a damage roll: "1d8", "acid".
@@ -52,15 +54,6 @@ func (s *Sheet) tired() (add, checks, others int) {
 		return 0, -1, 0
 	}
 	return 0, 0, 0
-}
-
-// d20 is a d20 roll with a bonus: with advantage, disadvantage, or if both
-// or neither, plain.
-func (s *Sheet) d20(bonus, edge, tired int) dice.Dice {
-	add, _, _ := s.tired()
-	d := dice.Dice{Terms: []dice.Term{{N: 1, Faces: 20}}}.Plus(bonus).Plus(add)
-	d.Edge = max(min(edge+tired, 1), -1)
-	return d
 }
 
 // notes are what to know about a roll known by any of names: the advantage
@@ -107,13 +100,11 @@ func containsFold(list []string, s string) bool {
 // counted in.
 func (s *Sheet) Rolls() []Roll {
 	var out []Roll
-	_, checks, others := s.tired()
 	if s.HP() == 0 && s.MaxHP > 0 && s.C.Play.DeathFailure < 3 && s.C.Play.DeathSuccess < 3 {
-		names := []string{"death saves", "saves"}
-		out = append(out, Roll{Kind: "Dying", Name: "Death save", Dice: s.d20(0, s.edge(names...), others), Note: s.notesOn(names...), Does: RollDeath})
+		out = append(out, s.d20(Roll{Kind: "Dying", Name: "Death save", Does: RollDeath}, 0, "death saves", "saves"))
 	}
 	for _, a := range s.Attacks {
-		out = append(out, Roll{Kind: "Attacks", Name: a.Name + " to hit", Dice: s.d20(a.Hit, s.edge("attacks"), others), Note: s.notesOn("attacks"), Does: RollHit})
+		out = append(out, s.d20(Roll{Kind: "Attacks", Name: a.Name + " to hit", Does: RollHit}, a.Hit, "attacks"))
 		if d, ok := dice.InText(a.Damage); ok {
 			out = append(out, Roll{Kind: "Attacks", Name: a.Name + " damage", Dice: d, Type: damageWords(a.Damage), Does: RollDamage})
 			if d, ok := twoHanded(a, d); ok {
@@ -123,21 +114,18 @@ func (s *Sheet) Rolls() []Roll {
 	}
 	for _, c := range s.Casting {
 		if c.Ability >= 0 {
-			out = append(out, Roll{Kind: "Attacks", Name: c.Class + " spell attack", Dice: s.d20(c.Hit, s.edge("attacks"), others), Note: s.notesOn("attacks")})
+			out = append(out, s.d20(Roll{Kind: "Attacks", Name: c.Class + " spell attack"}, c.Hit, "attacks"))
 		}
 	}
 	for i := range s.Saves {
-		out = append(out, Roll{Kind: "Saves", Name: abilityNames[i] + " save", Dice: s.saveDice(i), Note: s.notesOn("saves", Abilities[i]+" saves")})
+		out = append(out, s.saveRoll(i))
 	}
-	names := []string{"initiative", "checks", "dex checks"}
-	out = append(out, Roll{Kind: "Checks", Name: "Initiative", Dice: s.d20(s.Initiative, s.edge(names...), checks), Note: s.notesOn(names...), Does: RollInitiative})
+	out = append(out, s.d20(Roll{Kind: "Checks", Name: "Initiative", Does: RollInitiative}, s.Initiative, "initiative", "checks", "dex checks"))
 	for i, c := range s.Skills {
-		names := []string{"checks", Abilities[Skills[i].Ability] + " checks", c.Name}
-		out = append(out, Roll{Kind: "Checks", Name: c.Name, Dice: s.d20(c.Bonus, c.Edge, checks), Note: s.notesOn(names...)})
+		out = append(out, s.d20(Roll{Kind: "Checks", Name: c.Name}, c.Bonus, "checks", Abilities[Skills[i].Ability]+" checks", c.Name))
 	}
 	for i, m := range s.Mods {
-		names := []string{"checks", Abilities[i] + " checks"}
-		out = append(out, Roll{Kind: "Checks", Name: abilityNames[i] + " check", Dice: s.d20(m, s.edge(names...), checks), Note: s.notesOn(names...)})
+		out = append(out, s.d20(Roll{Kind: "Checks", Name: abilityNames[i] + " check"}, m, "checks", Abilities[i]+" checks"))
 	}
 	for _, x := range s.Dice {
 		if d, err := dice.Parse(x.Roll); err == nil {
@@ -147,9 +135,8 @@ func (s *Sheet) Rolls() []Roll {
 	return out
 }
 
-func (s *Sheet) saveDice(ability int) dice.Dice {
-	_, _, others := s.tired()
-	return s.d20(s.Saves[ability].Bonus, s.Saves[ability].Edge, others)
+func (s *Sheet) saveRoll(ability int) Roll {
+	return s.d20(Roll{Kind: "Saves", Name: abilityNames[ability] + " save"}, s.Saves[ability].Bonus, "saves", Abilities[ability]+" saves")
 }
 
 // damageWords is a damage line without its numbers: "slashing".
@@ -216,13 +203,14 @@ func (s *Sheet) DeathSave(total, natural int) string {
 	return fmt.Sprintf("failed: %d of 3", p.DeathFailure)
 }
 
-// saveQuestion asks for a saving throw against a DC.
-func (s *Sheet) saveQuestion(ability string, dc int) (Question, error) {
+// saveQuestion asks for a saving throw against a DC. fails is why there's
+// no need to: the conditions that make it fail.
+func (s *Sheet) saveQuestion(ability string, dc int) (q Question, fails string, err error) {
 	for i, a := range effect.Abilities {
 		if a == ability {
-			d := s.saveDice(i)
-			return Question{What: AskNumber, Text: fmt.Sprintf("%s save, DC %d", abilityNames[i], dc), Help: "the total", Dice: d.String()}, nil
+			x := s.saveRoll(i)
+			return Question{What: AskNumber, Text: fmt.Sprintf("%s save, DC %d", abilityNames[i], dc), Help: "the total", Dice: x.Dice.String()}, x.Fails, nil
 		}
 	}
-	return Question{}, fmt.Errorf("no ability %q: want %s", ability, strings.Join(effect.Abilities, ", "))
+	return Question{}, "", fmt.Errorf("no ability %q: want %s", ability, strings.Join(effect.Abilities, ", "))
 }

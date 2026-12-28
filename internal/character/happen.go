@@ -670,7 +670,7 @@ func (h *hooking) asks(do func(string, func(*running, []any) (any, error))) {
 		if err := first(err, err2); err != nil {
 			return nil, err
 		}
-		q, err := h.s.saveQuestion(ability, dc)
+		q, fails, err := h.s.saveQuestion(ability, dc)
 		if err != nil {
 			return nil, err
 		}
@@ -680,6 +680,10 @@ func (h *hooking) asks(do func(string, func(*running, []any) (any, error))) {
 				return nil, err
 			}
 			q.Text = why + ": " + q.Text
+		}
+		if fails != "" {
+			r.does = append(r.does, fmt.Sprintf("%s: fails (%s)", q.Text, fails))
+			return false, nil
 		}
 		total, err := num(r, q)
 		if err != nil {
