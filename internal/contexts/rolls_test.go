@@ -232,3 +232,40 @@ func TestRollInTables(t *testing.T) {
 		t.Errorf("table at %s", tb.rowTitle())
 	}
 }
+
+func TestRollForSpell(t *testing.T) {
+	a := appFrom(envFrom(t, srdDir(t)), 150, 46)
+	typeKeys(a, ":spells", "enter", "/fireball level:3", "enter", "r")
+	screenHas(t, screen(a), "Roll for Fireball · level 3", "8d6 fire", "←/→ level")
+	typeKeys(a, "left", "right", "right")
+	screenHas(t, screen(a), "level 5", "10d6 fire")
+	theDice(t, 1, 2, 3, 4, 5, 6, 1, 2, 3, 4)
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Fireball damage: 31 =")
+	typeKeys(a, "esc", "esc", "/=light", "enter", "r")
+	if s := a.Context().(*Spells); s.CapturesInput() {
+		t.Error("a box for a spell without dice")
+	}
+}
+
+// Casting opens the box, at the slot's level and with the caster's modifier.
+func TestRollAfterCast(t *testing.T) {
+	a, c := playedChar(t, func(c *character.Character) {
+		c.Classes = []character.Class{{Class: "Cleric|XPHB", Level: 3}}
+		c.Spells = []character.Spell{{Spell: "Cure Wounds|XPHB"}, {Spell: "Bless|XPHB"}}
+	})
+	typeKeys(a, "C", "j", "enter")
+	c.prompt.text = "2"
+	typeKeys(a, "enter")
+	if c.roller == nil {
+		t.Fatal(screen(a))
+	}
+	want := "4d8"
+	if m := c.sheet.Mods[character.Wis]; m > 0 {
+		want += "+"
+	}
+	screenHas(t, screen(a), "Roll for Cure Wounds · level 2", want, "healing")
+	if p := onlyChar(t, c).Play; p.Slots[2] != 1 {
+		t.Errorf("%+v", p.Slots)
+	}
+}

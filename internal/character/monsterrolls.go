@@ -23,6 +23,7 @@ type Creature struct {
 	PB         int     // its summoner's, or 0 for its own
 	Attack     *int    // its summoner's spell attack bonus; nil if it isn't known
 	Mods       *[6]int // and ability modifiers
+	Spell      *int    // and spellcasting ability modifier
 }
 
 // MonsterRolls lists what a creature can roll: its actions' attacks, damage
@@ -110,7 +111,7 @@ func (s *Sheet) CompanionRolls(x *CompanionSheet, c Creature) []Roll {
 	c.SpellLevel, c.PB, c.Mods = max(x.Level, x.Body.SummonedBySpellLevel), s.PB, &s.Mods
 	for _, cast := range s.Casting {
 		if cast.Ability >= 0 && (c.Attack == nil || cast.Hit > *c.Attack) {
-			c.Attack = &cast.Hit
+			c.Attack, c.Spell = &cast.Hit, &s.Mods[cast.Ability]
 		}
 	}
 	return MonsterRolls(x.Body, c)
@@ -121,17 +122,22 @@ func plainD20(bonus int) dice.Dice {
 }
 
 var (
-	ownPB   = regexp.MustCompile(`^([+-]?\d+)(?: (?:plus|\+) PB(?: × (\d+))?)?(?: \(.*\))?$`)
-	lessRe  = regexp.MustCompile(`\((\d+) - (\d+)\)d`)
-	oneType = regexp.MustCompile(`^\)? ?([A-Za-z]+(?: or [A-Za-z]+)?) damage\b`)
-	unitRe  = regexp.MustCompile(`^\)? ?((?:temporary )?hit points|(?:round|minute|hour|day|turn|level)s?|feet)\b`)
-	joinRe  = regexp.MustCompile(`\b(?:plus|and) ?(?:\d+ )?\(?$`)
-	orRe    = regexp.MustCompile(`\bor\b`)
-	tailRe  = regexp.MustCompile(`,?(?: or| plus| and)? ?(?:\d+ )?\(?$`)
-	limitRe = regexp.MustCompile(`^,? ?((?:or |but )?(?:if|when|while|with|in|on|at|against|to) .*)$`)
-	yoursRe = regexp.MustCompile(`(?i)^\)?,? (?:plus|\+) your (\w+) modifier`)
-	costRe  = regexp.MustCompile(`(?i) ?\((?:costs|recharge|\d+/)[^)]*\)`)
-	flatRe  = regexp.MustCompile(`^(\d+)( [A-Za-z]+ damage\b)`)
+	ownPB    = regexp.MustCompile(`^([+-]?\d+)(?: (?:plus|\+) PB(?: × (\d+))?)?(?: \(.*\))?$`)
+	lessRe   = regexp.MustCompile(`\((\d+) - (\d+)\)d`)
+	oneType  = regexp.MustCompile(`^\)? ?([A-Za-z]+(?: or [A-Za-z]+)?) damage\b`)
+	unitRe   = regexp.MustCompile(`^\)? ?((?:temporary )?hit points|(?:round|minute|hour|day|turn|level)s?|feet)\b`)
+	joinRe   = regexp.MustCompile(`\b(?:plus|and) ?(?:\d+ )?\(?$`)
+	orRe     = regexp.MustCompile(`\bor\b`)
+	tailRe   = regexp.MustCompile(`,?(?: or| plus| and)? ?(?:\d+ )?\(?$`)
+	limitRe  = regexp.MustCompile(`^,? ?((?:or |but )?(?:if|when|while|with|in|on|at|against|to) .*)$`)
+	yoursRe  = regexp.MustCompile(`(?i)^\)?,? (?:plus|\+) your (spellcasting ability|\w+) modifier`)
+	moreRe   = regexp.MustCompile(`(?i)^\)?,? (?:plus|\+) (your [a-z ]*?(?:level|bonus))\b`)
+	ofType   = regexp.MustCompile(`\b([A-Za-z]+) damage equal to (?:\d+ \()?$`)
+	healRe   = regexp.MustCompile(`(?i)\b(?:regains?|restores?|heals?)\b[^.]*$`)
+	saveRe   = regexp.MustCompile(`(?i)\bsaving throw|\bsave\b`)
+	costRe   = regexp.MustCompile(`(?i) ?\((?:costs|recharge|\d+/)[^)]*\)`)
+	targetRe = regexp.MustCompile(`^to (?:the|its|that) target$`)
+	flatRe   = regexp.MustCompile(`^(\d+)( [A-Za-z]+ damage\b)`)
 )
 
 // bonus reads a save's or skill's bonus: "+7", or "+2 plus PB".
@@ -176,6 +182,10 @@ type textRolls struct {
 	kind string
 	out  []Roll
 	seen map[string]bool // by what they'd look like
+	// For a spell: attack is set if it makes one, and skip is what's left
+	// out of its text.
+	spell, attack bool
+	skip          *regexp.Regexp
 }
 
 func (r *textRolls) add(x Roll) {
@@ -242,11 +252,13 @@ func (r *textRolls) entry(name string, list entries.Nodes) {
 // one roll; "or" and "if" start another.
 func (r *textRolls) text(name, source string) {
 	type mark struct {
-		dice  dice.Dice
-		ok    bool
-		hit   bool
-		pb    bool   // its summoner's proficiency bonus is left out
-		after string // the words up to the next one
+		dice   dice.Dice
+		ok     bool
+		hit    bool
+		pb     bool   // its summoner's proficiency bonus is left out
+		after  string // the words up to the next one
+		before string // and since the last one, in its sentence
+		damage bool   // it's marked as damage
 	}
 	var marks []mark
 	var plain strings.Builder
@@ -256,7 +268,17 @@ func (r *textRolls) text(name, source string) {
 		}
 		plain.Reset()
 	}
-	put := func(m mark) { close(); marks = append(marks, m) }
+	put := func(m mark) {
+		m.before = plain.String()
+		if i := strings.LastIndex(m.before, ". "); i >= 0 {
+			m.before = m.before[i+2:]
+		}
+		close()
+		marks = append(marks, m)
+	}
+	if r.skip != nil {
+		source = r.skip.ReplaceAllString(source, "")
+	}
 	afterHit := false
 	for _, seg := range markup.Parse(source) {
 		t, ok := seg.(markup.Tag)
@@ -289,7 +311,7 @@ func (r *textRolls) text(name, source string) {
 				text = strings.TrimSuffix(text, " + PB")
 			}
 			d, ok := r.c.dice(text)
-			put(mark{pb: pb, dice: d, ok: ok && (d.Rolls() || t.Name == "damage")})
+			put(mark{pb: pb, damage: t.Name == "damage", dice: d, ok: ok && (d.Rolls() || t.Name == "damage")})
 		default:
 			markup.WritePlain(&plain, []markup.Segment{seg})
 		}
@@ -316,17 +338,33 @@ func (r *textRolls) text(name, source string) {
 		yours := yoursRe.FindStringSubmatch(m.after)
 		if yours != nil {
 			m.after = strings.TrimPrefix(m.after[len(yours[0]):], " (")
-			if at := slices.IndexFunc(abilityNames[:], func(a string) bool { return strings.EqualFold(a, yours[1]) }); at >= 0 && r.c.Mods != nil {
+			if yours[1] == "spellcasting ability" {
+				if r.c.Spell != nil {
+					x.Dice, yours = x.Dice.Plus(*r.c.Spell).Simple(), nil
+				}
+			} else if at := slices.IndexFunc(abilityNames[:], func(a string) bool { return strings.EqualFold(a, yours[1]) }); at >= 0 && r.c.Mods != nil {
 				x.Dice, yours = x.Dice.Plus(r.c.Mods[at]).Simple(), nil
 			}
 			marks[i].after = m.after
 		}
+		if y := moreRe.FindStringSubmatch(m.after); y != nil { // which isn't worked out
+			x.Note = "plus " + y[1]
+		}
 		word := oneType.FindStringSubmatch(m.after)
+		if word == nil && m.damage {
+			word = ofType.FindStringSubmatch(m.before)
+		}
 		whole := m.ok
-		if word == nil && !attack && !(i+1 < len(marks) && joins(m.after)) {
+		if word == nil && !attack && !(r.spell && m.damage) && !(i+1 < len(marks) && joins(m.after)) {
 			x.Name = name
 			if u := unitRe.FindStringSubmatch(m.after); u != nil {
 				x.Type = u[1]
+			}
+			if r.spell && healRe.MatchString(m.before) {
+				x.Type = "healing"
+			}
+			if yours != nil {
+				x.Note = "plus your " + yours[1] + " modifier"
 			}
 			if m.ok && m.dice.Rolls() {
 				r.add(x)
@@ -335,9 +373,14 @@ func (r *textRolls) text(name, source string) {
 		}
 		x.Name = name + " damage"
 		if word != nil {
-			x.Type = strings.ToLower(word[1])
+			if x.Type = strings.ToLower(word[1]); x.Type == "extra" || x.Type == "additional" {
+				x.Type = ""
+			}
 		}
 		for i+1 < len(marks) && !marks[i+1].hit && joins(marks[i].after) {
+			if strings.HasPrefix(limit(oneType.ReplaceAllString(marks[i+1].after, "")), "at the ") {
+				break // later, so it's another roll
+			}
 			i++
 			p := Part{Dice: marks[i].dice}
 			if w := oneType.FindStringSubmatch(marks[i].after); w != nil {
@@ -349,14 +392,17 @@ func (r *textRolls) text(name, source string) {
 		if !whole { // part of it can't be read: better none than too little
 			continue
 		}
-		x.Note = limit(oneType.ReplaceAllString(marks[i].after, ""))
+		if x.Note == "" {
+			x.Note = limit(oneType.ReplaceAllString(marks[i].after, ""))
+		}
 		if yours != nil { // only its summoner knows
 			x.Note = strings.TrimSpace("plus your " + yours[1] + " modifier " + x.Note)
 		}
+		sentence, _, _ := strings.Cut(m.after, ". ")
 		if m.pb {
 			x.Note = strings.TrimSpace("plus your proficiency bonus " + x.Note)
 		}
-		if attack {
+		if attack || r.attack && !saveRe.MatchString(m.before+sentence) {
 			x.Does = RollDamage
 		}
 		r.add(x)
@@ -379,7 +425,7 @@ func limit(words string) string {
 	if strings.Contains(words, "on a failed sav") {
 		return "" // as damage from a save always is
 	}
-	if m := limitRe.FindStringSubmatch(words); m != nil {
+	if m := limitRe.FindStringSubmatch(words); m != nil && !targetRe.MatchString(m[1]) {
 		return strings.TrimRight(m[1], " ,)")
 	}
 	return ""

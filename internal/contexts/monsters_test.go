@@ -134,6 +134,10 @@ func typeKeys(a *tui.App, keys ...string) {
 			send(tea.KeyPressMsg{Code: tea.KeyEnter}, 0)
 		case "esc":
 			send(tea.KeyPressMsg{Code: tea.KeyEscape}, 0)
+		case "left":
+			send(tea.KeyPressMsg{Code: tea.KeyLeft}, 0)
+		case "right":
+			send(tea.KeyPressMsg{Code: tea.KeyRight}, 0)
 		case "tab":
 			send(tea.KeyPressMsg{Code: tea.KeyTab}, 0)
 		case "backspace":

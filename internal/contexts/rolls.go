@@ -152,7 +152,11 @@ type roller struct {
 	// d20, and crit makes the next damage a critical hit's.
 	edge int
 	crit bool
-	from int // of the log: what was rolled since it opened
+	// levels are those a spell can be cast at, if it rolls more at some,
+	// and level is the one chosen.
+	levels []int
+	level  int
+	from   int // of the log: what was rolled since it opened
 }
 
 // open readies it.
@@ -201,6 +205,27 @@ func (env *Env) monsterRoller(id catalog.EntityID) (*roller, tea.Cmd) {
 	rolls := character.MonsterRolls(&m, env.creatureOf(id, &m))
 	return (&roller{title: "Roll for " + m.Name, log: &env.rolls, tell: tui.Status,
 		list: func() []character.Roll { return rolls }}).open(), nil
+}
+
+// spellRoller rolls for a spell: rolls lists what it rolls at a level, a
+// slot's or for a cantrip its caster's.
+func spellRoller(log *rollLog, name string, level int, levels []int, tell func(string) tea.Cmd, rolls func(level int) []character.Roll) *roller {
+	r := &roller{title: "Roll for " + name, log: log, tell: tell, level: level, levels: levels}
+	r.list = func() []character.Roll { return rolls(r.level) }
+	return r.open()
+}
+
+// turn goes to the spell's next level up or down.
+func (r *roller) turn(d int) {
+	at := slices.Index(r.levels, r.level) + d
+	if len(r.levels) == 0 || at < 0 || at >= len(r.levels) {
+		return
+	}
+	r.level = r.levels[at]
+	cursor, crit, edge := r.cursor, r.crit, r.edge
+	r.load()
+	r.moveTo(min(cursor, len(r.shown)-1))
+	r.crit, r.edge = crit, edge
 }
 
 // rollBox is a roller a screen can open over itself.
@@ -283,6 +308,10 @@ func (r *roller) key(k tea.KeyPressMsg) (cmd tea.Cmd, closed bool) {
 		r.moveTo(r.cursor + 1)
 	case "up", "ctrl+p":
 		r.moveTo(r.cursor - 1)
+	case "left":
+		r.turn(-1)
+	case "right":
+		r.turn(1)
 	case "tab":
 		if len(r.shown) == 0 {
 			break
@@ -372,7 +401,11 @@ func (r *roller) view(w, h int) string {
 	log := r.log.lines
 	recent := log[max(len(log)-min(max(h/6, 1), 5), 0):]
 
-	lines := []string{pickTitle.Render(cut(r.title)), "› " + ansi.TruncateLeft(r.filter, max(ansi.StringWidth(r.filter)-maxW+3, 0), "") + "▏"}
+	title := r.title
+	if r.level > 0 {
+		title += " · level " + strconv.Itoa(r.level)
+	}
+	lines := []string{pickTitle.Render(cut(title)), "› " + ansi.TruncateLeft(r.filter, max(ansi.StringWidth(r.filter)-maxW+3, 0), "") + "▏"}
 	// Headings show only while the list is whole and in order.
 	var list []string
 	at, kind := 0, ""
@@ -422,10 +455,19 @@ func (r *roller) view(w, h int) string {
 	if len(recent) > 0 {
 		lines = append(lines, "")
 	}
-	tab := "tab advantage"
-	if len(r.shown) > 0 && r.rolls[r.shown[r.cursor]].Does == character.RollDamage {
-		tab = "tab critical hit"
+	tab := ""
+	if len(r.shown) > 0 {
+		switch x := r.rolls[r.shown[r.cursor]]; {
+		case x.Does == character.RollDamage:
+			tab = "tab critical hit · "
+		case x.Dice.Check():
+			tab = "tab advantage · "
+		}
 	}
-	lines = append(lines, pickDim.Render(cut("type to find · ↑/↓ move · "+tab+" · enter rolls · esc done")))
+	move := "type to find · ↑/↓ move · "
+	if len(r.levels) > 1 {
+		move = "↑/↓ move · ←/→ level · "
+	}
+	lines = append(lines, pickDim.Render(cut(move+tab+"enter rolls · esc done")))
 	return pickBox.Width(min(maxW+4, w)).Render(lipgloss.JoinVertical(lipgloss.Left, lines...))
 }

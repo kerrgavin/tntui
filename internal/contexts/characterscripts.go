@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"tntui/internal/body"
 	"tntui/internal/character"
 	"tntui/internal/render"
 	"tntui/internal/tui"
@@ -142,7 +143,9 @@ func (c *Characters) castSpell(sp render.SheetSpell) {
 			line += ", level " + strconv.Itoa(slot) + " slot −1"
 		}
 		c.tell(line)
-		return c.save()
+		cmd := c.save()
+		c.rollSpell(sp, slot)
+		return cmd
 	}
 	if sp.Level <= 0 {
 		do(0)
@@ -160,6 +163,23 @@ func (c *Characters) castSpell(sp render.SheetSpell) {
 			}
 			return do(n)
 		}}
+}
+
+// rollSpell opens the box for a spell just cast, if it rolls anything.
+func (c *Characters) rollSpell(sp render.SheetSpell, slot int) {
+	var b body.Spell
+	id, ok := c.env.Catalog.Resolve(sp.Ref)
+	if !ok || c.sheet == nil || c.env.Catalog.Body(id, &b) != nil {
+		return
+	}
+	level, levels := max(slot, b.Level), character.SpellLevels(&b)
+	if b.Level == 0 {
+		level, levels = 0, nil // it goes by the character's
+	}
+	rolls := func(level int) []character.Roll { return c.sheet.SpellRolls(&b, level) }
+	if len(rolls(level)) > 0 {
+		c.roller = spellRoller(&c.env.rolls, b.Name, level, levels, c.tell, rolls)
+	}
 }
 
 // condition notes a condition of the character's own coming or going.

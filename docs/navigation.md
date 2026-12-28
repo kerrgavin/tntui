@@ -62,6 +62,18 @@ it's `R`.
 It only rolls: nothing is taken off anyone's hit points. It reads your homebrew monsters too, where their dice are tags such as
 `{@hit 5}`, `{@damage 1d8 + 3}` and `{@recharge 5}`.
 
+## Rolling for a spell
+
+`r` on a spell in `:spells` opens the same box for its attack, damage, healing and other dice.
+- **`←` / `→`** goes through the slot levels, and the dice with them: `Fireball damage  10d6 fire` at level 5. For a cantrip it's the
+  caster's level.
+- What the caster adds, such as a spell attack bonus, shows as a note, as nobody in particular is casting. Casting from a character's
+  sheet (`C` in `:characters`) adds it.
+- One row is one roll: each of Scorching Ray's rays, or Magic Missile's darts, is another `Enter`.
+- A few spells word their higher slots in a way it can't work out. A note then says to see the spell.
+
+In homebrew, the dice are tags: `{@damage 8d6}` in the text, and `{@scaledamage 8d6|3-9|1d6}` for what each slot level adds.
+
 ## Lists
 
 | Key | Action |

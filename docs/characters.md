@@ -73,6 +73,11 @@ turns one into Sorcery Points, and `Use it again −slot, level 3+` pays to use 
 **Anything that asks for a roll** (a short rest, a wand at dawn, Second Wind, hit points for a level) takes the total you rolled.
 `Enter` alone rolls it. Damage and healing take dice too: `-`, then `2d6+3`.
 
+**After `C` casts a spell,** the box opens with what the spell rolls, if anything: your spell attack, then its damage or healing at
+the level of the slot, or a cantrip's at your level. Your spellcasting modifier is added where the spell says. `Esc` if you don't
+need it. What a feature adds to a spell's damage (Agonizing Blast, say) isn't counted; see
+[Rolling for a spell](navigation.md#rolling-for-a-spell).
+
 **On a companion's line** in the tracker, `r` rolls for the companion instead, with your spell attack, proficiency bonus and spell's
 level where its stat block asks for them. See [Rolling for a creature](navigation.md#rolling-for-a-creature).
 

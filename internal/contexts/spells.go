@@ -10,6 +10,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/character"
 	"tntui/internal/model"
 	"tntui/internal/render"
 	"tntui/internal/search"
@@ -26,6 +27,8 @@ type Spells struct {
 	// The classes pane needs the body of the shown spell; keep the last one.
 	bodyID catalog.EntityID
 	body   *body.Spell
+
+	rollBox
 }
 
 // NewSpells returns the spells context.
@@ -48,7 +51,7 @@ func NewSpells(env *Env) *Spells {
 
 func (s *Spells) Name() string        { return "spells" }
 func (s *Spells) Aliases() []string   { return []string{"sp"} }
-func (s *Spells) Keys() []key.Binding { return s.b.Keys() }
+func (s *Spells) Keys() []key.Binding { return append(s.b.Keys(), spellRollKey) }
 
 func (s *Spells) Layout() tui.Node {
 	listTitle := "Spells"
@@ -64,11 +67,45 @@ func (s *Spells) Layout() tui.Node {
 	)
 }
 
-func (s *Spells) CapturesInput() bool     { return s.b.CapturesInput() }
-func (s *Spells) Overlay(w, h int) string { return s.b.Overlay(w, h) }
+func (s *Spells) CapturesInput() bool { return s.b.CapturesInput() || s.roller != nil }
+func (s *Spells) Overlay(w, h int) string {
+	if s.roller != nil {
+		return s.roller.view(w, h)
+	}
+	return s.b.Overlay(w, h)
+}
+
+var spellRollKey = key.NewBinding(key.WithKeys("r"), key.WithHelp("r", "roll the spell's dice, at any slot level"))
+
+// roll opens the box for the shown spell. Whose it is isn't known, so what
+// its caster adds is only noted.
+func (s *Spells) roll() tea.Cmd {
+	id, ok := s.b.Current()
+	if !ok {
+		return nil
+	}
+	sp := s.spell(id)
+	if sp == nil {
+		return nil
+	}
+	rolls := func(level int) []character.Roll { return character.SpellRolls(sp, level, character.Creature{}) }
+	level := max(sp.Level, 1) // a cantrip's caster's
+	levels := character.SpellLevels(sp)
+	if len(rolls(level)) == 0 && (len(levels) == 0 || len(rolls(levels[len(levels)-1])) == 0) {
+		return tui.Status(sp.Name + " has no dice to roll")
+	}
+	s.roller = spellRoller(&s.env.rolls, sp.Name, level, levels, tui.Status, rolls)
+	return nil
+}
 
 func (s *Spells) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
 	if k, ok := msg.(tea.KeyPressMsg); ok {
+		switch {
+		case s.roller != nil:
+			return s, s.press(k)
+		case !s.b.CapturesInput() && key.Matches(k, spellRollKey):
+			return s, s.roll()
+		}
 		return s, s.b.Update(k, focus, "list", "detail")
 	}
 	return s, nil
