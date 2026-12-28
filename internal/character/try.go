@@ -66,6 +66,7 @@ func trial(src, rules string, level int) *Sheet {
 		s.scores()
 		s.runScripts(hookSheet)
 		s.attackScripts(gear{unarmed: true})
+		s.trySpells()
 		s.MaxHP = 10 * level
 		s.uses(nil)
 		s.play()

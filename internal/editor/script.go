@@ -159,6 +159,11 @@ end`},
 	{Label: "Better attacks with some weapons", Value: `function character.sheet(c)
   c:attack{weapons = {"simple melee", "unarmed"}, damage = 1, dice = "1d4"}
 end`},
+	{Label: "More damage with some spells", Value: `function character.spell(c, s)
+  if s.spell_level == 0 and s:deals("fire") then
+    s:add{damage = 1}
+  end
+end`},
 	{Label: "An action that asks for a roll", Value: `function character.sheet(c)
   c:use{name = "Lamplight", max = 1, reset = "short rest"}
 end

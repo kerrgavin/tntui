@@ -269,3 +269,29 @@ func TestRollAfterCast(t *testing.T) {
 		t.Errorf("%+v", p.Slots)
 	}
 }
+
+// What a feature adds to one roll of a casting goes once it's been rolled.
+func TestRollOnceACasting(t *testing.T) {
+	a, c := playedChar(t, func(c *character.Character) {
+		c.Classes = []character.Class{{Class: "Wizard|XPHB", Subclass: "Evoker|XPHB", Level: 10}}
+		c.Abilities[character.Int] = 16
+		c.Spells = []character.Spell{{Spell: "Scorching Ray|XPHB"}}
+	})
+	typeKeys(a, "C", "enter", "enter")
+	if c.roller == nil {
+		t.Fatal(screen(a))
+	}
+	screenHas(t, screen(a), "2d6+3 fire")
+	theDice(t, 10, 2, 3, 11, 4, 5)
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "+3 Empowered Evocation, once a casting")
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Scorching Ray damage: 8 =")
+	if strings.Contains(screen(a), "2d6+3") {
+		t.Error("still added:\n" + screen(a))
+	}
+	typeKeys(a, "enter", "enter")
+	screenHas(t, screen(a), "Scorching Ray damage: 9 =")
+	typeKeys(a, "esc", "C", "enter", "enter")
+	screenHas(t, screen(a), "2d6+3 fire")
+}

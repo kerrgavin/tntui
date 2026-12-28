@@ -156,7 +156,9 @@ type roller struct {
 	// and level is the one chosen.
 	levels []int
 	level  int
-	from   int // of the log: what was rolled since it opened
+	// spent is set once what's added to one roll of the casting was rolled.
+	spent bool
+	from  int // of the log: what was rolled since it opened
 }
 
 // open readies it.
@@ -222,6 +224,11 @@ func (r *roller) turn(d int) {
 		return
 	}
 	r.level = r.levels[at]
+	r.reload()
+}
+
+// reload lists the rolls again, staying where it is.
+func (r *roller) reload() {
 	cursor, crit, edge := r.cursor, r.crit, r.edge
 	r.load()
 	r.moveTo(min(cursor, len(r.shown)-1))
@@ -379,6 +386,10 @@ func (r *roller) roll(i int) tea.Cmd {
 				break
 			}
 		}
+	}
+	if x.Once {
+		r.spent = true
+		r.reload()
 	}
 	more := ""
 	if x.Does == character.RollRecharge {

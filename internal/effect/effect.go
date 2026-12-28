@@ -75,16 +75,17 @@ const (
 	ScoreSave   = "ability and save" // the same, with its saving throw
 	Resistance  = "resistance"
 	Feat        = "feat"
-	Weapon      = "weapon" // a weapon carried: what an Attack with Pick asks for
-	FromClass   = "class"  // in Choose.From: the skills the class chooses from
-	ThisWeapon  = "this"   // in Attack.Weapons: the item itself
+	Weapon      = "weapon"  // a weapon carried: what an Attack with Pick asks for
+	Cantrip     = "cantrip" // one the character knows that deals damage; From are the classes whose lists it's on
+	FromClass   = "class"   // in Choose.From: the skills the class chooses from
+	ThisWeapon  = "this"    // in Attack.Weapons: the item itself
 	chosePrefix = "chose "
 	featPrefix  = "feature "
 	actPrefix   = "active "
 )
 
 // Kinds are the values of Choose.What.
-var Kinds = []string{Option, Skill, Expertise, Tool, Language, Save, Mastery, Training, SkillTool, Score, ScoreSave, Resistance, Feat}
+var Kinds = []string{Option, Skill, Expertise, Tool, Language, Save, Mastery, Training, SkillTool, Score, ScoreSave, Resistance, Feat, Cantrip}
 
 // Choose lets the player pick Count things.
 type Choose struct {

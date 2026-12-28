@@ -38,10 +38,11 @@ end
 | `character.scores(c)` | Then, to raise ability scores |
 | `character.sheet(c)` | For the rest of the sheet |
 | `character.attack(c, a)` | For each attack |
+| `character.spell(c, s)` | For each spell that's cast, to change what it rolls |
 | `character.actions(c)` | Last: what the player can do, as lines in the tracker |
 | `character.on.EVENT(c, e)` | When something happens in play |
 
-The sheet is worked out again after every change, so nothing in the first five may count on being called once.
+The sheet is worked out again after every change, so nothing before the events may count on being called once.
 
 ## In your own packs
 
@@ -94,13 +95,13 @@ Abilities and armor aren't known yet in `character.choices` and `character.score
 
 | Field | |
 | --- | --- |
-| `what` | `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance` or `feat` |
+| `what` | `option`, `skill`, `expertise`, `tool`, `language`, `save`, `mastery`, `weapon training`, `skill or tool`, `ability`, `ability and save`, `resistance`, `feat` or `cantrip` (one the character knows that deals damage) |
 | `count` | How many: 1 if left out |
-| `from` | Names, a type of tools (`"artisan's tools"`), or `"class"` for the class's skills |
+| `from` | Names, a type of tools (`"artisan's tools"`), or `"class"` for the class's skills. For a cantrip, the classes whose lists it can be on |
 | `add`, `max` | For abilities: how much (1), and the highest score (20) |
 | `change` | `"short rest"` (or a long one) or `"long rest"`: the player can change it then |
 
-What's picked counts by itself, except an option, which the rest of the script asks about:
+What's picked counts by itself, except an option or cantrip, which the rest of the script asks about:
 
 ```lua
 function character.choices(c)
@@ -160,6 +161,26 @@ item itself. `not` turns the next one around: `weapons = {"simple melee", "not t
 
 For more than that, `character.attack(c, a)` runs for each attack: `a.name`, `a.unarmed`, `a:is("simple melee")` and
 `a:add{hit = 1, damage = 2, dice = "1d4"}`.
+
+**Spells.** `character.spell(c, s)` runs when a spell is cast, before its dice are rolled. `s` has `name`, `level` (cast at),
+`spell_level` (0 for a cantrip), `school` (`"evocation"`), `slot` (whether it took one) and `heals`. `s:on_list("Cleric")` is
+whether it's on a class's list, and `s:deals("fire")`, or a list of types, whether it does such damage. `s:add{…}` takes:
+
+| Field | |
+| --- | --- |
+| `damage`, `healing` | A number to add to each roll of it |
+| `dice`, `type` | Dice to add to the damage; `type` if they're of another type than the rest |
+| `types` | Only for damage of these types |
+| `once` | `true` for one roll of each casting: the box adds it until it's been rolled |
+| `name` | What to call it, if not the entry's name. Two features with the same one count once |
+
+```lua
+function character.spell(c, s)
+  if s.spell_level == 0 and s:deals({"fire", "radiant"}) then
+    s:add{damage = c.wis, types = {"fire", "radiant"}, once = true}
+  end
+end
+```
 
 **Giving back.** `c:regain` gives back `amount` (all, without one) of `what`: `spell slots`, `spell levels` (slots whose levels
 add up to it), `pact slots`, `exhaustion`, or a limited use by name. `level` is the highest slot it gives, `new = true` makes

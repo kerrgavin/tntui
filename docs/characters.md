@@ -75,7 +75,8 @@ turns one into Sorcery Points, and `Use it again −slot, level 3+` pays to use 
 
 **After `C` casts a spell,** the box opens with what the spell rolls, if anything: your spell attack, then its damage or healing at
 the level of the slot, or a cantrip's at your level. Your spellcasting modifier is added where the spell says. `Esc` if you don't
-need it. What a feature adds to a spell's damage (Agonizing Blast, say) isn't counted; see
+need it. What features add to it is counted, and noted under the list: Agonizing Blast, Empowered Evocation, Disciple of Life and so on.
+Something for "one damage roll" is added until you've rolled it. See
 [Rolling for a spell](navigation.md#rolling-for-a-spell).
 
 **On a companion's line** in the tracker, `r` rolls for the companion instead, with your spell attack, proficiency bonus and spell's

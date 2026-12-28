@@ -210,20 +210,11 @@ func (s spellScale) apply(rolls []Roll, level int) {
 		}
 	}
 	for _, a := range is {
-		d := get(a)
-		terms := slices.Clone(d.Terms)
-		for _, t := range s.add.Terms {
-			t.N *= times
-			if i := slices.IndexFunc(terms, func(o dice.Term) bool {
-				return t.Faces > 0 && o.Faces == t.Faces && o.Minus == t.Minus && o.Keep == 0
-			}); i >= 0 {
-				terms[i].N += t.N
-			} else {
-				terms = append(terms, t)
-			}
+		more := dice.Dice{Terms: slices.Clone(s.add.Terms)}
+		for i := range more.Terms {
+			more.Terms[i].N *= times
 		}
-		d.Terms = terms
-		*d = d.Simple()
+		*get(a) = get(a).With(more)
 	}
 }
 
@@ -288,9 +279,10 @@ func cantripRolls(sp *body.Spell, level int, c Creature, rolls []Roll) []Roll {
 	return rolls
 }
 
-// SpellRolls are a spell's cast by the character, with a slot of the level;
-// a cantrip goes by the character's own.
-func (s *Sheet) SpellRolls(sp *body.Spell, slot int) []Roll {
+// SpellRolls are a spell's cast by the character, with a slot of the level
+// or 0 for none; a cantrip goes by the character's own. spent leaves out
+// what's added to only one roll of a casting, once that's been rolled.
+func (s *Sheet) SpellRolls(sp *body.Spell, slot int, spent bool) []Roll {
 	var c Creature
 	if ca := s.castingOf(sp); ca != nil {
 		c.Attack, c.Spell = &ca.Hit, &s.Mods[ca.Ability]
@@ -305,6 +297,11 @@ func (s *Sheet) SpellRolls(sp *body.Spell, slot int) []Roll {
 		if rolls[i].Does == RollHit && c.Attack != nil {
 			_, _, others := s.tired()
 			rolls[i].Dice, rolls[i].Note = s.d20(*c.Attack, s.edge("attacks"), others), s.notesOn("attacks")
+		}
+	}
+	for _, a := range s.spellScripts(sp, slot, rolls) {
+		if !a.once || !spent {
+			a.apply(sp, rolls)
 		}
 	}
 	return rolls

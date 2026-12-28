@@ -109,6 +109,19 @@ function character.sheet(c)
   end
 end
 
+function character.spell(c, s)
+  if c:chose("Potent Spellcasting") and s.spell_level == 0 and s:on_list("Cleric") then
+    s:add{name = "Potent Spellcasting", damage = math.max(c.wis, 0)}
+  end
+end
+
+--- Cleric/Disciple of Life
+function character.spell(c, s)
+  if s.slot then
+    s:add{name = "Disciple of Life", healing = 2 + s.level}
+  end
+end
+
 --- Cleric/Divine Order
 function character.choices(c)
   c:choose{what = "option", from = {"Protector", "Thaumaturge"}}
@@ -135,6 +148,17 @@ function character.sheet(c)
   c:part("Divine Strike"):dice("Divine Strike", c:by_level{[7] = "1d8", [14] = "2d8"})
 end
 
+--- Cleric/Life Domain
+function character.sheet(c)
+  c:part("Preserve Life"):spend{name = "Preserve Life", from = "Channel Divinity"}
+end
+
+function character.spell(c, s)
+  if s.slot then
+    s:add{name = "Disciple of Life", healing = 2 + s.level}
+  end
+end
+
 --- Cleric/Thaumaturge
 function character.sheet(c)
   c:bonus("cantrips", 1)
@@ -155,6 +179,13 @@ end
 function character.sheet(c)
   if c:chose("Primal Strike") then
     c:part("Primal Strike"):dice("Primal Strike", c:by_level{[7] = "1d8", [15] = "2d8"})
+  end
+end
+
+-- Shillelagh's damage is its weapon's.
+function character.spell(c, s)
+  if c:chose("Potent Spellcasting") and s.spell_level == 0 and s:on_list("Druid") and s.name ~= "Shillelagh" then
+    s:add{name = "Potent Spellcasting", damage = math.max(c.wis, 0)}
   end
 end
 
@@ -348,6 +379,18 @@ function character.sheet(c)
   c:regain{name = "Uncanny Metabolism", what = "Focus Points", on = "initiative"}
 end
 
+--- Option/Agonizing Blast
+-- Taken again, it's for another cantrip.
+function character.choices(c)
+  c:choose{what = "cantrip", from = {"Warlock"}}
+end
+
+function character.spell(c, s)
+  if s.spell_level == 0 and c:chose(s.name) then
+    s:add{damage = math.max(c.cha, 0)}
+  end
+end
+
 --- Option/Pact of the Blade
 function character.sheet(c)
   c:attack{weapons = {"melee"}, pick = true, use = "cha", proficient = true}
@@ -479,6 +522,27 @@ function character.sheet(c)
   c:part("Draconic Resilience"):bonus("hp", c.level)
 end
 
+--- Sorcerer/Elemental Affinity
+local kinds = {"Acid", "Cold", "Fire", "Lightning", "Poison"}
+
+function character.choices(c)
+  c:choose{what = "option", from = kinds}
+end
+
+function character.sheet(c)
+  for _, kind in ipairs(kinds) do
+    if c:chose(kind) then c:grant{resist = {kind:lower()}} end
+  end
+end
+
+function character.spell(c, s)
+  for _, kind in ipairs(kinds) do
+    if c:chose(kind) then
+      s:add{damage = math.max(c.cha, 0), types = {kind}, once = true}
+    end
+  end
+end
+
 --- Sorcerer/Font of Magic
 function character.sheet(c)
   c:part("Converting Spell Slots to Sorcery Points"):regain{name = "Convert Spell Slot", what = "Sorcery Points", amount = "slot level", from = "spell slot"}
@@ -569,10 +633,26 @@ end
 --- Warlock/Mystic Arcanum
 -- Nothing the sheet counts.
 
+--- Warlock/Radiant Soul
+function character.sheet(c)
+  c:grant{resist = {"radiant"}}
+end
+
+function character.spell(c, s)
+  s:add{damage = math.max(c.cha, 0), types = {"radiant", "fire"}, once = true}
+end
+
 --- Wizard/Arcane Recovery
 function character.sheet(c)
   c:use{name = "Arcane Recovery", max = 1, reset = "long rest"}
   c:regain{name = "Arcane Recovery", what = "spell levels", amount = c.level - c.level // 2, level = 5}
+end
+
+--- Wizard/Empowered Evocation
+function character.spell(c, s)
+  if s.school == "evocation" and s:on_list("Wizard") then
+    s:add{damage = math.max(c.int, 0), once = true}
+  end
 end
 
 --- Wizard/Scholar

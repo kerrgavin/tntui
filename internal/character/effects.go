@@ -40,7 +40,7 @@ type Choice struct {
 func (ch *Choice) Label() string {
 	if of := map[string]string{effect.Language: "a language", effect.Tool: "a tool", effect.SkillTool: "a skill or tool",
 		effect.Save: "a saving throw", effect.Score: "an ability to increase", effect.ScoreSave: "an ability to increase",
-		effect.Resistance: "a damage type to resist", effect.Weapon: "which weapon", effect.Training: "a weapon to train with"}[ch.What]; of != "" {
+		effect.Resistance: "a damage type to resist", effect.Weapon: "which weapon", effect.Cantrip: "a cantrip", effect.Training: "a weapon to train with"}[ch.What]; of != "" {
 		return ch.Name + ", " + of
 	}
 	return ch.Name
@@ -142,10 +142,21 @@ func (s *Sheet) offer(x source, c *effect.Choose, picked map[string]bool, classe
 	case effect.Feat:
 		s.moreFeats += n
 	default:
-		ch := s.choice(x, c.What, n, c.From)
+		from := c.From
+		if c.What == effect.Cantrip {
+			if from = s.cantrips(from); len(from) == 0 {
+				s.Notes = append(s.Notes, x.name+" needs a cantrip that deals damage: choose one under Spells")
+				return
+			}
+		}
+		ch := s.choice(x, c.What, n, from)
 		ch.Change = c.Change
+		if c.What == effect.Cantrip && len(from) == 1 && len(ch.Picked) == 0 {
+			ch.Assumed = from[0]
+			picked[from[0]] = true
+		}
 		for _, p := range ch.Picked {
-			picked[p] = c.What == effect.Option
+			picked[p] = c.What == effect.Option || c.What == effect.Cantrip
 			var got effect.Effect
 			give := func(g effect.Grant) { got.Grant = &g }
 			raise := func() { got.Ability = &effect.Ability{Of: []string{p}, Add: max(c.Add, 1), Max: c.Max} }
@@ -180,6 +191,33 @@ func (s *Sheet) offer(x source, c *effect.Choose, picked map[string]bool, classe
 			s.effects = append(s.effects, active{got, x})
 		}
 	}
+}
+
+// cantrips are the names of those the character knows that deal damage and
+// are on a list of one of the classes; any class's if there are none.
+func (s *Sheet) cantrips(classes []string) []string {
+	if s.cat == nil { // trying a script
+		return []string{"Fire Bolt", "Eldritch Blast"}
+	}
+	var out []string
+	for _, sp := range s.C.Spells {
+		r, ok := ref(model.KindSpell, sp.Spell)
+		if !ok {
+			continue
+		}
+		id, ok := s.cat.Resolve(r)
+		if !ok {
+			continue
+		}
+		row := &s.cat.Entity(id).Row
+		on := len(classes) == 0 || slices.ContainsFunc(row.Facet("class"), func(c string) bool {
+			return slices.ContainsFunc(classes, func(x string) bool { return strings.EqualFold(c, x) })
+		})
+		if on && slices.Equal(row.Facet("level"), []string{"0"}) && len(row.Facet("damage")) > 0 && !slices.Contains(out, row.Name) {
+			out = append(out, row.Name)
+		}
+	}
+	return out
 }
 
 // gather collects the scripts of all the character's features, feats,

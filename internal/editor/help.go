@@ -19,6 +19,7 @@ func scriptHelp(h int) string {
 		"                       c:attack{…}   c:spend{…}   c:regain{…}   c:advantage(on, only)",
 		"                       c:note(text)   c:switch(name)   c:part(name):…",
 		"character.attack(c, a) for each attack: a.name   a:is(\"melee\")   a:add{hit=1}",
+		"character.spell(c, s)  for each spell cast: s.name   s:on_list(\"Cleric\")   s:add{damage=1}",
 		"character.actions(c)   c:action{name=…, from=…, run=function() … end}",
 		"character.on.EVENT(c, e)   " + strings.Join(script.Events[:6], ", ") + ",",
 		"                       " + strings.Join(script.Events[6:], ", "),

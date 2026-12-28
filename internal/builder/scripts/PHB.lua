@@ -75,6 +75,13 @@ function character.sheet(c)
   c:use{name = "Channel Divinity", max = c:by_level{[2] = 1, [6] = 2, [18] = 3} or 0, reset = "short rest"}
 end
 
+--- Cleric/Disciple of Life
+function character.spell(c, s)
+  if s.spell_level > 0 then
+    s:add{name = "Disciple of Life", healing = 2 + s.level}
+  end
+end
+
 --- Cleric/Divine Strike
 function character.sheet(c)
   c:dice("Divine Strike", c:by_level{[8] = "1d8", [14] = "2d8"})
@@ -85,6 +92,24 @@ function character.choices(c)
   c:part("Blessings of Knowledge"):choose{what = "language", count = 2}
   c:part("Blessings of Knowledge"):choose{what = "skill", count = 2, from = {"Arcana", "History", "Nature", "Religion"}}
   c:part("Blessings of Knowledge"):choose{what = "expertise", count = 2}
+end
+
+--- Cleric/Life Domain
+function character.sheet(c)
+  c:part("Bonus Proficiency"):grant{armor = {"Heavy armor"}}
+end
+
+function character.spell(c, s)
+  if s.spell_level > 0 then
+    s:add{name = "Disciple of Life", healing = 2 + s.level}
+  end
+end
+
+--- Cleric/Potent Spellcasting
+function character.spell(c, s)
+  if s.spell_level == 0 and s:on_list("Cleric") then
+    s:add{damage = math.max(c.wis, 0)}
+  end
 end
 
 --- Druid/Circle of the Land
@@ -210,6 +235,13 @@ end
 function character.sheet(c)
   if not c.armor and not c.shield then
     c:bonus("speed", c:column("Unarmored Movement"))
+  end
+end
+
+--- Option/Agonizing Blast
+function character.spell(c, s)
+  if s.name == "Eldritch Blast" then
+    s:add{damage = math.max(c.cha, 0)}
   end
 end
 
@@ -370,6 +402,26 @@ function character.sheet(c)
   c:bonus("hp", c.level)
 end
 
+--- Sorcerer/Elemental Affinity
+-- The type of its dragon ancestor.
+local kinds = {"Acid", "Cold", "Fire", "Lightning", "Poison"}
+
+function character.choices(c)
+  c:choose{what = "option", from = kinds}
+end
+
+function character.sheet(c)
+  c:spend{name = "Elemental Affinity", from = "Sorcery Points"}
+end
+
+function character.spell(c, s)
+  for _, kind in ipairs(kinds) do
+    if c:chose(kind) then
+      s:add{damage = math.max(c.cha, 0), types = {kind}, once = true}
+    end
+  end
+end
+
 --- Sorcerer/Flexible Casting
 --- Sorcerer/Font of Magic
 function character.sheet(c)
@@ -451,6 +503,13 @@ end
 function character.sheet(c)
   c:use{name = "Arcane Recovery", max = 1, reset = "long rest"}
   c:regain{name = "Arcane Recovery", what = "spell levels", amount = c.level - c.level // 2, level = 5}
+end
+
+--- Wizard/Empowered Evocation
+function character.spell(c, s)
+  if s.school == "evocation" and s:on_list("Wizard") then
+    s:add{damage = math.max(c.int, 0), once = true}
+  end
 end
 
 --- Wizard/Signature Spells

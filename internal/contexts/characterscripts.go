@@ -176,9 +176,16 @@ func (c *Characters) rollSpell(sp render.SheetSpell, slot int) {
 	if b.Level == 0 {
 		level, levels = 0, nil // it goes by the character's
 	}
-	rolls := func(level int) []character.Roll { return c.sheet.SpellRolls(&b, level) }
+	var r *roller
+	rolls := func(level int) []character.Roll {
+		if slot == 0 && level == b.Level { // without one, unless another level is chosen
+			level = 0
+		}
+		return c.sheet.SpellRolls(&b, level, r != nil && r.spent)
+	}
 	if len(rolls(level)) > 0 {
-		c.roller = spellRoller(&c.env.rolls, b.Name, level, levels, c.tell, rolls)
+		r = spellRoller(&c.env.rolls, b.Name, level, levels, c.tell, rolls)
+		c.roller = r
 	}
 }
 

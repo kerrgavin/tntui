@@ -20,6 +20,7 @@ type Roll struct {
 	Does int    // what it is, besides a number: RollHit and so on
 	More []Part // the rest of a damage roll, of other types
 	Need int    // what a recharge has to roll
+	Once bool   // it has something added that's for one roll of a casting
 }
 
 // Part is some of a damage roll: "1d8", "acid".

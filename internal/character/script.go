@@ -26,6 +26,8 @@ const (
 	hookSheet = "character.sheet"
 	// hookAttack changes one attack, a. It's called for each.
 	hookAttack = "character.attack"
+	// hookSpell changes what a spell rolls, s. It's called when it's cast.
+	hookSpell = "character.spell"
 	// hookActions lists what the player can do, for the tracker, with a
 	// function for each: see happen.go.
 	hookActions = "character.actions"

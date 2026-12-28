@@ -3,6 +3,13 @@
 -- "--- Class/Feature", or Species, Feat, Option, Background or Item. Names and
 -- numbers only: no book text. See docs/scripts.md.
 
+--- Cleric/Potent Spellcasting
+function character.spell(c, s)
+  if s.spell_level == 0 and s:on_list("Cleric") then
+    s:add{damage = math.max(c.wis, 0)}
+  end
+end
+
 --- Paladin/Channel Divinity
 function character.sheet(c)
   c:use{name = "Channel Divinity", max = 1, reset = "short rest"}

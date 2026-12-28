@@ -3,6 +3,20 @@
 -- "--- Class/Feature", or Species, Feat, Option, Background or Item. Names and
 -- numbers only: no book text. See docs/scripts.md.
 
+--- Artificer/Alchemical Savant
+-- One roll, of damage or of healing: no spell has both.
+function character.spell(c, s)
+  local n = math.max(c.int, 1)
+  s:add{damage = n, healing = n, types = {"acid", "fire", "poison"}, once = true}
+end
+
+--- Artificer/Arcane Firearm
+function character.spell(c, s)
+  if s:on_list("Artificer") then
+    s:add{dice = "1d8", once = true}
+  end
+end
+
 --- Artificer/Battle Ready
 function character.sheet(c)
   c:grant{weapons = {"Martial weapons"}}

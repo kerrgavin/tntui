@@ -15,7 +15,7 @@ var Events = []string{"damage", "zero_hp", "heal", "short_rest", "long_rest", "d
 
 // Hooks are the functions a script can define.
 var Hooks = func() []string {
-	out := []string{"character.choices", "character.scores", "character.sheet", "character.attack", "character.actions"}
+	out := []string{"character.choices", "character.scores", "character.sheet", "character.attack", "character.spell", "character.actions"}
 	for _, e := range Events {
 		out = append(out, "character.on."+e)
 	}

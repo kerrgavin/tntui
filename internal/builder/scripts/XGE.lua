@@ -7,6 +7,13 @@
 --- Barbarian/Storm Soul
 -- Nothing the sheet counts.
 
+--- Cleric/Potent Spellcasting
+function character.spell(c, s)
+  if s.spell_level == 0 and s:on_list("Cleric") then
+    s:add{damage = math.max(c.wis, 0)}
+  end
+end
+
 --- Fighter/Ever-Ready Shot
 function character.sheet(c)
   c:regain{name = "Ever-Ready Shot", what = "Arcane Shot", amount = 1, upto = true, on = "initiative"}
@@ -90,6 +97,15 @@ function character.sheet(c)
   if c:switch("Hexblade's Curse") then
     c:attack{damage = c.pb}
   end
+end
+
+--- Warlock/Radiant Soul
+function character.sheet(c)
+  c:grant{resist = {"radiant"}}
+end
+
+function character.spell(c, s)
+  s:add{damage = math.max(c.cha, 0), types = {"radiant", "fire"}, once = true}
 end
 
 --- Warlock/The Hexblade

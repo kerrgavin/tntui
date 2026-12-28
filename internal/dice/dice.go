@@ -139,6 +139,21 @@ func (d Dice) Plus(n int) Dice {
 	return d
 }
 
+// With adds more dice: 2d6 and 1d6 are 3d6.
+func (d Dice) With(more Dice) Dice {
+	d.Terms = slices.Clone(d.Terms)
+	for _, t := range more.Terms {
+		if i := slices.IndexFunc(d.Terms, func(o Term) bool {
+			return t.Faces > 0 && o.Faces == t.Faces && o.Minus == t.Minus && o.Keep == 0 && t.Keep == 0
+		}); i >= 0 {
+			d.Terms[i].N += t.N
+		} else {
+			d.Terms = append(d.Terms, t)
+		}
+	}
+	return d.Simple()
+}
+
 // Simple is the same with its plain numbers added up.
 func (d Dice) Simple() Dice {
 	out, sum := Dice{Edge: d.Edge}, 0
