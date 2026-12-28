@@ -115,6 +115,18 @@ function character.sheet(c)
 end
 ```
 
+**Instead of another.** `c:replace("Divine Strike")`, or a list, turns off the scripts of other features of the same class, for one
+that stands in for them. After `c:choose`, `c:chose` says what was picked:
+
+```lua
+function character.choices(c)
+  c:choose{what = "option", from = {"New Way", "Old Way"}}
+  if c:chose("New Way") then
+    c:replace("Old Trick")
+  end
+end
+```
+
 ## Scores
 
 In `character.scores`: `c:raise("str", 2)` or `c:raise({"str", "con"}, 1, 22)` adds to scores, up to 20 or the last number.
@@ -164,13 +176,14 @@ For more than that, `character.attack(c, a)` runs for each attack: `a.name`, `a.
 
 **Spells.** `character.spell(c, s)` runs when a spell is cast, before its dice are rolled. `s` has `name`, `level` (cast at),
 `spell_level` (0 for a cantrip), `school` (`"evocation"`), `slot` (whether it took one) and `heals`. `s:on_list("Cleric")` is
-whether it's on a class's list, and `s:deals("fire")`, or a list of types, whether it does such damage. `s:add{…}` takes:
+whether it's on a class's list, `s:given_by("War Domain")` whether that subclass, feat, species or option gives it, and `s:deals("fire")`, or a list of types, whether it does such damage. `s:add{…}` takes:
 
 | Field | |
 | --- | --- |
 | `damage`, `healing` | A number to add to each roll of it |
 | `dice`, `type` | Dice to add to the damage; `type` if they're of another type than the rest |
 | `types` | Only for damage of these types |
+| `highest` | `true` for healing dice to count as their highest, without rolling |
 | `once` | `true` for one roll of each casting: the box adds it until it's been rolled |
 | `name` | What to call it, if not the entry's name. Two features with the same one count once |
 

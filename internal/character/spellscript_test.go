@@ -31,6 +31,11 @@ func TestSpellScripts(t *testing.T) {
 		{`if s:deals("cold") then s:add{damage = 9} end if s:deals({"cold", "radiant"}) then s:add{dice = "1d6"} end`, twin, 2, "Twin damage: 3d6 fire + 2d6 radiant (+1d6 Alert)", ""},
 		{`s:add{dice = "1d8", type = "Cold"}`, zap, 0, "Zap damage: 1d10 fire + 1d8 cold (+1d8 Alert)", ""},
 		{`if s.heals and s.slot then s:add{healing = 2 + s.level, damage = 50} end`, mend, 3, "Mend: 2d8+5 healing (+5 Alert)", ""},
+		{`s:add{highest = true}`, mend, 1, "Mend: 16 healing (highest dice Alert)", ""},
+		{`s:add{healing = 3} s:add{highest = true}`, mend, 1, "Mend: 19 healing (+3 Alert; highest dice Alert)", ""},
+		{`s:add{highest = true}`, zap, 0, "Zap damage: 1d10 fire", ""},
+		{`s:add{dice = "1d8", type = "fire"}`, zap, 0, "Zap damage: 1d10+1d8 fire (+1d8 Alert)", ""},
+		{`s:add{dice = "1d6", type = "radiant"}`, twin, 2, "Twin damage: 2d6 fire + 3d6 radiant (+1d6 Alert)", ""},
 		{`s:add{damage = 0}`, zap, 0, "Zap damage: 1d10 fire", ""},
 	} {
 		s := withScript(t, "function character.spell(c, s) "+x.script+" end", nil)
@@ -90,5 +95,44 @@ func TestChooseCantrip(t *testing.T) {
 	}
 	if s = know("Fire Bolt", "Ray of Frost"); len(s.Choices) != 1 || s.Choices[0].Assumed != "" || len(s.Choices[0].From) != 2 {
 		t.Errorf("%+v", s.Choices)
+	}
+}
+
+// One feature can stand in for another of its class.
+func TestReplace(t *testing.T) {
+	src := func(what string) string {
+		return `function character.choices(c) c:choose{what = "option", from = {"New", "Old"}}
+			if c:chose("New") then c:replace(` + what + `) end end`
+	}
+	// The feat's group is Feat, so it can only stand in for feats: itself.
+	gone := func(what, pick string) bool {
+		s := withScript(t, src(what)+` function character.sheet(c) c:bonus("ac", 5) end`, func(c *Character) {
+			if pick != "" {
+				c.Choices = map[string][]string{"Feat/Alert": {pick}}
+			}
+		})
+		return s.AC == withScript(t, "", nil).AC
+	}
+	for _, x := range []struct {
+		what, pick string
+		gone       bool
+	}{{`"alert"`, "New", true}, {`{"Other", "Alert"}`, "New", true}, {`"Alert"`, "Old", false}, {`"Alert"`, "", false}, {`"Other"`, "New", false}} {
+		if got := gone(x.what, x.pick); got != x.gone {
+			t.Errorf("%+v: %v", x, got)
+		}
+	}
+}
+
+func TestGivenBy(t *testing.T) {
+	src := `function character.sheet(c) c:grant{spells = {"Fire Bolt|XPHB"}} end
+		function character.spell(c, s) if s:given_by("alert") then s:add{damage = 1} end end`
+	s := withScript(t, src, nil)
+	fire := *zap
+	fire.Name = "Fire Bolt"
+	if got := rollText(s.SpellRolls(&fire, 0, false)[1]); !strings.Contains(got, "1d10+1 fire") {
+		t.Error(got)
+	}
+	if got := rollText(s.SpellRolls(zap, 0, false)[1]); !strings.Contains(got, "1d10 fire") {
+		t.Error(got)
 	}
 }

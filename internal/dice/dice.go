@@ -174,6 +174,23 @@ func (d Dice) Simple() Dice {
 	return out.Plus(sum)
 }
 
+// Highest is the most it can come to, as a plain number.
+func (d Dice) Highest() Dice {
+	d.Terms = slices.Clone(d.Terms)
+	for i, t := range d.Terms {
+		n := t.N
+		if t.Keep != 0 {
+			n = min(n, max(t.Keep, -t.Keep))
+		}
+		if t.Faces > 0 && t.Minus {
+			d.Terms[i] = Term{N: n, Minus: true} // each a 1
+		} else if t.Faces > 0 {
+			d.Terms[i] = Term{N: n * t.Faces}
+		}
+	}
+	return d.Simple()
+}
+
 // Double has twice the dice, for a critical hit.
 func (d Dice) Double() Dice {
 	d.Terms = slices.Clone(d.Terms)

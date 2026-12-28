@@ -30,6 +30,27 @@ function character.sheet(c)
   c:part("Tool Proficiency"):grant{tools = {"Smith's Tools"}}
 end
 
+--- Cleric/Blessed Strikes
+-- Stands in for what the domain has at this level, if the player takes it.
+function character.choices(c)
+  c:choose{what = "option", from = {"Blessed Strikes", "The domain's own"}}
+  if c:chose("Blessed Strikes") then
+    c:replace{"Divine Strike", "Potent Spellcasting"}
+  end
+end
+
+function character.sheet(c)
+  if c:chose("Blessed Strikes") then
+    c:dice("Blessed Strikes", "1d8")
+  end
+end
+
+function character.spell(c, s)
+  if c:chose("Blessed Strikes") and s.spell_level == 0 then
+    s:add{dice = "1d8", type = "radiant", once = true}
+  end
+end
+
 --- Cleric/Potent Spellcasting
 function character.spell(c, s)
   if s.spell_level == 0 and s:on_list("Cleric") then

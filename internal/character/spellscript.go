@@ -20,6 +20,7 @@ type spellAdd struct {
 	types           []string  // the damage it's for; any if there are none
 	kind            string    // of the dice: "" for the damage's own
 	once            bool      // for one roll of each casting
+	highest         bool      // healing dice count as their highest
 }
 
 // spellScripts asks the scripts about a spell that's cast.
@@ -47,7 +48,7 @@ func (s *Sheet) spellScripts(sp *body.Spell, slot int, rolls []Roll) []spellAdd 
 		}
 		var adds []spellAdd
 		h := &hooking{s: s, sc: sc, hook: hookSpell}
-		o := spellObject(sp, slot, rolls, func(a spellAdd) {
+		o := s.spellObject(sp, slot, rolls, func(a spellAdd) {
 			name := a.name
 			if a.source = sc.source; name != "" {
 				a.name = name
@@ -69,7 +70,7 @@ func (s *Sheet) spellScripts(sp *body.Spell, slot int, rolls []Roll) []spellAdd 
 }
 
 // spellObject is s, the spell, for scripts.
-func spellObject(sp *body.Spell, slot int, rolls []Roll, add func(spellAdd)) *script.Object {
+func (s *Sheet) spellObject(sp *body.Spell, slot int, rolls []Roll, add func(spellAdd)) *script.Object {
 	return &script.Object{Name: "s",
 		Get: func(field string) (any, error) {
 			switch field {
@@ -94,6 +95,14 @@ func spellObject(sp *body.Spell, slot int, rolls []Roll, add func(spellAdd)) *sc
 				name, err := textArg(args, 0, "a class")
 				return slices.ContainsFunc(sp.Classes, func(c body.SpellClass) bool { return strings.EqualFold(c.Name, name) }), err
 			},
+			// s:given_by("War Domain"): whether that subclass, feat, species
+			// or option gives the character the spell.
+			"given_by": func(args []any) (any, error) {
+				from, err := textArg(args, 0, "what gives it")
+				return slices.ContainsFunc(s.Grants, func(g Grant) bool {
+					return strings.EqualFold(g.From, from) && strings.EqualFold(g.Ref.Name, sp.Name)
+				}), err
+			},
 			// s:deals("fire") or s:deals({"fire", "cold"}).
 			"deals": func(args []any) (any, error) {
 				types, err := textsArg(args, 0, "the types of damage")
@@ -108,7 +117,7 @@ func spellObject(sp *body.Spell, slot int, rolls []Roll, add func(spellAdd)) *sc
 					return nil, err
 				}
 				a := spellAdd{damage: f.number("damage"), healing: f.number("healing"), types: f.texts("types"),
-					kind: strings.ToLower(f.text("type")), once: f.yes("once")}
+					kind: strings.ToLower(f.text("type")), once: f.yes("once"), highest: f.yes("highest")}
 				a.name = f.text("name")
 				roll := f.roll("dice")
 				if err := f.done(); err != nil {
@@ -149,9 +158,17 @@ func (a spellAdd) apply(sp *body.Spell, rolls []Roll) {
 		x := &rolls[i]
 		switch {
 		case x.Type == healing:
+			var what []string
+			if a.highest && x.Dice.Rolls() {
+				x.Dice = x.Dice.Highest()
+				what = append(what, "highest dice")
+			}
 			if a.healing != 0 {
 				x.Dice = x.Dice.Plus(a.healing).Simple()
-				x.adds(fmt.Sprintf("%+d", a.healing), a)
+				what = append(what, fmt.Sprintf("%+d", a.healing))
+			}
+			if len(what) > 0 {
+				x.adds(strings.Join(what, " "), a)
 			}
 		case strings.HasSuffix(x.Name, " damage"):
 			part := slices.IndexFunc(typesOf(*x), func(kind string) bool {
@@ -172,8 +189,12 @@ func (a spellAdd) apply(sp *body.Spell, rolls []Roll) {
 				what = append(what, fmt.Sprintf("%+d", a.damage))
 			}
 			if len(a.dice.Terms) > 0 {
-				if a.kind == "" {
+				if same := slices.Index(typesOf(*x), a.kind); a.kind == "" {
 					*to = to.With(a.dice)
+				} else if same == 0 {
+					x.Dice = x.Dice.With(a.dice)
+				} else if same > 0 {
+					x.More[same-1].Dice = x.More[same-1].Dice.With(a.dice)
 				} else {
 					x.More = append(x.More, Part{a.dice, a.kind})
 				}

@@ -102,7 +102,7 @@ func (s *Sheet) takeScript(x source, seen map[string]bool, classes []loadedClass
 	h := &hooking{s: s, sc: sc, hook: hookChoices, classes: classes}
 	if h.call(h.object(x)) != nil { // it did all or nothing
 		s.Choices, s.MoreSkills, s.MoreExpertise, s.moreFeats = was.Choices, was.MoreSkills, was.MoreExpertise, was.moreFeats
-		s.effects, s.masteries = was.effects, was.masteries
+		s.effects, s.masteries, s.replaced = was.effects, was.masteries, was.replaced
 	}
 }
 
@@ -321,6 +321,15 @@ func (h *hooking) object(x source) *script.Object {
 	add := func(name string, f script.Func) { o.Methods[name] = f }
 	if h.hook == hookChoices {
 		add("choose", func(args []any) (any, error) { return nil, h.choose(x, args) })
+		// c:replace("Divine Strike"): the script of that feature of the
+		// class, or of each in a list, does nothing.
+		add("replace", func(args []any) (any, error) {
+			names, err := textsArg(args, 0, "the features")
+			for _, n := range names {
+				s.replaced = append(s.replaced, strings.ToLower(source{group: x.group, name: n}.id()))
+			}
+			return nil, err
+		})
 		return o
 	}
 	if h.playing() {

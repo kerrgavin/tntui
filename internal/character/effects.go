@@ -278,6 +278,7 @@ func (s *Sheet) gather(classes []loadedClass) {
 			}
 		}
 	}
+	s.scripts = slices.DeleteFunc(s.scripts, func(sc *scripted) bool { return slices.Contains(s.replaced, strings.ToLower(sc.id())) })
 }
 
 // scores works out the ability scores, with what raises them.

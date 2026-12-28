@@ -75,10 +75,11 @@ type Sheet struct {
 
 	effects     []active
 	scripts     []*scripted
-	taken       int     // how many entries' scripts it has
-	events      []Event // since it was worked out
-	quiet       bool    // leaves them out
-	tryErr      error   // the first script that failed
+	replaced    []string // the ids of features that others stand in for
+	taken       int      // how many entries' scripts it has
+	events      []Event  // since it was worked out
+	quiet       bool     // leaves them out
+	tryErr      error    // the first script that failed
 	engine      *engine
 	moreFeats   int      // that its species lets it take
 	old         []string // packs of books from before there were effects

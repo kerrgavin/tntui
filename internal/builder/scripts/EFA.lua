@@ -30,3 +30,15 @@ function character.sheet(c)
   c:part("Tool Proficiency"):grant{tools = {"Smith's Tools"}}
   c:part("Restoring or Replacing the Defender"):spend{name = "Restoring or Replacing the Defender", from = "spell slot"}
 end
+
+--- Artificer/Guided Precision
+-- One damage roll. Hits on what Faerie Fire lights up are the player's to add.
+function character.sheet(c)
+  c:note(math.max(c.int, 0) .. " more damage once a turn when hitting a target of Faerie Fire. Esc at a save to keep Faerie Fire up: damage doesn't end it")
+end
+
+function character.spell(c, s)
+  if s:given_by("Cartographer") then
+    s:add{damage = math.max(c.int, 0), once = true}
+  end
+end

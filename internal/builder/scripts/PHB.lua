@@ -112,6 +112,11 @@ function character.spell(c, s)
   end
 end
 
+--- Cleric/Supreme Healing
+function character.spell(c, s)
+  s:add{highest = true}
+end
+
 --- Druid/Circle of the Land
 function character.sheet(c)
   c:part("Natural Recovery"):use{name = "Natural Recovery", max = 1, reset = "long rest"}

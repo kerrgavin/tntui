@@ -159,6 +159,11 @@ function character.spell(c, s)
   end
 end
 
+--- Cleric/Supreme Healing
+function character.spell(c, s)
+  s:add{highest = true}
+end
+
 --- Cleric/Thaumaturge
 function character.sheet(c)
   c:bonus("cantrips", 1)
