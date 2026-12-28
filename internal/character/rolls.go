@@ -61,7 +61,7 @@ func (s *Sheet) tired() (add, checks, others int) {
 func (s *Sheet) notesOn(names ...string) string {
 	var out []string
 	for _, x := range s.Edges {
-		if x.Only == "" {
+		if x.always(names) {
 			continue
 		}
 		for _, on := range x.On {

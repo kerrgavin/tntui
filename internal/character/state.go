@@ -17,6 +17,12 @@ type Edge struct {
 	From string
 }
 
+// always reports whether it counts on every roll known by names. What's
+// only for concentration does on a roll for that.
+func (x Edge) always(names []string) bool {
+	return x.Only == "" || slices.Contains(names, "concentration") && strings.Contains(strings.ToLower(x.Only), "concentrat")
+}
+
 // edges lists the advantage the effects give.
 func (s *Sheet) edges() {
 	for _, e := range s.effects {
@@ -43,7 +49,7 @@ func (s *Sheet) edge(names ...string) int {
 // sides is whether it has each: 1 or 0.
 func (s *Sheet) sides(names ...string) (up, down int) {
 	for _, x := range s.Edges {
-		if x.Only == "" && slices.ContainsFunc(x.On, func(o string) bool {
+		if x.always(names) && slices.ContainsFunc(x.On, func(o string) bool {
 			return slices.ContainsFunc(names, func(n string) bool { return strings.EqualFold(n, o) })
 		}) {
 			if x.Dis {

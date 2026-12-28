@@ -70,9 +70,14 @@ turns one into Sorcery Points, and `Use it again −slot, level 3+` pays to use 
 - **At 0 hit points** the death save comes first in the list, and rolling it marks it in the tracker.
 - **Conditions** (`c`) give the advantage or disadvantage their rules say, 2014's or 2024's, named under the list: `disadvantage:
   Poisoned`. A save that fails by itself, such as Dexterity while Stunned, says so in place of dice. A companion's count for its rolls.
+- **At 0 hit points** the character counts as Unconscious, without setting it.
 - What depends on something is only named, for you to judge and press `Tab`: `Frightened: disadvantage while the source of fear is in
   sight`.
 - The sheet's own numbers stay as they are without conditions and exhaustion.
+
+**Concentration.** Damage taken while concentrating on a spell asks for the Constitution save, with its DC worked out: `Enter` rolls it,
+with advantage from a feature such as War Caster. A total that misses ends the spell; `Esc` keeps it, if there's nothing to save
+against. Dropping to 0 hit points, or a condition such as Stunned, ends it without asking.
 
 **Anything that asks for a roll** (a short rest, a wand at dawn, Second Wind, hit points for a level) takes the total you rolled.
 `Enter` alone rolls it. Damage and healing take dice too: `-`, then `2d6+3`.

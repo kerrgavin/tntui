@@ -3,6 +3,7 @@ package contexts
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -145,4 +146,74 @@ func TestCast(t *testing.T) {
 	screenHas(t, screen(a), "no level 1 slot left for it")
 	typeKeys(a, "i", "1", "4", "enter")
 	screenHas(t, screen(a), "initiative 14")
+}
+
+func TestConcentration(t *testing.T) {
+	a, c := playedChar(t, func(c *character.Character) {
+		c.Classes = []character.Class{{Class: "Wizard|XPHB", Level: 5}}
+		c.Play.Concentrating = "Blur"
+	})
+	spell := func() string { return onlyChar(t, c).Play.Concentrating }
+	typeKeys(a, "-", "3", "enter")
+	screenHas(t, screen(a), "Keep up Blur: Constitution save, DC 10", "enter rolls 1d20")
+	typeKeys(a, "12", "enter")
+	screenHas(t, screen(a), "still concentrating on Blur")
+	typeKeys(a, "-", "1", "enter", "esc") // nothing to save against
+	if spell() != "Blur" || c.prompt != nil {
+		t.Errorf("%q", spell())
+	}
+	theDice(t, 1)
+	typeKeys(a, "-", "1", "enter", "enter")
+	screenHas(t, screen(a), "Blur ends")
+	if spell() != "" {
+		t.Errorf("%q", spell())
+	}
+	typeKeys(a, "-", "1", "enter")
+	if c.prompt != nil {
+		t.Error("asks without a spell")
+	}
+	again := func(p character.Play) {
+		c.entry.C.Play = p
+		c.save()
+	}
+	again(character.Play{Concentrating: "Blur"})
+	typeKeys(a, "-", "999", "enter")
+	screenHas(t, screen(a), "Blur ends: 0 hit points")
+	if c.prompt != nil || spell() != "" {
+		t.Errorf("%+v", c.prompt)
+	}
+	again(character.Play{Concentrating: "Blur"})
+	typeKeys(a, "c")
+	for i, n := range c.picker.names {
+		if n == "Stunned" {
+			for range i {
+				typeKeys(a, "j")
+			}
+		}
+	}
+	typeKeys(a, "enter")
+	if spell() != "Blur" {
+		t.Error("ended with the list still open")
+	}
+	typeKeys(a, "esc")
+	screenHas(t, screen(a), "Blur ends: Stunned")
+}
+
+// A script that keeps the character up comes before concentration.
+func TestConcentrationAfterScripts(t *testing.T) {
+	a, c := playedChar(t, func(c *character.Character) {
+		c.Species = "Orc|XPHB" // Relentless Endurance
+		c.Classes = []character.Class{{Class: "Wizard|XPHB", Level: 5}}
+		c.Play.Concentrating = "Blur"
+	})
+	hp := c.sheet.HP()
+	typeKeys(a, "-", strconv.Itoa(hp), "enter")
+	if c.prompt == nil || !strings.Contains(screen(a), "Relentless") {
+		t.Fatal(screen(a))
+	}
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Keep up Blur: Constitution save, DC")
+	if c.sheet.HP() != 1 {
+		t.Errorf("%d hit points", c.sheet.HP())
+	}
 }

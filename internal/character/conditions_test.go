@@ -117,3 +117,49 @@ func TestScriptSaveFails(t *testing.T) {
 		t.Errorf("%+v, %v", r, err)
 	}
 }
+
+func TestConcentration(t *testing.T) {
+	const caster = `function character.sheet(c) c:advantage("con saves", "to maintain Concentration") end`
+	for _, x := range []struct {
+		rules         string
+		damage, want  int
+		script, noted string
+		edge          int
+	}{
+		{"2024", 5, 10, caster, "", 1},
+		{"2024", 27, 13, "", "", 0},
+		{"2024", 90, 30, "", "", 0},
+		{"2014", 90, 45, "", "", 0},
+	} {
+		s := withScript(t, x.script, func(c *Character) { c.Rules = x.rules })
+		if save, dc := s.ConcentrationSave(x.damage); dc != x.want || save.Dice.Edge != x.edge || save.Note != x.noted {
+			t.Errorf("%s, %d: DC %d, %+v", x.rules, x.damage, dc, save)
+		}
+		for _, r := range s.Rolls() { // on any other, it's only noted
+			if r.Name == "Constitution save" && (r.Dice.Edge != 0 || (x.script != "") != strings.Contains(r.Note, "Concentration")) {
+				t.Errorf("%+v", r)
+			}
+		}
+	}
+	for _, x := range []struct {
+		condition string
+		damage    int
+		want      string
+	}{{"", 0, ""}, {"Prone", 0, ""}, {"Stunned", 0, "Stunned"}, {"incapacitated", 0, "incapacitated"}, {"", 999, "0 hit points"}} {
+		s := withScript(t, "", func(c *Character) {
+			c.Classes = []Class{{Class: "Wizard|XPHB", Level: 3}}
+			c.Play.Damage = x.damage
+			if x.condition != "" {
+				c.Play.Conditions = []string{x.condition}
+			}
+		})
+		if got := s.CantConcentrate(); got != x.want {
+			t.Errorf("%+v: %q", x, got)
+		}
+		if x.damage > 0 {
+			if got := s.saveRoll(Dex); got.Fails != "Unconscious" {
+				t.Errorf("at 0: %+v", got)
+			}
+		}
+	}
+}

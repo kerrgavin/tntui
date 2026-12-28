@@ -112,6 +112,39 @@ func edgeOf(edges ...int) int {
 	return up - down
 }
 
+// conditions are the character's, with being unconscious at 0 hit points.
+func (s *Sheet) conditions() []string {
+	list := s.C.Play.Conditions
+	if s.MaxHP > 0 && s.HP() == 0 && !slices.ContainsFunc(list, func(r string) bool { return strings.EqualFold(RefName(r), "Unconscious") }) {
+		return append(slices.Clone(list), "Unconscious")
+	}
+	return list
+}
+
+// CantConcentrate is what keeps the character from concentrating; "" if
+// nothing does.
+func (s *Sheet) CantConcentrate() string {
+	if s.MaxHP > 0 && s.HP() == 0 {
+		return "0 hit points"
+	}
+	for _, r := range s.C.Play.Conditions {
+		name := RefName(r)
+		if key := strings.ToLower(name); key == "incapacitated" || slices.Contains(conditionHas[key], "incapacitated") {
+			return name
+		}
+	}
+	return ""
+}
+
+// ConcentrationSave is the saving throw to keep a spell up after taking
+// damage, and its DC.
+func (s *Sheet) ConcentrationSave(damage int) (save Roll, dc int) {
+	if dc = max(10, damage/2); s.Edition == model.EditionOne {
+		dc = min(dc, 30)
+	}
+	return s.d20(Roll{Kind: "Saves", Name: "Constitution save"}, s.Saves[Con].Bonus, "saves", "con saves", "concentration"), dc
+}
+
 // d20 fills in a roll of the character's, known by names: its bonus, and
 // what advantage, exhaustion and conditions do to it.
 func (s *Sheet) d20(x Roll, bonus int, names ...string) Roll {
@@ -120,7 +153,7 @@ func (s *Sheet) d20(x Roll, bonus int, names ...string) Roll {
 		checks = others
 	}
 	up, down := s.sides(names...)
-	h := hindered(s.C.Play.Conditions, s.Edition, names...)
+	h := hindered(s.conditions(), s.Edition, names...)
 	x.Dice = dice.Dice{Terms: []dice.Term{{N: 1, Faces: 20}}}.Plus(bonus).Plus(add)
 	x.Dice.Edge = edgeOf(up, -down, checks, len(h.up), -len(h.down))
 	x.Fails = strings.Join(h.fails, ", ")

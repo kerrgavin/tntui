@@ -48,6 +48,10 @@ type Characters struct {
 	queue  []*character.Moment // scripts to run: see characterscripts.go
 	agreed bool                // to what the first of them spends
 	told   []string            // to show
+	// hurt is the damage taken while concentrating, each to be saved
+	// against, and changed that something may have ended it.
+	hurt    []int
+	changed bool
 }
 
 // CharacterKeys are the characters context's own bindings.
@@ -132,7 +136,7 @@ func (c *Characters) choose(e *character.Entry) {
 	if e != c.entry {
 		c.pager.Top()
 		c.play.Cursor = 0
-		c.queue, c.agreed = nil, false
+		c.queue, c.agreed, c.hurt, c.changed = nil, false, nil, false
 	}
 	c.entry, c.list.Cursor = e, i
 	c.recompute()
@@ -162,6 +166,7 @@ func (c *Characters) save() tea.Cmd {
 	err := c.store.Save(c.entry, c.env.Catalog)
 	c.choose(c.entry)
 	c.notice(events)
+	c.changed = true
 	if err != nil {
 		return tui.Status(c.entry.Title() + ": " + err.Error())
 	}

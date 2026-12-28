@@ -1,6 +1,7 @@
 package contexts
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -25,6 +26,9 @@ func (c *Characters) notice(events []character.Event) {
 	}
 	for _, e := range events {
 		c.queue = append(c.queue, c.sheet.Moments(e)...)
+		if n, ok := e.Data["amount"].(int); ok && e.Name == character.OnDamage && c.sheet.C.Play.Concentrating != "" {
+			c.hurt = append(c.hurt, n)
+		}
 	}
 }
 
@@ -66,11 +70,66 @@ func (c *Characters) runQueue() tea.Cmd {
 			}
 		}
 	}
+	if cmd := c.concentration(); cmd != nil {
+		cmds = append(cmds, cmd)
+	}
 	if len(c.told) > 0 {
 		cmds = append(cmds, tui.Status(strings.Join(c.told, " · ")))
 		c.told = nil
 	}
 	return tea.Batch(cmds...)
+}
+
+// concentration ends the spell that's kept up if it can't be any more, or
+// asks for the save that damage calls for. The scripts come first, as one
+// can keep the character from dropping.
+func (c *Characters) concentration() tea.Cmd {
+	if !c.changed && len(c.hurt) == 0 || len(c.queue) > 0 || c.prompt != nil || c.picker != nil || c.roller != nil || c.build != nil || c.sheet == nil {
+		return nil
+	}
+	c.changed = false
+	spell := c.sheet.C.Play.Concentrating
+	end := func(why string) tea.Cmd {
+		c.hurt = nil
+		c.entry.C.Play.Concentrating = ""
+		c.tell(spell + " ends: " + why)
+		return c.save()
+	}
+	if spell == "" {
+		c.hurt = nil
+		return nil
+	}
+	if why := c.sheet.CantConcentrate(); why != "" {
+		return end(why)
+	}
+	if len(c.hurt) == 0 {
+		return nil
+	}
+	save, dc := c.sheet.ConcentrationSave(c.hurt[0])
+	next := func() {
+		if len(c.hurt) > 0 {
+			c.hurt = c.hurt[1:]
+		}
+	}
+	d := save.Dice.String()
+	c.prompt = &linePrompt{title: fmt.Sprintf("Keep up %s: Constitution save, DC %d", spell, dc), help: rollHelp(d, joinHelp(save.Note, "esc keeps it")),
+		number: true, dice: d, closed: next, then: func(s string) tea.Cmd {
+			n, err := strconv.Atoi(s)
+			if err != nil {
+				return tui.Status("not a number: " + s)
+			}
+			next()
+			if n < dc {
+				return end(fmt.Sprintf("%d misses DC %d", n, dc))
+			}
+			c.tell("still concentrating on " + spell)
+			return nil
+		}}
+	return nil
+}
+
+func joinHelp(parts ...string) string {
+	return strings.Join(slices.DeleteFunc(parts, func(s string) bool { return s == "" }), " · ")
 }
 
 // askFor puts a script's question to the player. Closing it without an
