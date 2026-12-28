@@ -22,6 +22,7 @@ In a screen such as monsters:
 
 | Key | Action |
 | --- | --- |
+| `:roll 2d6+3` | Roll dice: also `1d20+5 adv`, `4d6kh3`; `:roll` alone rolls the same again |
 | `:` | Command bar: type a context or command and press `Enter`. `Tab` completes; repeated `Tab` cycles the matches. `Esc` cancels. |
 | `Tab` / `Shift-Tab`, `1`–`9` | Move focus between panes |
 | `z` | Full screen: the focused pane alone, through followed links and back. `z` again shows every pane |

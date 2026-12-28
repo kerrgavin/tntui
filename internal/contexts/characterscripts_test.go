@@ -51,12 +51,14 @@ func TestRelentlessRage(t *testing.T) {
 		t.Fatalf("prompt %+v, HP %d", c.prompt, c.sheet.HP())
 	}
 	typeKeys(a, "+", "3", "0", "enter", "-", "3", "0", "enter")
-	screenHas(t, screen(a), "Relentless Rage: Constitution save, DC 10: made it?")
+	screenHas(t, screen(a), "Relentless Rage: Constitution save, DC 10", "enter rolls 1d20+6")
+	theDice(t, 4, 8)
 	typeKeys(a, "enter")
+	screenHas(t, screen(a), "1d20+6: 10 = 4 + 6")
 	screenHas(t, screen(a), "Relentless Rage: hit points 0 → 22")
 	typeKeys(a, "-", "2", "2", "enter")
 	screenHas(t, screen(a), "DC 15")
-	typeKeys(a, "esc") // failed
+	typeKeys(a, "enter") // 14: failed
 	if c.prompt != nil || c.sheet.HP() != 0 || onlyChar(t, c).Play.Remembered == nil {
 		t.Errorf("prompt %+v, HP %d", c.prompt, c.sheet.HP())
 	}
@@ -135,6 +137,6 @@ func TestCast(t *testing.T) {
 	c.prompt.text = "1"
 	typeKeys(a, "enter")
 	screenHas(t, screen(a), "no level 1 slot left for it")
-	typeKeys(a, "i")
-	screenHas(t, screen(a), "initiative: 1d20 +2")
+	typeKeys(a, "i", "1", "4", "enter")
+	screenHas(t, screen(a), "initiative 14")
 }

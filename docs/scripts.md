@@ -215,7 +215,7 @@ In actions and events `c` also has `hp`, `max_hp`, `temp_hp`, `ac`, `exhaustion`
 | | |
 | --- | --- |
 | Look | `c:left(use)`, `c:slots(level)`, `c:is_on(switch)`, `c:has_condition(name)` |
-| Ask | `c:roll("2d6 + 3", why)`, `c:ask_number(text, most)`, `c:confirm(text)`, `c:pick(text, {…})` |
+| Ask | `c:roll("2d6 + 3", why)`, `c:save("con", dc, why)` (whether the save was made), `c:ask_number(text, most)`, `c:confirm(text)`, `c:pick(text, {…})` |
 | Spend | `c:spend(use, n)`, `c:spend_slot(level)`, `c:spend_hit_die()` |
 | Give back | `c:regain(use, n)`, `c:regain_slot(level)` |
 | Hit points | `c:heal(n)`, `c:hurt(n)`, `c:set_hp(n)`, `c:give_temp_hp(n)` |
@@ -223,7 +223,7 @@ In actions and events `c` also has `hp`, `max_hp`, `temp_hp`, `ac`, `exhaustion`
 | Remember | `c:remember("times", 2)`, read as `c.state.times`; `nil` forgets it |
 | Say | `c:tell(text)` |
 
-- `c:roll` asks the player what the dice came to.
+- `c:roll` and `c:save` ask for the total: the player types it, or has it rolled with the character's bonuses.
 - **All or nothing:** if a script fails, or the player leaves a question with esc, nothing it did counts.
 - **It runs again from the top after each answer**, so what comes before a question must not depend on being run once.
   `math.random` gives the same numbers each time.

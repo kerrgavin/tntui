@@ -573,7 +573,7 @@ func init() { // the steps refer to the builder, which lists them
 			}
 			return ""
 		}, rows: levelRows},
-		{key: "hp", title: "Hit points", hint: "enter types a roll · x takes the average", help: func(b *builder) string {
+		{key: "hp", title: "Hit points", hint: "enter rolls, or types a roll · x takes the average", help: func(b *builder) string {
 			t := "Each level gives the average unless you type what you rolled. Constitution is added for you."
 			if g := b.gains(); g != "" {
 				t += fmt.Sprintf(" Level %d brings: %s.", b.ch().Classes[0].Level, g)
@@ -790,10 +790,8 @@ func hpRows(b *builder) []buildRow {
 			out = append(out, buildRow{card: b.levelCard(*cl, lv), cells: []string{mark(rolled), label, text},
 				keys: map[string]func() tea.Cmd{"x": func() tea.Cmd { return set(0) }},
 				pick: func() tea.Cmd {
-					b.c.prompt = &linePrompt{title: label + ": rolled on the d" + strconv.Itoa(die), help: "empty takes the average", then: func(s string) tea.Cmd {
-						if s == "" {
-							return set(0)
-						}
+					d := "1d" + strconv.Itoa(die)
+					b.c.prompt = &linePrompt{title: label + ": rolled on the d" + strconv.Itoa(die), help: rollHelp(d, "x on the list takes the average"), number: true, dice: d, then: func(s string) tea.Cmd {
 						n, err := strconv.Atoi(s)
 						if err != nil || n < 1 || n > die {
 							return tui.Status(fmt.Sprintf("a d%d rolls 1 to %d", die, die))

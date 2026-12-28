@@ -43,6 +43,7 @@ type Characters struct {
 	prompt *linePrompt
 	picker *togglePicker
 	build  *builder
+	roller *roller
 
 	queue  []*character.Moment // scripts to run: see characterscripts.go
 	agreed bool                // to what the first of them spends
@@ -50,7 +51,7 @@ type Characters struct {
 }
 
 // CharacterKeys are the characters context's own bindings.
-var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, Back, Short, Long, Dawn, Conditions, Cast, Initiative, Counter key.Binding }{
+var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, Back, Short, Long, Dawn, Conditions, Cast, Initiative, Roll, Counter key.Binding }{
 	In:         key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "list → tracker; on the sheet, follow the link chosen with ]")),
 	Out:        key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back one pane")),
 	New:        key.NewBinding(key.WithKeys("n"), key.WithHelp("n", "new character (:new character)")),
@@ -67,6 +68,7 @@ var CharacterKeys = struct{ In, Out, New, Edit, Level, Damage, Heal, Temp, Use, 
 	Conditions: key.NewBinding(key.WithKeys("c"), key.WithHelp("c", "conditions")),
 	Cast:       key.NewBinding(key.WithKeys("C"), key.WithHelp("C", "cast a spell: takes a slot, and concentration")),
 	Initiative: key.NewBinding(key.WithKeys("i"), key.WithHelp("i", "roll initiative")),
+	Roll:       key.NewBinding(key.WithKeys("r"), key.WithHelp("r", "roll: attacks, damage, saves, checks (:roll 2d6+3 anywhere)")),
 	Counter:    key.NewBinding(key.WithKeys("a"), key.WithHelp("a / x", "in the tracker: add a counter of your own / remove it")),
 }
 
@@ -87,7 +89,7 @@ func (c *Characters) Keys() []key.Binding {
 		return builderKeys()
 	}
 	k := CharacterKeys
-	return []key.Binding{k.In, k.Out, k.New, k.Edit, k.Level, k.Damage, k.Temp, k.Use, k.Short, k.Dawn, k.Conditions, k.Cast, k.Initiative, k.Counter,
+	return []key.Binding{k.In, k.Out, k.New, k.Edit, k.Level, k.Damage, k.Temp, k.Use, k.Short, k.Dawn, k.Conditions, k.Cast, k.Initiative, k.Roll, k.Counter,
 		tui.ListKeys.Up, tui.ListKeys.Down, tui.LinkKeys.Next, tui.LinkKeys.Follow}
 }
 
@@ -167,7 +169,7 @@ func (c *Characters) save() tea.Cmd {
 }
 
 func (c *Characters) CapturesInput() bool {
-	return c.prompt != nil || c.picker != nil || c.build != nil && c.build.filtering
+	return c.prompt != nil || c.picker != nil || c.roller != nil || c.build != nil && c.build.filtering
 }
 
 // Refresh follows a change of editions or sources.
@@ -243,7 +245,7 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 		}
 		c.prompt = nil
 		if ok {
-			return p.then(strings.TrimSpace(p.text))
+			return p.then(c.rolled(p, strings.TrimSpace(p.text)))
 		}
 		if p.closed != nil {
 			p.closed()
@@ -258,6 +260,13 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 			}
 		}
 		return nil
+	}
+	if c.roller != nil {
+		cmd, closed := c.roller.key(k)
+		if closed {
+			c.roller = nil
+		}
+		return cmd
 	}
 	if c.build != nil {
 		return c.build.key(k, focus)
@@ -322,8 +331,20 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 	case key.Matches(k, keys.Cast):
 		return c.cast()
 	case key.Matches(k, keys.Initiative):
-		c.sheet.Happened(character.OnInitiative)
-		return tea.Batch(c.save(), c.tell(fmt.Sprintf("initiative: 1d20 %+d", c.sheet.Initiative)))
+		i := slices.IndexFunc(c.sheet.Rolls(), func(r character.Roll) bool { return r.Does == character.RollInitiative })
+		d := c.sheet.Rolls()[i].Dice.String()
+		c.prompt = &linePrompt{title: "Initiative", help: rollHelp(d, ""), number: true, dice: d, then: func(s string) tea.Cmd {
+			n, err := strconv.Atoi(s)
+			if err != nil {
+				return tui.Status("not a number: " + s)
+			}
+			c.sheet.Happened(character.OnInitiative)
+			return tea.Batch(c.save(), c.tell(fmt.Sprintf("initiative %d", n)))
+		}}
+		return nil
+	case key.Matches(k, keys.Roll):
+		c.roller = newRoller(c)
+		return nil
 	case key.Matches(k, keys.Conditions):
 		c.conditions("Conditions", &c.entry.C.Play.Conditions)
 		return nil
@@ -342,7 +363,10 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 
 // ask prompts for a number and changes the character with it.
 func (c *Characters) ask(title, help string, do func(n int)) {
-	c.prompt = &linePrompt{title: title, help: help, then: func(s string) tea.Cmd {
+	if help == "" {
+		help = "a number, or dice to roll: 2d6+3"
+	}
+	c.prompt = &linePrompt{title: title, help: help, number: true, then: func(s string) tea.Cmd {
 		n, err := strconv.Atoi(s)
 		if err != nil || n < 0 || n > 9999 {
 			return tui.Status("not a number: " + s)
@@ -376,14 +400,10 @@ func (c *Characters) dawn() tea.Cmd {
 			return ask()
 		}
 		u := c.sheet.Uses[i]
-		average, _ := u.Average()
 		c.prompt = &linePrompt{title: u.Name + ": rolled on " + u.Back,
-			help: fmt.Sprintf("the total · %d of %d left · enter alone takes the average, %d", u.Max-u.Used, u.Max, average),
+			help: rollHelp(u.Back, fmt.Sprintf("%d of %d left", u.Max-u.Used, u.Max)), number: true, dice: u.Back,
 			then: func(s string) tea.Cmd {
-				n, err := average, error(nil)
-				if s != "" {
-					n, err = strconv.Atoi(s)
-				}
+				n, err := strconv.Atoi(s)
 				if err != nil || n < 0 || n > 999 {
 					return tui.Status("not a number: " + s)
 				}
@@ -395,8 +415,7 @@ func (c *Characters) dawn() tea.Cmd {
 	return tea.Batch(saved, ask())
 }
 
-// shortRest asks how many hit dice to spend, then what they rolled: dice
-// stay at the table.
+// shortRest asks how many hit dice to spend, then what they rolled.
 func (c *Characters) shortRest() tea.Cmd {
 	rest := func(dice, rolled int) tea.Cmd {
 		c.sheet.ShortRest(dice, rolled)
@@ -414,8 +433,10 @@ func (c *Characters) shortRest() tea.Cmd {
 		if dice == 0 {
 			return rest(0, 0)
 		}
+		roll := c.sheet.HitDiceRoll(dice).String()
 		c.prompt = &linePrompt{title: fmt.Sprintf("Total rolled on %d hit dice", dice),
-			help: fmt.Sprintf("the dice alone; Constitution (%+d each) is added", c.sheet.Mods[character.Con]),
+			help:   rollHelp(roll, fmt.Sprintf("Constitution (%+d each) is added", c.sheet.Mods[character.Con])),
+			number: true, dice: roll,
 			then: func(s string) tea.Cmd {
 				n, err := strconv.Atoi(s)
 				if err != nil || n < 0 || n > 9999 {
@@ -808,7 +829,7 @@ func (c *Characters) New() tea.Cmd {
 		return tui.Status("no folder to keep characters in: set $TNTUI_CHARACTERS")
 	}
 	c.sync()
-	c.build, c.picker = nil, nil
+	c.build, c.picker, c.roller = nil, nil, nil
 	c.prompt = &linePrompt{title: "New character: name", then: func(s string) tea.Cmd {
 		if s == "" {
 			return tui.Status("a character needs a name")
@@ -1010,6 +1031,8 @@ func (c *Characters) Overlay(w, h int) string {
 		return c.prompt.view(w)
 	case c.picker != nil:
 		return c.picker.view(w, h)
+	case c.roller != nil:
+		return c.roller.view(w, h)
 	}
 	return ""
 }
@@ -1019,6 +1042,10 @@ type linePrompt struct {
 	title, help, text string
 	then              func(string) tea.Cmd
 	closed            func() // left with esc; may be nil
+	// number is set when the answer can be rolled, by typing dice; dice are
+	// those that entering nothing rolls, if any (rolls.go).
+	number bool
+	dice   string
 }
 
 // key handles a key: done when the prompt closes, ok when it was entered.

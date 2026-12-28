@@ -24,8 +24,8 @@ import (
 
 // Tables is the encounter tables screen (T88): the tables, the chosen
 // one's rows, and the chosen row's text with the stat block of every
-// creature in it. The app rolls nothing (PLAN D26): a number typed on the
-// table goes to the row holding it.
+// creature in it. A number typed on the table goes to the row
+// holding it, and r then enter rolls one.
 type Tables struct {
 	env      *Env
 	b        *tui.Browser // the list; its detail is unused
@@ -47,7 +47,7 @@ var TableKeys = struct{ In, Out, Digit, Roll, Next, Prev, Printing, Encounter ke
 	In:        key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "list → table → stat blocks")),
 	Out:       key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back one pane")),
 	Digit:     key.NewBinding(key.WithKeys("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"), key.WithHelp("0-9", "in the table: go to the row for what you rolled")),
-	Roll:      key.NewBinding(key.WithKeys("r"), key.WithHelp("r", "type a roll, from any pane")),
+	Roll:      key.NewBinding(key.WithKeys("r"), key.WithHelp("r", "type a roll, or enter rolls the dice; from any pane")),
 	Next:      key.NewBinding(key.WithKeys("n", "}"), key.WithHelp("n / N", "next / previous creature's stat block")),
 	Prev:      key.NewBinding(key.WithKeys("N", "{")),
 	Printing:  key.NewBinding(key.WithKeys("v"), key.WithHelp("v", "another printing: of the creature, or in the list, of the table")),
@@ -188,6 +188,8 @@ func (t *Tables) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
 	case focus == "table":
 		switch {
 		case t.asking && key.Matches(k, TableKeys.Out): // only closes the prompt
+		case t.asking && t.roll == "" && key.Matches(k, TableKeys.In):
+			cmd = t.rollTable(t.env, t.table.Dice)
 		case key.Matches(k, TableKeys.In):
 			cmd = tui.FocusPane("detail")
 		case key.Matches(k, TableKeys.Out):

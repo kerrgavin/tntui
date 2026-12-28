@@ -292,12 +292,7 @@ func (s *Sheet) ShortRest(dice, rolled int) {
 		}
 		s.Heal(heal)
 	}
-	order := make([]int, len(s.HitDice))
-	for i := range order {
-		order[i] = i
-	}
-	slices.SortStableFunc(order, func(a, b int) int { return s.HitDice[b].Faces - s.HitDice[a].Faces })
-	for _, i := range order {
+	for _, i := range s.hitDiceOrder() {
 		h := s.HitDice[i]
 		n := min(dice, h.Max-h.Used)
 		s.UseHitDie(i, n)
@@ -317,6 +312,16 @@ func (s *Sheet) ShortRest(dice, rolled int) {
 			s.UseFeature(i, -1)
 		}
 	}
+}
+
+// hitDiceOrder is the places of the hit dice, the biggest first.
+func (s *Sheet) hitDiceOrder() []int {
+	order := make([]int, len(s.HitDice))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return s.HitDice[b].Faces - s.HitDice[a].Faces })
+	return order
 }
 
 // LongRest brings back hit points, slots and uses, one level of

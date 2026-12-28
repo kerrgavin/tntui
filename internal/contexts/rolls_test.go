@@ -1,0 +1,170 @@
+package contexts
+
+import (
+	"strings"
+	"testing"
+
+	"tntui/internal/character"
+	"tntui/internal/dice"
+)
+
+// theDice makes the next dice show these faces.
+func theDice(t *testing.T, faces ...int) {
+	t.Helper()
+	was := rollDie
+	rollDie = dice.Roller(func(n int) int {
+		if len(faces) == 0 {
+			t.Error("rolled more than expected")
+			return 0
+		}
+		f := faces[0]
+		faces = faces[1:]
+		if f > n {
+			t.Errorf("a d%d can't show %d", n, f)
+		}
+		return f - 1
+	})
+	t.Cleanup(func() {
+		rollDie = was
+		if len(faces) > 0 {
+			t.Errorf("not rolled: %v", faces)
+		}
+	})
+}
+
+func asFighter(level int) func(c *character.Character) {
+	return func(c *character.Character) {
+		c.Classes = []character.Class{{Class: "Fighter|XPHB", Level: level}}
+		c.Equipment = []character.Item{{Item: "Longsword|XPHB", Equipped: true}}
+	}
+}
+
+func TestRollBox(t *testing.T) {
+	a, c := playedChar(t, asFighter(5))
+	typeKeys(a, "r")
+	screenHas(t, screen(a), "Attacks", "Longsword to hit", "1d20+6", "tab advantage", "enter rolls")
+
+	// A 20 to hit goes on to the damage, as a critical hit.
+	theDice(t, 20, 3, 8, 12, 5, 4, 19)
+	typeKeys(a, "long", "enter")
+	screenHas(t, screen(a), "Longsword to hit: 26 = 20 + 6 · natural 20", "2d8+3 critical", "tab critical hit")
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Longsword damage, critical: 14 = [3 8] + 3")
+	if c.roller.crit || c.roller.rolls[c.roller.shown[c.roller.cursor]].Name != "Longsword to hit" {
+		t.Error("not back at the attack")
+	}
+	// Tab gives a check advantage, for one roll.
+	for range "long" {
+		typeKeys(a, "backspace")
+	}
+	typeKeys(a, "ste", "tab")
+	screenHas(t, screen(a), "Stealth", "1d20+2 advantage")
+	typeKeys(a, "enter", "enter")
+	screenHas(t, screen(a), "Stealth: 14 = 12 (5) + 2", "Stealth: 6 = 4 + 2")
+	// And again disadvantage, which a feature's dice can't have.
+	typeKeys(a, "tab", "tab")
+	screenHas(t, screen(a), "1d20+2 disadvantage")
+	typeKeys(a, "tab", "enter", "esc")
+	if c.roller != nil || c.CapturesInput() {
+		t.Error("still open")
+	}
+	// Opened again, the last rolls are still there.
+	typeKeys(a, "r")
+	screenHas(t, screen(a), "Stealth: 21 = 19 + 2")
+	typeKeys(a, "nothing like it", "enter", "tab")
+	screenHas(t, screen(a), "nothing by that name")
+}
+
+func TestDeathSave(t *testing.T) {
+	a, c := playedChar(t, func(ch *character.Character) { asFighter(5)(ch); ch.Play.Damage = 999 })
+	p := &c.entry.C.Play
+	theDice(t, 1, 10, 9, 20)
+	typeKeys(a, "r")
+	screenHas(t, screen(a), "Dying", "Death save")
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Death save: 1 · natural 1 · two failures: 2 of 3")
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Death save: 10 · made: 1 of 3")
+	if p.DeathFailure != 2 || p.DeathSuccess != 1 {
+		t.Errorf("%d failed, %d made", p.DeathFailure, p.DeathSuccess)
+	}
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Death save: 9 · dead")
+	p.DeathFailure = 0
+	c.recompute()
+	c.roller.load()
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "back up with 1 hit point")
+	if c.sheet.HP() != 1 || strings.Contains(screen(a), "Dying") || p.DeathSuccess != 0 {
+		t.Errorf("HP %d, %d made", c.sheet.HP(), p.DeathSuccess)
+	}
+}
+
+// Prompts for a number roll it, if asked to, or take what's typed.
+func TestRollPrompts(t *testing.T) {
+	a, c := playedChar(t, func(ch *character.Character) { asFighter(5)(ch); ch.Play.Damage = 30 })
+	hp := c.sheet.HP()
+	theDice(t, 7, 3, 4, 6, 2, 11, 5)
+	row(t, c, "Heal")
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "enter rolls 1d10+5 · or type the total")
+	typeKeys(a, "enter") // Second Wind
+	screenHas(t, screen(a), "1d10+5: 12 = 7 + 5")
+	if c.sheet.HP() != hp+12 {
+		t.Errorf("healed %d", c.sheet.HP()-hp)
+	}
+	typeKeys(a, "-", "2d6+1", "enter")
+	screenHas(t, screen(a), "2d6+1: 8 = [3 4] + 1")
+	if c.sheet.HP() != hp+4 {
+		t.Errorf("then hurt: %+d", c.sheet.HP()-hp)
+	}
+	typeKeys(a, "-", "enter") // nothing to roll by itself
+	screenHas(t, screen(a), "not a number")
+	typeKeys(a, "s", "2", "enter")
+	screenHas(t, screen(a), "enter rolls 2d10 ·")
+	typeKeys(a, "enter")
+	if c.sheet.HP() != hp+4+8+4 || c.sheet.HitDiceLeft() != 3 {
+		t.Errorf("rested: %+d, %d hit dice", c.sheet.HP()-hp, c.sheet.HitDiceLeft())
+	}
+	typeKeys(a, "i", "enter")
+	screenHas(t, screen(a), "initiative 13")
+	// Hit points of a level: rolled, typed, or the average again.
+	typeKeys(a, ":edit", "enter")
+	c.build.goTo(0)
+	for c.build.step().key != "hp" {
+		typeKeys(a, "n")
+	}
+	typeKeys(a, "enter", "enter")
+	if got := c.entry.C.Classes[0].HP; len(got) != 5 || got[4] != 5 {
+		t.Errorf("hit points %v", got)
+	}
+	typeKeys(a, "x")
+	if got := c.entry.C.Classes[0].HP; got != nil {
+		t.Errorf("hit points %v", got)
+	}
+}
+
+func TestRollCommand(t *testing.T) {
+	a, tb := newTables(t, 150, 40)
+	theDice(t, 4, 6, 1, 2, 73)
+	typeKeys(a, ":roll", "enter")
+	screenHas(t, screen(a), "roll what?")
+	typeKeys(a, ":roll 2d6 + 3", "enter")
+	screenHas(t, screen(a), "2d6+3: 13 = [4 6] + 3")
+	typeKeys(a, ":roll", "enter")
+	screenHas(t, screen(a), "2d6+3: 6 = [1 2] + 3")
+	typeKeys(a, ":roll 2x6", "enter")
+	screenHas(t, screen(a), "can't read the dice")
+	// A table's own dice.
+	typeKeys(a, "/forest level:5", "enter", "r")
+	screenHas(t, screen(a), "Roll █ enter rolls it")
+	typeKeys(a, "enter")
+	if got := tb.rowTitle(); got != "Roll 72–73" || a.Focused() != "table" {
+		t.Errorf("rolled 73: %s in %s", got, a.Focused())
+	}
+	screenHas(t, screen(a), "1d100: 73")
+	typeKeys(a, "enter")
+	if a.Focused() != "detail" {
+		t.Errorf("enter then went to %s", a.Focused())
+	}
+}

@@ -131,6 +131,7 @@ type Question struct {
 	Help string
 	Max  int      // for a number; 0 for no limit
 	From []string // for a pick
+	Dice string   // what to roll for a number, if it's rolled
 }
 
 // Yes and No answer a confirm.
@@ -641,14 +642,14 @@ func (h *hooking) asks(do func(string, func(*running, []any) (any, error))) {
 		}
 		return strconv.Atoi(a)
 	}
-	// c:roll("2d6 + 3") is the total. The player rolls and says what it
-	// came to.
+	// c:roll("2d6 + 3") is the total, rolled here or at the table: that's
+	// up to the player.
 	do("roll", func(r *running, args []any) (any, error) {
 		words, err := textArg(args, 0, "the dice")
 		if err != nil {
 			return nil, err
 		}
-		d, err := dice(words)
+		d, err := readDice(words)
 		if err != nil || d == "" {
 			return nil, first(err, errors.New("no dice"))
 		}
@@ -660,7 +661,31 @@ func (h *hooking) asks(do func(string, func(*running, []any) (any, error))) {
 			}
 			text = why + ": roll " + string(d)
 		}
-		return num(r, Question{What: AskNumber, Text: text, Help: "the total"})
+		return num(r, Question{What: AskNumber, Text: text, Help: "the total", Dice: strings.ReplaceAll(string(d), " ", "")})
+	})
+	// c:save("con", 15) is whether the character made the saving throw.
+	do("save", func(r *running, args []any) (any, error) {
+		ability, err := textArg(args, 0, "an ability: con")
+		dc, err2 := numberArg(args, 1, "the DC")
+		if err := first(err, err2); err != nil {
+			return nil, err
+		}
+		q, err := h.s.saveQuestion(ability, dc)
+		if err != nil {
+			return nil, err
+		}
+		if len(args) > 2 {
+			why, err := textArg(args, 2, "what it's for")
+			if err != nil {
+				return nil, err
+			}
+			q.Text = why + ": " + q.Text
+		}
+		total, err := num(r, q)
+		if err != nil {
+			return nil, err
+		}
+		return total.(int) >= dc, nil
 	})
 	do("ask_number", func(r *running, args []any) (any, error) {
 		text, err := textArg(args, 0, "the question")

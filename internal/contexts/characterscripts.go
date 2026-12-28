@@ -36,7 +36,7 @@ func (c *Characters) tell(s string) tea.Cmd {
 // runQueue runs the scripts that wait, up to the first that has to ask.
 func (c *Characters) runQueue() tea.Cmd {
 	var cmds []tea.Cmd
-	for len(c.queue) > 0 && c.prompt == nil && c.picker == nil && c.build == nil && c.sheet != nil {
+	for len(c.queue) > 0 && c.prompt == nil && c.picker == nil && c.roller == nil && c.build == nil && c.sheet != nil {
 		m := c.queue[0]
 		drop := func() {
 			c.agreed = false
@@ -96,7 +96,11 @@ func (c *Characters) askFor(m *character.Moment, q *character.Question, drop fun
 				}
 			}}
 	default:
-		c.prompt = &linePrompt{title: title, help: q.Help, then: answer, closed: drop}
+		help := q.Help
+		if q.Dice != "" {
+			help = rollHelp(q.Dice, "")
+		}
+		c.prompt = &linePrompt{title: title, help: help, number: true, dice: q.Dice, then: answer, closed: drop}
 	}
 }
 

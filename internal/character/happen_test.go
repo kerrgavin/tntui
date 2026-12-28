@@ -260,7 +260,7 @@ func TestRealCases(t *testing.T) {
 		fall := func(beyond int) (*Result, []string) {
 			s := c.Compute(cat)
 			s.Hurt(s.HP() + beyond)
-			r, asked := inPlay(t, s, moment(t, s, OnZeroHP), "yes")
+			r, asked := inPlay(t, s, moment(t, s, OnZeroHP), "15")
 			r.Apply(s)
 			return r, asked
 		}

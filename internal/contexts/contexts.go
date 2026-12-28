@@ -34,6 +34,7 @@ type Env struct {
 	// foundOn is the item whose "Found On:" link is being followed, so
 	// :loot can choose its row (T95).
 	foundOn *model.Ref
+	rolls   rollLog
 }
 
 // tagsOf lists the tags (T74) on entries of the kinds, sorted, for the
@@ -99,6 +100,7 @@ func Registry(env *Env) *tui.Registry {
 		"edit":   editCommand(env, reg),
 		"delete": onCard(reg, "delete", env.Editor.Delete), // T73
 		"copy":   onCard(reg, "copy", env.Editor.Copy),     // T81
+		"roll":   rollCommand(env),
 	}
 	reg.Route = func(k model.Kind) string { return linkContexts[k] }
 	reg.Catalog = env.Catalog

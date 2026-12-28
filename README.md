@@ -50,7 +50,7 @@ It moves like vim, has a `:` command bar like k9s, and lays out panes for each k
 - **Make homebrew.** Each kind of entry has a form shaped like its card: monsters, spells, items, classes and the rest.
   Change a book's entry, and your version takes its place.
 
-It's not a virtual tabletop: apart from your characters' own sheets, dice, initiative and hit points stay at your table.
+It's not a virtual tabletop: apart from your characters' own sheets, initiative and hit points stay at your table.
 
 ## Getting started
 

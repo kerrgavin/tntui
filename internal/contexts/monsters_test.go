@@ -136,6 +136,8 @@ func typeKeys(a *tui.App, keys ...string) {
 			send(tea.KeyPressMsg{Code: tea.KeyEscape}, 0)
 		case "tab":
 			send(tea.KeyPressMsg{Code: tea.KeyTab}, 0)
+		case "backspace":
+			send(tea.KeyPressMsg{Code: tea.KeyBackspace}, 0)
 		default:
 			for _, r := range k {
 				send(tea.KeyPressMsg{Code: r, Text: string(r)}, 0)

@@ -33,7 +33,7 @@ function character.on.zero_hp(c, e)
   if c.hp > 0 or not c:is_on("Rage") or e.beyond >= c.max_hp then return end
   local dc = 10 + 5 * (c.state.times or 0)
   c:remember("times", (c.state.times or 0) + 1)
-  if c:confirm("Constitution save, DC " .. dc .. ": made it?") then
+  if c:save("con", dc) then
     c:set_hp(2 * c.level)
   end
 end

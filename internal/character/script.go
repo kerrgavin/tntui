@@ -452,7 +452,7 @@ func (h *hooking) sheetMethods(x source, add func(string, script.Func)) {
 			return nil, nil // none at this level
 		}
 		words, err2 := textArg(args, 1, "the dice")
-		roll, err3 := dice(words)
+		roll, err3 := readDice(words)
 		return nil, h.ask(x, effect.Effect{Dice: &effect.Dice{Name: name, Roll: roll}}, first(err, err2, err3))
 	})
 	for _, name := range []string{"advantage", "disadvantage"} {
@@ -599,7 +599,7 @@ func (f *fields) amount(name string) effect.Amount {
 }
 
 func (f *fields) roll(name string) effect.Roll {
-	r, err := dice(f.text(name))
+	r, err := readDice(f.text(name))
 	if err != nil && f.err == nil {
 		f.err = fmt.Errorf("%s: %w", name, err)
 	}
@@ -608,9 +608,9 @@ func (f *fields) roll(name string) effect.Roll {
 
 var plainDice = regexp.MustCompile(`^(\d+d\d+)(?:\s*([+-])\s*(-?\d+))?$`)
 
-// dice reads "2d6" or "1d8 + 3", with the numbers worked out: the words an
+// readDice reads "2d6" or "1d8 + 3", with the numbers worked out: the words an
 // effect's dice can have are for scripts to do.
-func dice(s string) (effect.Roll, error) {
+func readDice(s string) (effect.Roll, error) {
 	m := plainDice.FindStringSubmatch(s)
 	switch {
 	case s == "":

@@ -1,7 +1,7 @@
 # Characters
 
 `:characters` (`:char`, `:pc`, or `C` from the home screen) keeps player characters: a step-by-step builder, a sheet worked out
-from your packs, and a tracker for what gets used up in play. Dice stay at your table: type what you rolled.
+from your packs, and a tracker for what gets used up in play. Roll at your table and type the total, or let tntui roll.
 
 ## Making one
 
@@ -49,6 +49,8 @@ In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip;
 | `s` / `S` | Short rest (asks for hit dice and what they rolled) / long rest |
 | `D` | Dawn: magic items get charges back, asking what the dice rolled. A long rest asks about it too |
 | `c` | Conditions |
+| `r` | Roll: attacks and damage, saves, checks, features' dice. See below |
+| `i` | Initiative |
 | `Space` on something that's off | Turn it on: Rage, Bladesong. It spends a use, and the sheet's numbers change. `Space` again turns it off; `Backspace` also gives the use back |
 | `a` / `x` | In the tracker: add a counter of your own (`Breath Weapon 3 long`) / remove it |
 
@@ -56,6 +58,25 @@ Under a limited use, the tracker lists what spends it, with the cost: `Flurry of
 slot or a hit die is under those, and asks which level of slot. A rest turns off
 what's on. What gives something back is there too: `Space` on Arcane Recovery asks which slots, `Convert Spell Slot −slot`
 turns one into Sorcery Points, and `Use it again −slot, level 3+` pays to use a feature once more.
+
+### Rolling
+
+**`r` opens the roll box,** with everything the sheet can roll and its bonuses, advantage and exhaustion counted in.
+- Type to find one (`ste` for Stealth, `con` for the Constitution save), `↑`/`↓` move, `Enter` rolls. `Esc` closes it.
+- **An attack** goes on to its damage, and then back for the next attack. A natural 20 makes the damage a critical hit's: twice
+  the dice.
+- **`Tab`** gives the next d20 advantage, then disadvantage. On damage it makes it a critical hit, for one you rolled yourself or a
+  feature that needs less than a 20.
+- **At 0 hit points** the death save comes first in the list, and rolling it marks it in the tracker.
+- Advantage that depends on something is named under the list for you to judge; conditions such as Poisoned aren't counted.
+
+**Anything that asks for a roll** (a short rest, a wand at dawn, Second Wind, hit points for a level) takes the total you rolled.
+`Enter` alone rolls it. Damage and healing take dice too: `-`, then `2d6+3`.
+
+**`:roll 2d6+3`** works on every screen: also `:roll 1d20+5 adv` (or `dis`), `:roll 4d6kh3` for the highest three, and `:roll`
+alone for the same again.
+
+A result shows each die, with those that don't count in brackets: `22 = 17 (4) + 5`.
 
 **Chosen until a rest** lists what a rest lets you choose again: an armorer's armor model, a Wild Heart's aspect, a hunter's prey or
 the weapons for Weapon Mastery. `Space` opens the list. The choice stays through rests until you change it.

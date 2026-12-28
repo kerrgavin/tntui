@@ -22,9 +22,8 @@ import (
 
 // Loot is the loot tables screen (T95): the tables, the chosen one's rows,
 // and the chosen row's text with the card of every item in it. As on
-// :tables, the app rolls nothing (PLAN D26, D28): a number typed on the
-// table goes to the row holding it, and a row's links to other tables
-// lead on to the next roll.
+// :tables, a number typed on the table goes to the row holding it, and a
+// row's links to other tables lead on to the next roll.
 type Loot struct {
 	env      *Env
 	b        *tui.Browser // the list; its detail is unused
@@ -217,6 +216,8 @@ func (l *Loot) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
 	case focus == "table":
 		switch {
 		case l.asking && key.Matches(k, TableKeys.Out): // only closes the prompt
+		case l.asking && l.roll == "" && key.Matches(k, TableKeys.In):
+			cmd = l.rollTable(l.env, l.table.Dice)
 		case key.Matches(k, TableKeys.In) && !l.lookups:
 			cmd = tui.Status("nothing in this table to look up: it's all on the table")
 		case key.Matches(k, TableKeys.In):

@@ -30,7 +30,7 @@ func scriptHelp(h int) string {
 		"",
 		boxTitle.Render("In actions and events"),
 		"c.hp, c.max_hp, c.temp_hp, c.state.NAME   c:left(use)   c:is_on(switch)",
-		"c:roll(\"1d8 + 2\")   c:confirm(text)   c:pick(text, {…})   c:ask_number(text)",
+		"c:roll(\"1d8 + 2\")   c:save(\"con\", dc)   c:confirm(text)   c:pick(text, {…})   c:ask_number(text)",
 		"c:spend(use, n)   c:regain(use, n)   c:heal(n)   c:hurt(n)   c:set_hp(n)",
 		"c:turn_on(switch)   c:add_condition(name)   c:remember(name, value)   c:tell(text)",
 		"", dim.Render("docs/scripts.md has them all · any key closes"),
