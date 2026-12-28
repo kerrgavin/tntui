@@ -73,6 +73,9 @@ turns one into Sorcery Points, and `Use it again −slot, level 3+` pays to use 
 **Anything that asks for a roll** (a short rest, a wand at dawn, Second Wind, hit points for a level) takes the total you rolled.
 `Enter` alone rolls it. Damage and healing take dice too: `-`, then `2d6+3`.
 
+**On a companion's line** in the tracker, `r` rolls for the companion instead, with your spell attack, proficiency bonus and spell's
+level where its stat block asks for them. See [Rolling for a creature](navigation.md#rolling-for-a-creature).
+
 **`:roll 2d6+3`** works on every screen: also `:roll 1d20+5 adv` (or `dis`), `:roll 4d6kh3` for the highest three, and `:roll`
 alone for the same again.
 
@@ -85,7 +88,7 @@ Magic items with charges, or that work once a day, are among the limited uses wh
 it), with the spells that take charges under them.
 
 **Companions** are at the end of the tracker: familiars, a ranger's beast, mounts, summoned spirits. "Add a companion…" opens the
-builder's list, with those of the character's class and spells first. On a companion's line, `-` `+` `t` and `c` are about it, not
+builder's list, with those of the character's class and spells first. On a companion's line, `-` `+` `t`, `c` and `r` are about it, not
 the character, and `Enter` opens its stat block. Hit points and AC that depend on the character's level, abilities or the spell's
 level are worked out from the stat block. A long rest heals companions too.
 

@@ -24,7 +24,8 @@ Your own are kept in a [homebrew pack](homebrew.md): `:new pack` makes one.
 
 Press `Enter` on it. The stat block beside the notes is the highlighted creature's: `j`/`k` move
 between them, and past the last one scroll the setup, tactics and treasure. `Enter` moves to the stat block
-to scroll it. From either pane `n` / `N` show the next / previous creature, around the ends, `v` shows another printing, and `Esc` goes back one pane.
+to scroll it. `r` rolls for the highlighted creature (see [Rolling for a creature](navigation.md#rolling-for-a-creature)).
+From either pane `n` / `N` show the next / previous creature, around the ends, `v` shows another printing, and `Esc` goes back one pane.
 `Ctrl-e` edits the encounter.
 
 ### Filling one while you browse
@@ -53,7 +54,7 @@ kind of creature.
    holding it is chosen. A pause of two seconds, or `r`, starts a new roll. `r` then `Enter` rolls the table's dice. `j`/`k` also move.
 3. The stat blocks are beside it. `n` / `N` goes to the next / previous creature, and `Enter` moves
    there to scroll and follow links. `Esc` goes back one pane, or, on a table you reached by a link,
-   back to where the link was.
+   back to where the link was. `R` rolls for the creature shown; `r` is for the table itself.
 
 As in `:classes`, two columns show at a time and slide as you go deeper.
 

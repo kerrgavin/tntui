@@ -123,6 +123,9 @@ func (d Dice) d20() int {
 	return at
 }
 
+// Check reports whether it's a check: one d20, which advantage is for.
+func (d Dice) Check() bool { return d.d20() >= 0 }
+
 // Rolls reports whether there's anything to roll: "3" is only a number.
 func (d Dice) Rolls() bool {
 	return slices.ContainsFunc(d.Terms, func(t Term) bool { return t.Faces > 0 })
@@ -134,6 +137,26 @@ func (d Dice) Plus(n int) Dice {
 		d.Terms = append(slices.Clone(d.Terms), Term{N: max(n, -n), Minus: n < 0})
 	}
 	return d
+}
+
+// Simple is the same with its plain numbers added up.
+func (d Dice) Simple() Dice {
+	out, sum := Dice{Edge: d.Edge}, 0
+	for _, t := range d.Terms {
+		switch {
+		case t.Faces > 0:
+			out.Terms = append(out.Terms, t)
+		case t.Minus:
+			sum -= t.N
+		default:
+			sum += t.N
+		}
+	}
+	if len(out.Terms) == 0 {
+		out.Terms = []Term{{N: max(sum, -sum), Minus: sum < 0}}
+		return out
+	}
+	return out.Plus(sum)
 }
 
 // Double has twice the dice, for a critical hit.

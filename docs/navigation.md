@@ -48,6 +48,20 @@ A unique prefix also works (`:cond`, `:spec`). Each context keeps its state whil
   - `m` switches between your versions first and the books' versions first.
 - `:jumps` (`:ju`) lists the jump history.
 
+## Rolling for a creature
+
+`r` on a monster, in `:monsters` or an encounter, opens a box with everything its stat block can roll. On an encounter table's row
+it's `R`.
+- Type to find a roll, `Enter` rolls it, `Esc` closes the box.
+- **An attack** goes on to its damage, then back for the next one. Types that hit together are rolled together:
+  `Rend damage: 18 = 13 slashing [3 4 + 6] + 5 acid`. Damage that's instead of another, or only sometimes, is a line of its own.
+  Its condition shows under the list.
+- **`Tab`** gives a check advantage, then disadvantage, and makes damage a critical hit. A natural 20 to hit does that by itself.
+- **Recharge** says whether the ability is back, and **Hit points** rolls them from the stat block's dice.
+
+It only rolls: nothing is taken off anyone's hit points. It reads your homebrew monsters too, where their dice are tags such as
+`{@hit 5}`, `{@damage 1d8 + 3}` and `{@recharge 5}`.
+
 ## Lists
 
 | Key | Action |

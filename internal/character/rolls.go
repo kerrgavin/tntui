@@ -18,6 +18,14 @@ type Roll struct {
 	Type string // a damage roll's: "slashing"
 	Note string // advantage it only sometimes has, and what exhaustion does
 	Does int    // what it is, besides a number: RollHit and so on
+	More []Part // the rest of a damage roll, of other types
+	Need int    // what a recharge has to roll
+}
+
+// Part is some of a damage roll: "1d8", "acid".
+type Part struct {
+	Dice dice.Dice
+	Type string
 }
 
 const (
@@ -25,6 +33,7 @@ const (
 	RollDamage            // twice the dice on a critical hit
 	RollDeath             // counts as a death save
 	RollInitiative
+	RollRecharge // comes back at Need or more
 )
 
 var abilityNames = [6]string{"Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"}

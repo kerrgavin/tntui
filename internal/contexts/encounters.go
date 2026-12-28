@@ -44,6 +44,7 @@ type Encounters struct {
 	cardH int
 
 	blocks statBlocks
+	rollBox
 }
 
 type encounterInfo struct {
@@ -121,7 +122,7 @@ func (c *Encounters) Name() string      { return "encounters" }
 func (c *Encounters) Aliases() []string { return []string{"enc"} }
 
 func (c *Encounters) Keys() []key.Binding {
-	return []key.Binding{EncounterKeys.In, EncounterKeys.Out, EncounterKeys.Creature, EncounterKeys.Next, EncounterKeys.Printing,
+	return []key.Binding{EncounterKeys.In, EncounterKeys.Out, EncounterKeys.Creature, rollKey, EncounterKeys.Next, EncounterKeys.Printing,
 		tui.BrowserKeys.Filter, tui.ListKeys.Accept, tui.ListKeys.ClearFilter, tui.ListKeys.Up, tui.ListKeys.Down,
 		tui.ListKeys.Top, tui.ListKeys.Bottom, tui.ListKeys.HalfDown, tui.ListKeys.HalfUp, tui.LinkKeys.Next, tui.LinkKeys.Follow}
 }
@@ -156,11 +157,16 @@ func (c *Encounters) Path(focus string) []string {
 	return path
 }
 
-func (c *Encounters) CapturesInput() bool     { return c.b.CapturesInput() }
-func (c *Encounters) Overlay(w, h int) string { return c.b.Overlay(w, h) }
-func (c *Encounters) SetFilter(f string)      { c.b.SetFilter(f); c.sync() }
-func (c *Encounters) TakeJump() bool          { return c.b.TakeJump() }
-func (c *Encounters) browser() *tui.Browser   { return c.b }
+func (c *Encounters) CapturesInput() bool { return c.b.CapturesInput() || c.roller != nil }
+func (c *Encounters) Overlay(w, h int) string {
+	if c.roller != nil {
+		return c.roller.view(w, h)
+	}
+	return c.b.Overlay(w, h)
+}
+func (c *Encounters) SetFilter(f string)    { c.b.SetFilter(f); c.sync() }
+func (c *Encounters) TakeJump() bool        { return c.b.TakeJump() }
+func (c *Encounters) browser() *tui.Browser { return c.b }
 
 // Refresh follows a change of editions, sources, or whose versions come
 // first, which can change the monsters and so the XP.
@@ -183,8 +189,17 @@ func (c *Encounters) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
 	var cmd tea.Cmd
 	inside := c.enc.e != nil && (focus == "encounter" || focus == "detail")
 	switch {
+	case c.roller != nil:
+		return c, c.press(k)
 	case c.b.CapturesInput():
 		cmd = c.b.Update(k, focus, "list", "")
+	case key.Matches(k, rollKey):
+		cr, ok := c.creature()
+		if !ok {
+			return c, tui.Status("no creature to roll for here")
+		}
+		id, _, _ := c.env.creatureShown(cr.Monster, c.blocks.printing)
+		return c, c.openFor(c.env, id)
 	case inside && key.Matches(k, EncounterKeys.Next):
 		c.cycle(1)
 	case inside && key.Matches(k, EncounterKeys.Prev):

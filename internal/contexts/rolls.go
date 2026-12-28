@@ -8,12 +8,17 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"tntui/internal/body"
+	"tntui/internal/catalog"
 	"tntui/internal/character"
 	"tntui/internal/dice"
+	"tntui/internal/model"
+	"tntui/internal/render"
 	"tntui/internal/tui"
 )
 
@@ -47,11 +52,39 @@ func (l *rollLog) roll(name string, d dice.Dice) (dice.Result, string) {
 	case 1:
 		line += " · natural 1"
 	}
+	l.keep(name, d, line)
+	return r, line
+}
+
+func (l *rollLog) keep(name string, d dice.Dice, line string) {
 	l.lines = append(l.lines, line)
 	l.lines = l.lines[max(len(l.lines)-keptRolls, 0):]
 	l.last = &namedRoll{name, d}
-	return r, line
 }
+
+// rollParts rolls damage of several types: "Bite damage: 17 = 13 piercing
+// [3 4 + 6] + 4 fire".
+func (l *rollLog) rollParts(name string, parts []character.Part) string {
+	var all dice.Dice
+	var each []string
+	total := 0
+	for _, p := range parts {
+		r := p.Dice.Roll(rollDie)
+		total += r.Total
+		all.Terms = append(all.Terms, p.Dice.Terms...)
+		s := strings.TrimSpace(strconv.Itoa(r.Total) + " " + p.Type)
+		if shown := strings.NewReplacer("[", "", "]", "").Replace(r.Shown); shown != strconv.Itoa(r.Total) {
+			s += " [" + shown + "]"
+		}
+		each = append(each, s)
+	}
+	line := fmt.Sprintf("%s: %d = %s", name, total, strings.Join(each, " + "))
+	l.keep(name, all, line)
+	return line
+}
+
+// rollKey is what opens the box on a stat block.
+var rollKey = key.NewBinding(key.WithKeys("r"), key.WithHelp("r", "roll for the creature: attacks, damage, saves, checks (:roll 2d6+3 anywhere)"))
 
 // rollCommand is ":roll 2d6+3", from anywhere. Alone it rolls the last
 // again.
@@ -100,10 +133,17 @@ func rollHelp(dice, more string) string {
 	return help
 }
 
-// roller is the box that rolls what the character can: r on its screen.
-// Typing narrows the list.
+// roller is the box that rolls what a character or creature can. Typing
+// narrows the list.
 type roller struct {
-	c      *Characters
+	title string
+	log   *rollLog
+	list  func() []character.Roll
+	// done, if set, follows up on a roll that does something, and adds
+	// what came of it to the line.
+	done func(x character.Roll, res dice.Result) (more string, cmd tea.Cmd)
+	// tell shows the line after the box is closed.
+	tell   func(line string) tea.Cmd
 	filter string
 	rolls  []character.Roll
 	shown  []int // of rolls
@@ -115,14 +155,73 @@ type roller struct {
 	from int // of the log: what was rolled since it opened
 }
 
-func newRoller(c *Characters) *roller {
-	r := &roller{c: c, from: len(c.env.rolls.lines)}
+// open readies it.
+func (r *roller) open() *roller {
+	r.from = len(r.log.lines)
 	r.load()
 	return r
 }
 
+// newRoller rolls for the character.
+func newRoller(c *Characters) *roller {
+	r := &roller{title: "Roll", log: &c.env.rolls, list: func() []character.Roll { return c.sheet.Rolls() }, tell: c.tell}
+	r.done = func(x character.Roll, res dice.Result) (more string, cmd tea.Cmd) {
+		switch x.Does {
+		case character.RollDeath:
+			more = c.sheet.DeathSave(res.Total, res.Natural)
+			cmd = c.save()
+		case character.RollInitiative:
+			c.sheet.Happened(character.OnInitiative)
+			cmd = c.save()
+		}
+		return more, cmd
+	}
+	return r.open()
+}
+
+// creatureOf is what a creature's stat block needs from elsewhere to roll.
+func (env *Env) creatureOf(id catalog.EntityID, m *body.Monster) character.Creature {
+	var c character.Creature
+	if n, ok := render.InitiativeBonus(m); ok {
+		c.Initiative = &n
+	}
+	if lg := env.lairOf(id); lg != nil {
+		c.Lair = lg.LairActions
+	}
+	return c
+}
+
+// monsterRoller rolls for the monster with a stat block; nil, and what to
+// say, if there's none.
+func (env *Env) monsterRoller(id catalog.EntityID) (*roller, tea.Cmd) {
+	var m body.Monster
+	if id == noEntity || env.Catalog.Entity(id).Row.Kind != model.KindMonster || env.Catalog.Body(id, &m) != nil {
+		return nil, tui.Status("no stat block to roll for here")
+	}
+	rolls := character.MonsterRolls(&m, env.creatureOf(id, &m))
+	return (&roller{title: "Roll for " + m.Name, log: &env.rolls, tell: tui.Status,
+		list: func() []character.Roll { return rolls }}).open(), nil
+}
+
+// rollBox is a roller a screen can open over itself.
+type rollBox struct{ roller *roller }
+
+// press handles a key while it's open.
+func (b *rollBox) press(k tea.KeyPressMsg) tea.Cmd {
+	cmd, closed := b.roller.key(k)
+	if closed {
+		b.roller = nil
+	}
+	return cmd
+}
+
+func (b *rollBox) openFor(env *Env, id catalog.EntityID) (cmd tea.Cmd) {
+	b.roller, cmd = env.monsterRoller(id)
+	return cmd
+}
+
 func (r *roller) load() {
-	r.rolls = r.c.sheet.Rolls()
+	r.rolls = r.list()
 	r.narrow()
 }
 
@@ -153,19 +252,27 @@ func (r *roller) moveTo(i int) {
 	r.edge, r.crit = 0, false
 }
 
-// next is the dice of the roll the cursor is on, as they'll be rolled.
-func (r *roller) next(x character.Roll) dice.Dice {
-	d := x.Dice
+// next is what the roll the cursor is on will roll.
+func (r *roller) next(x character.Roll) []character.Part {
+	parts := append([]character.Part{{Dice: x.Dice, Type: x.Type}}, x.More...)
 	switch {
 	case x.Does == character.RollDamage && r.crit:
-		return d.Double()
-	case isCheck(x):
-		d.Edge = max(min(d.Edge+r.edge, 1), -1)
+		for i := range parts {
+			parts[i].Dice = parts[i].Dice.Double()
+		}
+	case x.Dice.Check():
+		parts[0].Dice.Edge = max(min(x.Dice.Edge+r.edge, 1), -1)
 	}
-	return d
+	return parts
 }
 
-func isCheck(x character.Roll) bool { return x.Kind != "Features" && x.Does != character.RollDamage }
+func partsText(parts []character.Part) string {
+	var out []string
+	for _, p := range parts {
+		out = append(out, strings.TrimSpace(p.Dice.String()+" "+p.Type))
+	}
+	return strings.Join(out, " + ")
+}
 
 // key handles a key; closed is when the box goes away.
 func (r *roller) key(k tea.KeyPressMsg) (cmd tea.Cmd, closed bool) {
@@ -183,7 +290,7 @@ func (r *roller) key(k tea.KeyPressMsg) (cmd tea.Cmd, closed bool) {
 		switch x := r.rolls[r.shown[r.cursor]]; {
 		case x.Does == character.RollDamage:
 			r.crit = !r.crit
-		case isCheck(x):
+		case x.Dice.Check():
 			r.edge = map[int]int{0: 1, 1: -1, -1: 0}[r.edge]
 		}
 	case "enter":
@@ -213,13 +320,23 @@ func (r *roller) roll(i int) tea.Cmd {
 	if x.Does == character.RollDamage && r.crit {
 		name += ", critical"
 	}
-	res, line := r.c.env.rolls.roll(name, r.next(x))
+	var res dice.Result
+	var line string
+	if parts := r.next(x); len(parts) > 1 {
+		line = r.log.rollParts(name, parts)
+	} else {
+		res, line = r.log.roll(name, parts[0].Dice)
+	}
 	r.edge, r.crit = 0, false
 	var cmd tea.Cmd
 	switch x.Does {
 	case character.RollHit:
 		// On to its damage, if that's in the list.
-		if at := slices.Index(r.shown, i+1); at >= 0 && r.rolls[i+1].Does == character.RollDamage {
+		next := i + 1
+		for next < len(r.rolls) && r.rolls[next].Does == character.RollHit && r.rolls[next].Name == x.Name {
+			next++ // the same attack, with another bonus
+		}
+		if at := slices.Index(r.shown, next); at >= 0 && r.rolls[next].Does == character.RollDamage {
 			r.moveTo(at)
 			r.crit = res.Natural == 20
 		}
@@ -233,32 +350,29 @@ func (r *roller) roll(i int) tea.Cmd {
 				break
 			}
 		}
-	case character.RollDeath:
-		line += " · " + r.c.sheet.DeathSave(res.Total, res.Natural)
-		r.note(line)
-		cmd = r.c.save()
-		r.load()
-	case character.RollInitiative:
-		r.c.sheet.Happened(character.OnInitiative)
-		cmd = r.c.save()
 	}
-	r.c.tell(line)
-	return cmd
-}
-
-// note puts more in the last line of the log.
-func (r *roller) note(line string) {
-	l := r.c.env.rolls.lines
-	l[len(l)-1] = line
+	more := ""
+	if x.Does == character.RollRecharge {
+		more = x.Recharged(res.Total)
+	} else if r.done != nil {
+		if more, cmd = r.done(x, res); x.Does == character.RollDeath {
+			r.load()
+		}
+	}
+	if more != "" {
+		line += " · " + more
+		r.log.lines[len(r.log.lines)-1] = line
+	}
+	return tea.Batch(cmd, r.tell(line))
 }
 
 func (r *roller) view(w, h int) string {
 	maxW := max(min(w-4, 76), 10)
 	cut := func(s string) string { return ansi.Truncate(s, maxW, "…") }
-	log := r.c.env.rolls.lines
+	log := r.log.lines
 	recent := log[max(len(log)-min(max(h/6, 1), 5), 0):]
 
-	lines := []string{pickTitle.Render(cut("Roll")), "› " + ansi.TruncateLeft(r.filter, max(ansi.StringWidth(r.filter)-maxW+3, 0), "") + "▏"}
+	lines := []string{pickTitle.Render(cut(r.title)), "› " + ansi.TruncateLeft(r.filter, max(ansi.StringWidth(r.filter)-maxW+3, 0), "") + "▏"}
 	// Headings show only while the list is whole and in order.
 	var list []string
 	at, kind := 0, ""
@@ -269,16 +383,13 @@ func (r *roller) view(w, h int) string {
 			list = append(list, pickDim.Render(kind))
 		}
 		on := i == r.cursor
-		what := x.Dice.String()
+		what := partsText(append([]character.Part{{Dice: x.Dice, Type: x.Type}}, x.More...))
 		if on {
 			at = len(list)
-			what = r.next(x).String()
+			what = partsText(r.next(x))
 			if r.crit {
 				what += " critical"
 			}
-		}
-		if x.Type != "" {
-			what += " " + x.Type
 		}
 		l := cut(fmt.Sprintf("  %-30s %s", x.Name, what))
 		if on {

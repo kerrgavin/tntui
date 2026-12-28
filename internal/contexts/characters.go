@@ -43,7 +43,7 @@ type Characters struct {
 	prompt *linePrompt
 	picker *togglePicker
 	build  *builder
-	roller *roller
+	rollBox
 
 	queue  []*character.Moment // scripts to run: see characterscripts.go
 	agreed bool                // to what the first of them spends
@@ -262,11 +262,7 @@ func (c *Characters) key(k tea.KeyPressMsg, focus string) tea.Cmd {
 		return nil
 	}
 	if c.roller != nil {
-		cmd, closed := c.roller.key(k)
-		if closed {
-			c.roller = nil
-		}
-		return cmd
+		return c.press(k)
 	}
 	if c.build != nil {
 		return c.build.key(k, focus)

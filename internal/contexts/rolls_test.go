@@ -47,7 +47,7 @@ func TestRollBox(t *testing.T) {
 	// A 20 to hit goes on to the damage, as a critical hit.
 	theDice(t, 20, 3, 8, 12, 5, 4, 19)
 	typeKeys(a, "long", "enter")
-	screenHas(t, screen(a), "Longsword to hit: 26 = 20 + 6 · natural 20", "2d8+3 critical", "tab critical hit")
+	screenHas(t, screen(a), "Longsword to hit: 26 = 20 + 6 · natural 20", "2d8+3 slashing critical", "tab critical hit")
 	typeKeys(a, "enter")
 	screenHas(t, screen(a), "Longsword damage, critical: 14 = [3 8] + 3")
 	if c.roller.crit || c.roller.rolls[c.roller.shown[c.roller.cursor]].Name != "Longsword to hit" {
@@ -166,5 +166,69 @@ func TestRollCommand(t *testing.T) {
 	typeKeys(a, "enter")
 	if a.Focused() != "detail" {
 		t.Errorf("enter then went to %s", a.Focused())
+	}
+}
+
+func TestRollForMonster(t *testing.T) {
+	a := appFrom(envFrom(t, srdDir(t)), 150, 46)
+	typeKeys(a, ":monsters", "enter", "/adult black dragon", "enter", "r")
+	screenHas(t, screen(a), "Roll for Adult Black Dragon", "Actions")
+	m := a.Context().(*Monsters)
+	name := func() string { return m.roller.rolls[m.roller.shown[m.roller.cursor]].Name }
+	theDice(t, 20, 1, 2, 3, 4, 5, 6, 5, 4, 9, 12)
+	typeKeys(a, "rend", "enter")
+	screenHas(t, screen(a), "natural 20", "4d6+6 slashing + 2d8 acid critical")
+	if name() != "Rend damage" {
+		t.Errorf("at %s", name())
+	}
+	typeKeys(a, "enter")
+	screenHas(t, screen(a), "Rend damage, critical: 27 = 16 slashing [1 2 3 4 + 6] + 11 acid [5 6]")
+	if name() != "Rend to hit" {
+		t.Errorf("then at %s", name())
+	}
+	for range "rend" {
+		typeKeys(a, "backspace")
+	}
+	typeKeys(a, "recharge", "enter", "enter")
+	screenHas(t, screen(a), "Acid Breath recharge: 5 · it's back", "Acid Breath recharge: 4 · not yet: it needs 5")
+	typeKeys(a, "esc", "r", "strength save", "tab", "enter")
+	screenHas(t, screen(a), "(9) 12 +")
+	typeKeys(a, "esc")
+	if m.CapturesInput() {
+		t.Error("still open")
+	}
+}
+
+// A companion's box is its own, with the character's numbers.
+func TestRollForCompanion(t *testing.T) {
+	a, c := playedChar(t, func(ch *character.Character) {
+		asFighter(5)(ch)
+		ch.Companions = []character.Companion{{Creature: "Wolf|XMM", Name: "Ash"}}
+	})
+	for i, r := range c.rows {
+		if r.friend != nil {
+			c.play.Cursor = i
+		}
+	}
+	typeKeys(a, "r")
+	screenHas(t, screen(a), "Roll for Ash", "Bite to hit")
+	theDice(t, 10)
+	typeKeys(a, "enter", "esc")
+	if c.roller != nil {
+		t.Error("still open")
+	}
+}
+
+func TestRollInTables(t *testing.T) {
+	a, tb := newTables(t, 150, 40)
+	typeKeys(a, "/forest level:5", "enter", "enter", "8", "R")
+	screenHas(t, screen(a), "Roll for Goblin Boss")
+	typeKeys(a, "esc", "n", "n", "R")
+	if tb.roller == nil || tb.roller.title != "Roll for Goblin" {
+		t.Errorf("%+v", tb.roller)
+	}
+	typeKeys(a, "8", "esc") // to the box, not the table
+	if tb.roller != nil || tb.rowTitle() != "Roll 8" {
+		t.Errorf("table at %s", tb.rowTitle())
 	}
 }

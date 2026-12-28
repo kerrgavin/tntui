@@ -224,6 +224,19 @@ func (c *Characters) friendKey(s string, x *character.CompanionSheet) (cmd tea.C
 	case "t":
 		c.ask(x.Label()+": temporary hit points", "They don't add up: this replaces what's there.", func(n int) { x.TempHP = n })
 		return nil, true
+	case "r":
+		if x.Ref == nil {
+			return tui.Status(x.Label() + " has no stat block in your packs"), true
+		}
+		more := character.Creature{}
+		if id, ok := c.env.Catalog.Resolve(*x.Ref); ok {
+			more = c.env.creatureOf(id, x.Body)
+			more.Lair = nil
+		}
+		rolls := c.sheet.CompanionRolls(x, more)
+		c.roller = (&roller{title: "Roll for " + x.Label(), log: &c.env.rolls, tell: c.tell,
+			list: func() []character.Roll { return rolls }}).open()
+		return nil, true
 	case "c":
 		c.conditions(x.Label()+": conditions", &x.Conditions)
 		return nil, true
