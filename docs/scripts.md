@@ -66,7 +66,7 @@ The sheet is worked out again after every change, so nothing before the events m
 
 **In the editor,** the Script field says what's read from the text while it's empty.
 - `Enter` edits it in place, `E` in your own editor. In place, lines are numbered and indented for you across the whole screen, and
-  `Ctrl-g` lists the functions and calls there are.
+  `Ctrl-g` lists the functions and calls there are (`↑`/`↓` scroll).
 - `s` writes what's read from the text as a script, for you to check and change.
 - `o` (`Ctrl-o` while editing) adds a ready-made piece: a bonus, limited uses, a switch, an action, and so on. What it does in a
   function the script has already goes at the end of that one.

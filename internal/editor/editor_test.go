@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
 	"tntui/internal/body"
@@ -72,6 +73,8 @@ func press(ed *Editor, keys ...string) tea.Cmd {
 			msg = tea.KeyPressMsg{Code: tea.KeyTab}
 		case "down":
 			msg = tea.KeyPressMsg{Code: tea.KeyDown}
+		case "home":
+			msg = tea.KeyPressMsg{Code: tea.KeyHome}
 		default:
 			for _, r := range k {
 				_, last = ed.Update(tea.KeyPressMsg{Code: r, Text: string(r)}, "form")
@@ -418,6 +421,44 @@ func TestMarkupHelp(t *testing.T) {
 	press(ed, "j")
 	if ed.Overlay(100, 40) != "" || ed.s.rows[ed.s.cur].path != "entries" {
 		t.Error("help didn't close, or the key moved on")
+	}
+}
+
+// Help that doesn't fit wraps and scrolls, down to its last line.
+func TestHelpScrolls(t *testing.T) {
+	ed, _ := testEditor(t)
+	for _, on := range []struct{ kind, row, last string }{
+		{"spell", "entries", "Links: "},
+		{"feat", "script", "goes wrong when it's tried"},
+	} {
+		ed.Command(on.kind, on.kind+"s")
+		to(t, ed, on.row)
+		for _, size := range [][2]int{{80, 24}, {40, 15}, {150, 60}} {
+			w, h := size[0], size[1]
+			press(ed, "?")
+			first := ed.Overlay(w, h)
+			seen := ansi.Strip(first)
+			for i := 0; i < 200 && h < 60; i++ {
+				press(ed, "down")
+				box := ed.Overlay(w, h)
+				if lipgloss.Width(box) != lipgloss.Width(first) || lipgloss.Width(box) > w || lipgloss.Height(box) > h {
+					t.Fatalf("%s at %dx%d: the box is %dx%d", on.kind, w, h, lipgloss.Width(box), lipgloss.Height(box))
+				}
+				seen += ansi.Strip(box)
+			}
+			if w > 40 && !strings.Contains(seen, on.last) {
+				t.Errorf("%s at %dx%d never shows %q", on.kind, w, h, on.last)
+			}
+			if h < 60 {
+				if press(ed, "home"); ed.Overlay(w, h) != first {
+					t.Errorf("%s: home didn't go back to the top", on.kind)
+				}
+			}
+			if press(ed, "esc"); ed.s == nil || ed.Overlay(w, h) != "" {
+				t.Fatalf("%s: esc didn't close just the help", on.kind)
+			}
+		}
+		press(ed, "esc")
 	}
 }
 

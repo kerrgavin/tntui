@@ -387,7 +387,7 @@ func (ed *Editor) bookWords(id catalog.EntityID, rows []body.EncounterRow, editi
 // table's rows.
 func (ed *Editor) paste(text string) tea.Cmd {
 	s := ed.s
-	if len(s.rows) == 0 && s.pick == nil || s.confirm != nil || s.help {
+	if len(s.rows) == 0 && s.pick == nil || s.confirm != nil || s.help != nil {
 		return nil
 	}
 	text = strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(text)

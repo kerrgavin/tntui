@@ -69,11 +69,11 @@ type session struct {
 	area     *textArea // a text area for the current row (T70)
 	pick     *picker
 	confirm  *confirm
-	help     bool                // the markup help is up
+	help     *scrollBox          // the help, while it is up
 	pendingD bool                // d was pressed: dd deletes an item
 	notes    map[string]string   // beside a row, by its path
 	tried    map[string][]string // what character.Try said, by script
-	onChar   *triedView          // a script tried on a character
+	onChar   *scrollBox          // a script tried on a character
 	problems []schema.Problem    // live validation
 	saveErr  string
 	preview  tui.Pager
@@ -473,12 +473,14 @@ func (ed *Editor) key(k tea.KeyPressMsg) tea.Cmd {
 			return ed.close()
 		}
 		return nil
-	case s.help:
+	case s.help != nil:
 		if k.String() == "ctrl+s" {
-			s.help = false
+			s.help = nil
 			return ed.save()
 		}
-		s.help = false
+		if !s.help.key(k) {
+			s.help = nil
+		}
 		return nil
 	case s.onChar != nil:
 		if !s.onChar.key(k) {
@@ -570,7 +572,7 @@ func (ed *Editor) key(k tea.KeyPressMsg) tea.Cmd {
 			}
 		}
 	case "?":
-		s.help = true
+		s.help = helpFor(s.rows[s.cur].kind)
 	case "ctrl+s":
 		return ed.save()
 	case "esc", "q":
@@ -1059,11 +1061,8 @@ func (ed *Editor) Overlay(w, h int) string {
 	switch {
 	case s.confirm != nil:
 		return boxStyle.Render(s.confirm.question)
-	case s.help:
-		if s.rows[s.cur].kind == rowScript {
-			return boxStyle.Render(scriptHelp(h - 4))
-		}
-		return boxStyle.Render(markupHelp(min(w-6, 76), h-4))
+	case s.help != nil:
+		return boxStyle.Render(s.help.view(min(w-6, 90), h-4))
 	case s.onChar != nil:
 		return boxStyle.Render(s.onChar.view(min(w-6, 90), h-4))
 	case s.pick != nil:
@@ -1131,7 +1130,7 @@ func (ed *Editor) areaKey(k tea.KeyPressMsg) tea.Cmd {
 		s.area = nil
 		return ed.save()
 	case "ctrl+g":
-		s.help = true
+		s.help = helpFor(s.rows[s.cur].kind)
 		return nil
 	}
 	if s.area.code {

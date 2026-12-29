@@ -5,12 +5,10 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 
 	"tntui/internal/character"
 	"tntui/internal/effect/tolua"
 	"tntui/internal/model"
-	"tntui/internal/render"
 	"tntui/internal/schema"
 	"tntui/internal/script"
 	"tntui/internal/tui"
@@ -56,13 +54,6 @@ func sourcesOf(own string, others []model.Ref) []string {
 	return out
 }
 
-// triedView is the box with what a script does to a character.
-type triedView struct {
-	lines []string
-	pager int
-	shown int // how many fit, as last drawn
-}
-
 // tryScript asks which character to try the row's script on, starting at
 // the last one.
 func (ed *Editor) tryScript() tea.Cmd {
@@ -106,10 +97,10 @@ func (ed *Editor) tryScript() tea.Cmd {
 		ed.lastTried = c.Name
 		tried, err := c.TryOn(ed.cat, t)
 		if err != nil {
-			s.onChar = &triedView{lines: []string{problem.Render(err.Error())}}
+			s.onChar = textBox([]string{problem.Render(err.Error())})
 			return
 		}
-		s.onChar = &triedView{lines: triedLines(c.Name, t.Name, tried)}
+		s.onChar = textBox(triedLines(c.Name, t.Name, tried))
 	}
 	if len(chars) == 1 {
 		on(chars[0])
@@ -124,6 +115,11 @@ func (ed *Editor) tryScript() tea.Cmd {
 	}
 	s.pick = p
 	return nil
+}
+
+// textBox is a box with lines that wrap where they must.
+func textBox(lines []string) *scrollBox {
+	return &scrollBox{lines: func(w int) []string { return wrapHanging(lines, w) }}
 }
 
 func triedLines(name, entry string, t *character.Tried) []string {
@@ -151,46 +147,4 @@ func triedLines(name, entry string, t *character.Tried) []string {
 		out = append(out, t.On...)
 	}
 	return out
-}
-
-// key scrolls; it reports whether the box stays.
-func (v *triedView) key(k tea.KeyPressMsg) bool {
-	switch k.String() {
-	case "down", "j":
-		v.pager++
-	case "up", "k":
-		v.pager--
-	case "pgdown", "ctrl+d", "space":
-		v.pager += v.shown
-	case "pgup", "ctrl+u":
-		v.pager -= v.shown
-	default:
-		return false
-	}
-	return true
-}
-
-func (v *triedView) view(w, h int) string {
-	var lines []string
-	for _, l := range v.lines {
-		if ansi.StringWidth(l) <= w {
-			lines = append(lines, l)
-			continue
-		}
-		for i, x := range render.Wrap([]render.Seg{{Text: ansi.Strip(l)}}, max(w-2, 10)) {
-			if i > 0 {
-				lines = append(lines, "  "+x.Plain())
-			} else {
-				lines = append(lines, x.Plain())
-			}
-		}
-	}
-	hint := "any key closes"
-	v.shown = max(h-2, 1)
-	if len(lines) > v.shown {
-		hint = "↑/↓ scroll · esc closes"
-	}
-	v.pager = max(min(v.pager, len(lines)-v.shown), 0)
-	lines = lines[v.pager:min(v.pager+v.shown, len(lines))]
-	return strings.Join(append(append([]string(nil), lines...), "", dim.Render(hint)), "\n")
 }
