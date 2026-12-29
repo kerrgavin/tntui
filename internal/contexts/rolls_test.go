@@ -1,6 +1,7 @@
 package contexts
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -36,6 +37,39 @@ func asFighter(level int) func(c *character.Character) {
 	return func(c *character.Character) {
 		c.Classes = []character.Class{{Class: "Fighter|XPHB", Level: level}}
 		c.Equipment = []character.Item{{Item: "Longsword|XPHB", Equipped: true}}
+	}
+}
+
+// r in the Abilities step rolls all six scores, highest first, and asks
+// before it or the standard array replaces them.
+func TestRollAbilities(t *testing.T) {
+	a, c := charApp(t, srdDir(t))
+	typeKeys(a, ":new character", "enter", "Mialee", "enter")
+	c.build.goTo(slices.IndexFunc(buildSteps, func(s buildStep) bool { return s.key == "abilities" }))
+	theDice(t, 1, 2, 3, 4, 6, 6, 6, 1, 1, 1, 1, 1, 5, 5, 5, 5, 2, 6, 2, 4, 3, 3, 3, 6, // 9 18 3 15 12 12
+		4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5)
+	typeKeys(a, "a", "r") // the array isn't asked about
+	want := character.Scores{18, 15, 12, 12, 9, 3}
+	if got := onlyChar(t, c).Abilities; got != want {
+		t.Fatalf("rolled %v", got)
+	}
+	screenHas(t, screen(a), "Rolled 9, 18, 3, 15, 12, 12")
+	typeKeys(a, "r")
+	screenHas(t, screen(a), "Roll all six scores again?", "enter replaces 18 15 12 12 9 3")
+	typeKeys(a, "esc", "a")
+	screenHas(t, screen(a), "Use the standard array?")
+	typeKeys(a, "esc", "J")
+	want[0], want[1] = want[1], want[0]
+	if got := onlyChar(t, c).Abilities; got != want {
+		t.Fatalf("esc lost the scores: %v", got)
+	}
+	typeKeys(a, "r", "enter")
+	if got := onlyChar(t, c).Abilities; got != (character.Scores{15, 12, 12, 12, 12, 12}) {
+		t.Fatalf("rolled again %v", got)
+	}
+	typeKeys(a, "a", "enter")
+	if got := onlyChar(t, c).Abilities; got != standardArray {
+		t.Fatalf("the array %v", got)
 	}
 }
 

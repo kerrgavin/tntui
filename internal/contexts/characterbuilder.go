@@ -13,6 +13,7 @@ import (
 	"tntui/internal/body"
 	"tntui/internal/catalog"
 	"tntui/internal/character"
+	"tntui/internal/dice"
 	"tntui/internal/model"
 	"tntui/internal/render"
 	"tntui/internal/tui"
@@ -75,7 +76,7 @@ func builderKeys() []key.Binding {
 	b := func(k, help string) key.Binding { return key.NewBinding(key.WithKeys(k), key.WithHelp(k, help)) }
 	return []key.Binding{b("n / N", "next / previous step"), b("enter", "choose (and go on, where there's one answer)"),
 		b("space", "turn a choice on or off"), b("/", "search the choices"), b("o", "also list the other edition's entries"),
-		b("a", "spells: every class's · abilities: the standard array"), b("h / l, - / +", "abilities: which column, and change it"),
+		b("a", "spells: every class's · abilities: the standard array"), b("r", "abilities: roll 4d6 six times, without the lowest die"), b("h / l, - / +", "abilities: which column, and change it"),
 		b("p", "spells: prepared or not"), b("x", "clear, or remove an item"),
 		b("esc", "back to the steps, then to the sheet; everything is saved already")}
 }
@@ -602,7 +603,7 @@ func init() { // the steps refer to the builder, which lists them
 			return "Its skills, tools and feat are added for you."
 		}, value: func(b *builder) string { return character.RefName(b.ch().Background) }, rows: grouped("background", backgroundRows)},
 		{key: "features", title: "Features", hint: "space picks · / searches", help: featureHelp, value: featureValue, rows: featureRows},
-		{key: "abilities", title: "Abilities", hint: "h/l column · -/+ change · enter types · a standard array · J/K swap", help: abilityHelp,
+		{key: "abilities", title: "Abilities", hint: "r roll · a array · J/K swap · -/+ change · h/l column · enter types", help: abilityHelp,
 			value: func(b *builder) string {
 				if b.ch().Abilities == (character.Scores{10, 10, 10, 10, 10, 10}) {
 					return ""
@@ -1020,6 +1021,43 @@ func abilityHelp(b *builder) string {
 	return strings.Join(out, " ")
 }
 
+// standardArray is for who'd rather not roll: 27 points of point buy.
+var standardArray = character.Scores{15, 14, 13, 12, 10, 8}
+
+// rollAbilities rolls the six scores, 4d6 without the lowest die each, and
+// puts the highest first, to swap from there.
+func (b *builder) rollAbilities() tea.Cmd {
+	d, err := dice.Parse("4d6kh3")
+	if err != nil {
+		return tui.Status(err.Error())
+	}
+	var got character.Scores
+	var rolled []string
+	for i := range got {
+		r, _ := b.c.env.rolls.roll("Ability score", d)
+		got[i] = r.Total
+		rolled = append(rolled, strconv.Itoa(r.Total))
+	}
+	slices.SortFunc(got[:], func(x, y int) int { return y - x })
+	b.ch().Abilities = got
+	b.c.tell("Rolled " + strings.Join(rolled, ", ") + " (4d6 each, lowest dropped) · J/K swap")
+	return b.commit()
+}
+
+// replaceScores runs do, which sets all six scores. It asks first if that
+// loses some that were rolled or typed.
+func (b *builder) replaceScores(what string, do func() tea.Cmd) tea.Cmd {
+	now := b.ch().Abilities
+	sorted := now
+	slices.SortFunc(sorted[:], func(x, y int) int { return y - x })
+	if now == (character.Scores{10, 10, 10, 10, 10, 10}) || sorted == standardArray {
+		return do()
+	}
+	b.c.prompt = &linePrompt{title: what, help: fmt.Sprintf("enter replaces %s · esc keeps them", strings.Trim(fmt.Sprint(now), "[]")),
+		then: func(string) tea.Cmd { return do() }}
+	return nil
+}
+
 func abilityRows(b *builder) []buildRow {
 	c := b.ch()
 	cols := []*character.Scores{&c.Abilities, &c.Origin, &c.Increases}
@@ -1062,7 +1100,10 @@ func abilityRows(b *builder) []buildRow {
 			"h": side(-1), "left": side(-1), "l": side(1), "right": side(1),
 			"-": func() tea.Cmd { return set(cols[b.col][i] - 1) }, "+": func() tea.Cmd { return set(cols[b.col][i] + 1) },
 			"J": swap(1), "K": swap(-1),
-			"a": func() tea.Cmd { c.Abilities = character.Scores{15, 14, 13, 12, 10, 8}; return b.commit() },
+			"a": func() tea.Cmd {
+				return b.replaceScores("Use the standard array?", func() tea.Cmd { c.Abilities = standardArray; return b.commit() })
+			},
+			"r": func() tea.Cmd { return b.replaceScores("Roll all six scores again?", b.rollAbilities) },
 		}, pick: func() tea.Cmd {
 			b.c.prompt = &linePrompt{title: name, then: func(s string) tea.Cmd {
 				n, err := strconv.Atoi(strings.TrimPrefix(s, "+"))
