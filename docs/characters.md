@@ -43,6 +43,7 @@ In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip;
 
 | Key | Action |
 | --- | --- |
+| `Enter` / `Esc` | From the list to the tracker / back one pane |
 | `-` / `+` | Take damage (temporary hit points go first) / heal |
 | `t` | Temporary hit points |
 | `Space` / `Backspace` | In the tracker: use one / give one back |
@@ -50,6 +51,7 @@ In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip;
 | `D` | Dawn: magic items get charges back, asking what the dice rolled. A long rest asks about it too |
 | `c` | Conditions |
 | `r` | Roll: attacks and damage, saves, checks, features' dice. See below |
+| `C` | Cast a spell: it takes a slot, and concentration if it needs it, then rolls what the spell rolls |
 | `i` | Initiative |
 | `Space` on something that's off | Turn it on: Rage, Bladesong. It spends a use, and the sheet's numbers change. `Space` again turns it off; `Backspace` also gives the use back |
 | `a` / `x` | In the tracker: add a counter of your own (`Breath Weapon 3 long`) / remove it |
@@ -120,7 +122,7 @@ These still need you:
 - **Other bonuses** from feats, features and items. The Details step has a line for each number: `+1` adds to it, `15` replaces it.
   Counted already: most that are always on, and those of magic items you've equipped (and attuned to, if they need it).
   ▲ marks a save or skill that always has advantage and ▼ disadvantage, such as Stealth in heavy armor; those that depend on
-something are listed in words. Some that last a while, such as Rage's, count while they're on in the tracker. Charges of magic items don't.
+  something are listed in words. Some that last a while, such as Rage's, count while they're on in the tracker. Charges of magic items don't.
 - **Ability increases** from levels go in the Levels column of the Abilities step. Those of feats are added for you; if the feat
   lets you choose the ability, it's in the Features step.
 - **Spells of your choice** from feats and species are yours to add. The ones they name are added.

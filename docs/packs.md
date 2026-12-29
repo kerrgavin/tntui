@@ -99,6 +99,8 @@ versions or share a pack:
     field (`spells.yaml:25: spell Spark Ward: level: want a whole number`), and with any problem
     nothing is imported.
   - Locked packs are refused.
+  - If entries have [scripts](scripts.md), it says how many. Scripts can't reach your files or the network, and
+    `tntui -no-scripts` runs without any.
 
 ```yaml
 spell:

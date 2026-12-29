@@ -72,13 +72,13 @@ will look.
 | `Esc` (while editing) | Leave the field, keeping what you typed or toggled. If it can't be kept (a number that isn't one) the field stays open with the problem; `Esc` again gives up |
 | `x` | Clear the field |
 | `E` | Edit the field in `$VISUAL` or `$EDITOR` (default `vi`); on a group or list, all of it as JSON. Nothing else starts your editor |
-| `o` / `O` | Add an item to a list after / before this one (on the list's own row: at the end / start) |
+| `o` / `O` | Add an item to a list after / before this one (on the list's own row: at the end / start). `o` on Script: add a ready-made piece |
 | `dd` | Delete the list item |
 | `s` | On Script: write what's read from the text |
 | `t` | On Script: try it on one of your characters |
 | `J` / `K` | Move the list item down / up |
 | `{` / `}` | Skip to the previous / next list item |
-| `?` | Markup help: the card text syntax and the tags |
+| `?` | Help: the card text syntax and the tags, or on Script what a script can do. `↑`/`↓` scroll it |
 | `Ctrl-s` | Save, reload and show the card |
 | `Esc`, `q` | Close; asks first if there are unsaved changes |
 | `Ctrl-d`/`Ctrl-u` | Scroll the preview |
@@ -86,7 +86,7 @@ will look.
 **Card text** (a spell's text, "At higher levels") is edited in a text area under its field, in the
 text form described in [content-schema.md](content-schema.md); the card on the right follows
 as you type. `Enter` starts a new line with the same indentation, `Esc` leaves the area, and
-`Ctrl-g` shows the markup help. A line the text form can't read is marked `⚠` with the problem
+`Ctrl-g` shows the help. A line the text form can't read is marked `⚠` with the problem
 underneath. `E` opens the same text in your editor instead.
 
 **Lists** of things with parts, such as casting times, show each item's fields, numbered when there

@@ -12,7 +12,7 @@ is the contract for what a pack **holds**:
 It covers what the content means. [`pack-format.md`](pack-format.md) covers how the file is laid out:
 sections, encoding and compression.
 
-Implementation: `internal/schema`. Current content schema version: **3** (`schema.Version`).
+Implementation: `internal/schema`. Current content schema version: **4** (`schema.Version`).
 
 The sections marked _generated_ are written from the code by
 `go test ./internal/schema -update`, and a test fails when they're out of date.
@@ -46,6 +46,10 @@ else changed, so version 1 packs are read as they are.
 
 **Version 3** added the `loottable` kind and its `{@lootTable}` link tag. Nothing else changed,
 so older packs are read as they are.
+
+**Version 4** put a `script` field, in Lua, in place of `effects` on class and subclass features, feats, optional features,
+species, backgrounds, items, base items and magic variants (see [scripts.md](scripts.md)). The migration writes an older pack's
+effects as a script.
 
 **Optional fields added to version 1:**
 - `body.Item` `baseItem` and `variant`: what an item made in the app was built from, as

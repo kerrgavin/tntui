@@ -45,10 +45,13 @@ It moves like vim, has a `:` command bar like k9s, and lays out panes for each k
   edition's rules.
 - **Use random tables.** Type the number you rolled on an encounter or treasure table, and the stat blocks or item cards of
   that row come up.
-- **Keep characters.** Build one step by step with 2014 or 2024 rules, then track its hit points, spell slots and limited uses.
-  Each is one small file, easy to share.
+- **Keep characters.** Build one step by step with 2014 or 2024 rules, then track its hit points, spell slots, limited uses,
+  conditions, concentration and companions. Each is one small file, easy to share.
+- **Roll dice, or don't.** `r` rolls for a character, monster or spell with the bonuses worked out, and `:roll 2d6+3` works
+  anywhere. If you'd rather roll your own, type the total.
 - **Make homebrew.** Each kind of entry has a form shaped like its card: monsters, spells, items, classes and the rest.
-  Change a book's entry, and your version takes its place.
+  Change a book's entry, and your version takes its place. What it does to a character sheet can be read from its text, or be a
+  small [Lua script](docs/scripts.md), which can't reach your files or the network.
 
 It's not a virtual tabletop: apart from your characters' own sheets, initiative and hit points stay at your table.
 
@@ -75,6 +78,7 @@ reference chapters, so those screens start out empty.
 | `1`–`9`, `Tab` | Go to a pane by its number, or to the next one |
 | `]` then `Enter` | Pick a link in a card, and follow it |
 | `Esc`, `Ctrl-o` | Back |
+| `r`, `:roll 2d6+3` | Roll for the monster, spell or character shown; roll any dice |
 | `?` | Every key of the screen you're on |
 | `q` | Quit |
 
@@ -88,6 +92,7 @@ reference chapters, so those screens start out empty.
 | [Encounters and treasure](docs/encounters.md) | Encounters, encounter tables and loot tables |
 | [Characters](docs/characters.md) | Making, playing and sharing characters |
 | [Homebrew](docs/homebrew.md) | Making and changing entries |
+| [Scripts](docs/scripts.md) | What an entry does to a character sheet and in play, in Lua |
 | [Packs](docs/packs.md) | Where content comes from: adding, building, importing and exporting |
 | [Development](docs/development.md) | Code layout, tests and speed targets |
 | [Content schema](docs/content-schema.md), [pack format](docs/pack-format.md) | What packs hold, and the file format |
