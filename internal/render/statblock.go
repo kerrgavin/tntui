@@ -883,7 +883,9 @@ func speedText(m *body.Monster, one bool) string {
 	return strings.Join(parts, joiner)
 }
 
-func initiativeBonus(m *body.Monster) (int, bool) {
+// InitiativeBonus is what a creature adds to initiative; ok is false if it
+// has none.
+func InitiativeBonus(m *body.Monster) (int, bool) {
 	dex := m.Abilities[1]
 	in := m.Initiative
 	switch {
@@ -905,7 +907,7 @@ func initiativeBonus(m *body.Monster) (int, bool) {
 
 // initiativeText is getInitiativePart: "+2 (12)".
 func initiativeText(m *body.Monster) string {
-	b, ok := initiativeBonus(m)
+	b, ok := InitiativeBonus(m)
 	if !ok {
 		return "—"
 	}

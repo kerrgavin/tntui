@@ -5,11 +5,13 @@ package contexts
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/character"
 	"tntui/internal/editor"
 	"tntui/internal/model"
 	"tntui/internal/render"
@@ -25,11 +27,15 @@ type Env struct {
 	Renderer *render.Renderer
 	// Editor is the editor context (T69), which contexts open on an entry.
 	Editor *editor.Editor
+	// CharacterDir is the folder of character files; "" for none. It's set
+	// before Registry.
+	CharacterDir string
 
 	tags map[string][]string // tagsOf's answers, by kinds
 	// foundOn is the item whose "Found On:" link is being followed, so
 	// :loot can choose its row (T95).
 	foundOn *model.Ref
+	rolls   rollLog
 }
 
 // tagsOf lists the tags (T74) on entries of the kinds, sorted, for the
@@ -64,12 +70,25 @@ func (env *Env) tagsOf(kinds ...model.Kind) []string {
 // NewEnv builds the search index and renderer for a catalog.
 func NewEnv(c *catalog.Catalog) *Env {
 	r := render.NewRenderer()
-	return &Env{Catalog: c, Index: search.New(c), Renderer: r, Editor: editor.New(c, r)}
+	env := &Env{Catalog: c, Index: search.New(c), Renderer: r, Editor: editor.New(c, r)}
+	env.Editor.Characters = func() []*character.Character {
+		st := character.Store{Dir: env.CharacterDir}
+		st.Sync()
+		var out []*character.Character
+		for _, e := range st.Entries {
+			if e.C != nil {
+				out = append(out, e.C)
+			}
+		}
+		return out
+	}
+	return env
 }
 
 // Registry returns every context, home first: the app opens on it (T84).
 func Registry(env *Env) *tui.Registry {
 	home := NewHome(env)
+	chars := NewCharacters(env)
 	reg := tui.NewRegistry(
 		home,
 		NewMonsters(env),
@@ -86,13 +105,15 @@ func Registry(env *Env) *tui.Registry {
 		NewTables(env),
 		NewLoot(env),
 		NewScreen(env),
+		chars,
 		env.Editor,
 	)
 	reg.Commands = map[string]tui.Command{
-		"new":    {Run: env.Editor.Command, Args: env.Editor.CommandArgs},
+		"new":    newCommand(env, chars),
 		"edit":   editCommand(env, reg),
 		"delete": onCard(reg, "delete", env.Editor.Delete), // T73
 		"copy":   onCard(reg, "copy", env.Editor.Copy),     // T81
+		"roll":   rollCommand(env),
 	}
 	reg.Route = func(k model.Kind) string { return linkContexts[k] }
 	reg.Catalog = env.Catalog
@@ -231,6 +252,22 @@ func (env *Env) versionLinks(ids []catalog.EntityID) []render.VersionLink {
 	return out
 }
 
+// newCommand is :new: a character, or an entry in a homebrew pack.
+func newCommand(env *Env, chars *Characters) tui.Command {
+	return tui.Command{Run: func(args, from string) tea.Cmd {
+		if strings.EqualFold(strings.TrimSpace(args), "character") {
+			return chars.New()
+		}
+		return env.Editor.Command(args, from)
+	}, Args: func(done []string) []string {
+		out := env.Editor.CommandArgs(done)
+		if len(done) == 0 {
+			out = append(out, "character")
+		}
+		return out
+	}}
+}
+
 // editCommand is ":edit" (and Ctrl-e): it opens the entry the context
 // shows in the editor (T78).
 func editCommand(env *Env, reg *tui.Registry) tui.Command {
@@ -244,6 +281,9 @@ func onCard(reg *tui.Registry, what string, run func(catalog.EntityID, string) t
 		i, ok := reg.Lookup(from)
 		if !ok {
 			return nil
+		}
+		if c, ok := reg.At(i).(*Characters); ok { // files, not entries
+			return c.command(what)
 		}
 		if c, ok := reg.At(i).(carding); ok {
 			if id, ok := c.card(); ok {

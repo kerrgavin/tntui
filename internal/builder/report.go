@@ -247,6 +247,22 @@ func WriteReport(w io.Writer, res *Result, elapsed time.Duration) error {
 		}
 	}
 
+	x := res.Scripts
+	p("\n## What entries do to a character\n\n")
+	p("%d of %d features, feats, species, backgrounds, options and items have a script, %d of them written by hand.\n", x.With, x.Entries, x.ByHand)
+	for _, l := range []struct {
+		title string
+		list  []string
+	}{{"Proficiencies in words that aren't understood", x.Unread}, {"Hand-written scripts for nothing there is", x.Unused}} {
+		p("\n### %s (%d)\n\n", l.title, len(l.list))
+		if len(l.list) == 0 {
+			p("None.\n")
+		}
+		for _, t := range l.list {
+			p("- %s\n", t)
+		}
+	}
+
 	byStage := map[string][]Problem{}
 	for _, pr := range res.Problems {
 		byStage[pr.Stage] = append(byStage[pr.Stage], pr)

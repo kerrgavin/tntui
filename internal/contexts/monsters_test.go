@@ -20,7 +20,7 @@ import (
 // packsDir is ./packs, or $TNTUI_PACKS; the test is skipped without packs.
 func packsDir(tb testing.TB) string {
 	tb.Helper()
-	dir := filepath.Join(testutil.RepoRoot(tb), "packs")
+	dir := testutil.PacksDir(tb)
 	if d := os.Getenv("TNTUI_PACKS"); d != "" {
 		dir = d
 	}
@@ -134,8 +134,14 @@ func typeKeys(a *tui.App, keys ...string) {
 			send(tea.KeyPressMsg{Code: tea.KeyEnter}, 0)
 		case "esc":
 			send(tea.KeyPressMsg{Code: tea.KeyEscape}, 0)
+		case "left":
+			send(tea.KeyPressMsg{Code: tea.KeyLeft}, 0)
+		case "right":
+			send(tea.KeyPressMsg{Code: tea.KeyRight}, 0)
 		case "tab":
 			send(tea.KeyPressMsg{Code: tea.KeyTab}, 0)
+		case "backspace":
+			send(tea.KeyPressMsg{Code: tea.KeyBackspace}, 0)
 		default:
 			for _, r := range k {
 				send(tea.KeyPressMsg{Code: r, Text: string(r)}, 0)

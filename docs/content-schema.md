@@ -12,7 +12,7 @@ is the contract for what a pack **holds**:
 It covers what the content means. [`pack-format.md`](pack-format.md) covers how the file is laid out:
 sections, encoding and compression.
 
-Implementation: `internal/schema`. Current content schema version: **3** (`schema.Version`).
+Implementation: `internal/schema`. Current content schema version: **4** (`schema.Version`).
 
 The sections marked _generated_ are written from the code by
 `go test ./internal/schema -update`, and a test fails when they're out of date.
@@ -46,6 +46,10 @@ else changed, so version 1 packs are read as they are.
 
 **Version 3** added the `loottable` kind and its `{@lootTable}` link tag. Nothing else changed,
 so older packs are read as they are.
+
+**Version 4** put a `script` field, in Lua, in place of `effects` on class and subclass features, feats, optional features,
+species, backgrounds, items, base items and magic variants (see [scripts.md](scripts.md)). The migration writes an older pack's
+effects as a script.
 
 **Optional fields added to version 1:**
 - `body.Item` `baseItem` and `variant`: what an item made in the app was built from, as
@@ -547,6 +551,7 @@ Kinds: `item`, `baseitem`, `magicvariant`.
 | `aliases` | []string |  | **Aliases.** Other names search finds it by. |
 | `baseItem` | ref (Name\|Source) |  | **Base item.** For an item made in the app: the base item whose stats it copies, as Name\|Source. |
 | `variant` | ref (Name\|Source) |  | **Variant.** For an item made in the app: the generic variant whose rarity and text it copies, as Name\|Source. |
+| `script` | Lua |  | **Script.** Lua that says what it does to a character sheet and in play; see scripts.md. In homebrew without one, it's read from the text. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Feat
@@ -567,6 +572,7 @@ Kinds: `feat`.
 | `requires` | []string |  | **Prerequisite kinds.** What the prerequisite asks for, for filters. One of: `level`, `ability`, `feat`, `background`, `proficiency`, `campaign`, `feature`, `species`, `spellcasting`, `category`, `other`. |
 | `abilities` | []string |  | **Ability increases.** Abilities it can increase. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
 | `repeats` | bool |  | **Repeatable.** It can be taken more than once. |
+| `script` | Lua |  | **Script.** Lua that says what it does to a character sheet and in play; see scripts.md. In homebrew without one, it's read from the text. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Condition
@@ -684,6 +690,7 @@ Kinds: `classfeature`.
 | `classSource` | string | yes | **Class source.** The class's source. |
 | `level` | int |  | **Level.** The class level it's gained at. 1–20. |
 | `entries` | entries |  | **Text.** What the feature does. |
+| `script` | Lua |  | **Script.** Lua that says what it does to a character sheet and in play; see scripts.md. In homebrew without one, it's read from the text. |
 
 #### body.SubclassFeature
 
@@ -698,6 +705,7 @@ Kinds: `subclassfeature`.
 | `classSource` | string | yes | **Class source.** The class's source. |
 | `level` | int |  | **Level.** The class level it's gained at. 1–20. |
 | `entries` | entries |  | **Text.** What the feature does. |
+| `script` | Lua |  | **Script.** Lua that says what it does to a character sheet and in play; see scripts.md. In homebrew without one, it's read from the text. |
 | `subclassShortName` | string | yes | **Subclass.** The subclass's short name. |
 | `subclassSource` | string | yes | **Subclass source.** The subclass's source. |
 
@@ -745,6 +753,7 @@ Kinds: `optionalfeature`.
 | `prereqClasses` | []string |  | **Prerequisite classes.** Classes its prerequisite names, in lower case. |
 | `consumes` | string |  | **Consumes.** The resource it uses: Superiority Die, Sorcery Point. |
 | `prereqSummary` | string |  | **Prerequisite summary.** A short prerequisite for the list; empty for none. |
+| `script` | Lua |  | **Script.** Lua that says what it does to a character sheet and in play; see scripts.md. In homebrew without one, it's read from the text. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Species
@@ -771,6 +780,7 @@ Kinds: `species`.
 | `lineage` | bool |  | **Lineage.** A lineage (custom origin) rather than a species. |
 | `base` | bool |  | **Base race.** A race with subraces, listed with them. |
 | `subrace` | bool |  | **Subrace.** A subrace merged with its race. |
+| `script` | Lua |  | **Script.** Lua that says what it does to a character sheet and in play; see scripts.md. In homebrew without one, it's read from the text. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Background
@@ -789,6 +799,7 @@ Kinds: `background`.
 | `tools` | []string |  | **Tools.** Tool proficiencies it grants, for filters. |
 | `feats` | []string |  | **Feats.** Feats it grants, for filters. |
 | `abilities` | []string |  | **Ability scores.** Abilities it can increase. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
+| `script` | Lua |  | **Script.** Lua that says what it does to a character sheet and in play; see scripts.md. In homebrew without one, it's read from the text. |
 | `tags` | []string |  | **Tags.** Your own labels, for filtering: curse, playtest, setting:eberron-lite. #curse in a filter finds them. |
 
 #### body.Reference

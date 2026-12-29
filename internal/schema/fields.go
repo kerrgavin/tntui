@@ -17,6 +17,7 @@ const (
 	Dice           // a dice expression: "2d6", "10d10 + 30"
 	CR             // a challenge rating: "0", "1/8", "1/4", "1/2", "1"–"30"
 	RefString      // an entry ref as text, "Name|Source"
+	Lua            // a script
 )
 
 func (t Type) String() string {
@@ -29,6 +30,8 @@ func (t Type) String() string {
 		return "CR"
 	case RefString:
 		return "ref (Name|Source)"
+	case Lua:
+		return "Lua"
 	}
 	return ""
 }
@@ -67,6 +70,9 @@ func describe[T any](ds ...Desc) {
 	t := reflect.TypeFor[T]()
 	if _, dup := descs[t]; dup {
 		panic("schema: " + t.String() + " described twice")
+	}
+	if f, ok := t.FieldByName("Script"); ok && len(f.Index) == 1 {
+		ds = append(ds, scriptF())
 	}
 	if f, ok := t.FieldByName("Tags"); ok && f.Type == reflect.TypeFor[[]string]() && isBody(t) {
 		ds = append(ds, tagsF()) // every entry kind's last field (T74)

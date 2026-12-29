@@ -29,6 +29,7 @@ type Monsters struct {
 	// templates maps a creature to the templates naming it as an example
 	// or as a related stat block (T60); built on first render.
 	templates map[catalog.EntityID]templateLinks
+	rollBox
 }
 
 type templateLinks struct{ example, related []catalog.EntityID }
@@ -53,7 +54,7 @@ func NewMonsters(env *Env) *Monsters {
 func (m *Monsters) Name() string      { return "monsters" }
 func (m *Monsters) Aliases() []string { return []string{"mon"} }
 func (m *Monsters) Keys() []key.Binding {
-	return append(m.b.Keys(), lairKey, addKeys.Add, addKeys.Other)
+	return append(m.b.Keys(), rollKey, lairKey, addKeys.Add, addKeys.Other)
 }
 
 // addKeys put the monster shown in an encounter (T90).
@@ -80,12 +81,17 @@ func (m *Monsters) Layout() tui.Node {
 }
 
 // CapturesInput is true while the filter or a picker is open.
-func (m *Monsters) CapturesInput() bool { return m.b.CapturesInput() || m.env.Editor.Choosing() }
+func (m *Monsters) CapturesInput() bool {
+	return m.b.CapturesInput() || m.env.Editor.Choosing() || m.roller != nil
+}
 
 // Overlay draws the version picker, or asks which encounter.
 func (m *Monsters) Overlay(w, h int) string {
 	if m.env.Editor.Choosing() {
 		return m.env.Editor.Chooser(w, h)
+	}
+	if m.roller != nil {
+		return m.roller.view(w, h)
 	}
 	return m.b.Overlay(w, h)
 }
@@ -95,7 +101,14 @@ func (m *Monsters) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
 		switch {
 		case m.env.Editor.Choosing():
 			return m, m.env.Editor.ChooserKey(k)
+		case m.roller != nil:
+			return m, m.press(k)
 		case m.CapturesInput():
+		case key.Matches(k, rollKey):
+			if id, ok := m.b.Current(); ok {
+				return m, m.openFor(m.env, id)
+			}
+			return m, nil
 		case key.Matches(k, lairKey):
 			return m, m.toLair()
 		case key.Matches(k, addKeys.Add, addKeys.Other):

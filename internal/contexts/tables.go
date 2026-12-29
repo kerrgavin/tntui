@@ -24,8 +24,8 @@ import (
 
 // Tables is the encounter tables screen (T88): the tables, the chosen
 // one's rows, and the chosen row's text with the stat block of every
-// creature in it. The app rolls nothing (PLAN D26): a number typed on the
-// table goes to the row holding it.
+// creature in it. A number typed on the table goes to the row
+// holding it, and r then enter rolls one.
 type Tables struct {
 	env      *Env
 	b        *tui.Browser // the list; its detail is unused
@@ -40,14 +40,16 @@ type Tables struct {
 	rowPicker
 
 	blocks statBlocks // the row's text and creatures
+	rollBox
 }
 
 // TableKeys are the tables context's own bindings.
-var TableKeys = struct{ In, Out, Digit, Roll, Next, Prev, Printing, Encounter key.Binding }{
+var TableKeys = struct{ In, Out, Digit, Roll, Creature, Next, Prev, Printing, Encounter key.Binding }{
 	In:        key.NewBinding(key.WithKeys("enter"), key.WithHelp("enter", "list → table → stat blocks")),
 	Out:       key.NewBinding(key.WithKeys("esc"), key.WithHelp("esc", "back one pane")),
 	Digit:     key.NewBinding(key.WithKeys("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"), key.WithHelp("0-9", "in the table: go to the row for what you rolled")),
-	Roll:      key.NewBinding(key.WithKeys("r"), key.WithHelp("r", "type a roll, from any pane")),
+	Roll:      key.NewBinding(key.WithKeys("r"), key.WithHelp("r", "type a roll, or enter rolls the dice; from any pane")),
+	Creature:  key.NewBinding(key.WithKeys("R"), key.WithHelp("R", "roll for the creature: attacks, damage, saves, checks")),
 	Next:      key.NewBinding(key.WithKeys("n", "}"), key.WithHelp("n / N", "next / previous creature's stat block")),
 	Prev:      key.NewBinding(key.WithKeys("N", "{")),
 	Printing:  key.NewBinding(key.WithKeys("v"), key.WithHelp("v", "another printing: of the creature, or in the list, of the table")),
@@ -83,7 +85,7 @@ func (t *Tables) Name() string      { return "tables" }
 func (t *Tables) Aliases() []string { return []string{"tab", "random"} }
 
 func (t *Tables) Keys() []key.Binding {
-	return []key.Binding{TableKeys.In, TableKeys.Out, TableKeys.Digit, TableKeys.Roll, TableKeys.Next, TableKeys.Printing, TableKeys.Encounter,
+	return []key.Binding{TableKeys.In, TableKeys.Out, TableKeys.Digit, TableKeys.Roll, TableKeys.Creature, TableKeys.Next, TableKeys.Printing, TableKeys.Encounter,
 		tui.BrowserKeys.Filter, tui.ListKeys.Accept, tui.ListKeys.ClearFilter, tui.ListKeys.Up, tui.ListKeys.Down,
 		tui.ListKeys.Top, tui.ListKeys.Bottom, tui.ListKeys.HalfDown, tui.ListKeys.HalfUp, tui.LinkKeys.Next, tui.LinkKeys.Follow}
 }
@@ -127,10 +129,15 @@ func (t *Tables) rowTitle() string {
 	return "Roll " + render.RollRange(r.Min, r.Max)
 }
 
-func (t *Tables) CapturesInput() bool { return t.b.CapturesInput() || t.env.Editor.Choosing() }
+func (t *Tables) CapturesInput() bool {
+	return t.b.CapturesInput() || t.env.Editor.Choosing() || t.roller != nil
+}
 func (t *Tables) Overlay(w, h int) string {
 	if t.env.Editor.Choosing() {
 		return t.env.Editor.Chooser(w, h)
+	}
+	if t.roller != nil {
+		return t.roller.view(w, h)
 	}
 	return t.b.Overlay(w, h)
 }
@@ -160,6 +167,8 @@ func (t *Tables) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
 	switch {
 	case t.env.Editor.Choosing():
 		return t, t.env.Editor.ChooserKey(k)
+	case t.roller != nil:
+		return t, t.press(k)
 	case t.b.CapturesInput():
 		cmd = t.b.Update(k, focus, "list", "")
 	case key.Matches(k, TableKeys.Encounter):
@@ -173,6 +182,12 @@ func (t *Tables) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
 	case key.Matches(k, TableKeys.Roll) && t.table != nil:
 		t.roll, t.asking = "", true
 		return t, tui.FocusPane("table")
+	case inTable && key.Matches(k, TableKeys.Creature):
+		ids := t.blocks.now().ids
+		if len(ids) == 0 {
+			return t, tui.Status("no creature in this row")
+		}
+		return t, t.openFor(t.env, ids[max(t.blocks.cur, 0)])
 	case inTable && key.Matches(k, TableKeys.Next):
 		t.blocks.move(1)
 	case inTable && key.Matches(k, TableKeys.Prev):
@@ -188,6 +203,8 @@ func (t *Tables) Update(msg tea.Msg, focus string) (tui.Context, tea.Cmd) {
 	case focus == "table":
 		switch {
 		case t.asking && key.Matches(k, TableKeys.Out): // only closes the prompt
+		case t.asking && t.roll == "" && key.Matches(k, TableKeys.In):
+			cmd = t.rollTable(t.env, t.table.Dice)
 		case key.Matches(k, TableKeys.In):
 			cmd = tui.FocusPane("detail")
 		case key.Matches(k, TableKeys.Out):

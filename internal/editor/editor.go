@@ -21,6 +21,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/character"
 	"tntui/internal/encounter"
 	"tntui/internal/model"
 	"tntui/internal/pack"
@@ -46,6 +47,10 @@ type Editor struct {
 
 	chooser *picker // over another screen (T90)
 	fill    *fill   // the encounter monsters are added to (T90)
+
+	// Characters are the player's, to try scripts on; nil for none.
+	Characters func() []*character.Character
+	lastTried  string // the name of the one last tried on
 }
 
 // New returns the editor for a catalog.
@@ -64,9 +69,12 @@ type session struct {
 	area     *textArea // a text area for the current row (T70)
 	pick     *picker
 	confirm  *confirm
-	help     bool             // the markup help is up
-	pendingD bool             // d was pressed: dd deletes an item
-	problems []schema.Problem // live validation
+	help     *scrollBox          // the help, while it is up
+	pendingD bool                // d was pressed: dd deletes an item
+	notes    map[string]string   // beside a row, by its path
+	tried    map[string][]string // what character.Try said, by script
+	onChar   *scrollBox          // a script tried on a character
+	problems []schema.Problem    // live validation
 	saveErr  string
 	preview  tui.Pager
 	done     bool // saved or closed: a snapshot of it restores nothing
@@ -133,6 +141,9 @@ func (ed *Editor) Layout() tui.Node {
 		if ed.s.t.modified() {
 			title += " ●"
 		}
+	}
+	if ed.s != nil && ed.s.area != nil && ed.s.area.code { // its lines need the room
+		return tui.Pane{ID: "form", Title: title}
 	}
 	return tui.Row(
 		tui.Item{Size: tui.Size{Weight: 2, Min: 36}, Node: tui.Pane{ID: "form", Title: title}},
@@ -230,6 +241,15 @@ func (ed *Editor) refreshAt(path string) {
 	s.doubts = nil
 	if t, ok := s.t.(*entityTarget); ok {
 		s.doubts = t.doubts()
+	}
+	var odd map[string][]string
+	if s.notes, odd = ed.scriptNotes(); len(odd) > 0 {
+		if s.doubts == nil {
+			s.doubts = map[string][]string{}
+		}
+		for path, d := range odd {
+			s.doubts[path] = append(s.doubts[path], d...)
+		}
 	}
 	ed.followRow()
 }
@@ -453,12 +473,19 @@ func (ed *Editor) key(k tea.KeyPressMsg) tea.Cmd {
 			return ed.close()
 		}
 		return nil
-	case s.help:
+	case s.help != nil:
 		if k.String() == "ctrl+s" {
-			s.help = false
+			s.help = nil
 			return ed.save()
 		}
-		s.help = false
+		if !s.help.key(k) {
+			s.help = nil
+		}
+		return nil
+	case s.onChar != nil:
+		if !s.onChar.key(k) {
+			s.onChar = nil
+		}
 		return nil
 	}
 	if (s.pick != nil || s.input != nil || s.area != nil) && k.Mod&tea.ModAlt != 0 {
@@ -516,11 +543,17 @@ func (ed *Editor) key(k tea.KeyPressMsg) tea.Cmd {
 			return ed.openEditor(s.cur)
 		}
 	case "o", "O":
-		if r := &s.rows[s.cur]; r.inItems() {
+		if r := &s.rows[s.cur]; r.kind == rowScript {
+			return ed.addSnippet()
+		} else if r.inItems() {
 			ed.addItem(r, k.String() == "O")
 		}
 	case "v":
 		ed.nextPrinting()
+	case "s":
+		return ed.scriptFromText()
+	case "t":
+		return ed.tryScript()
 	case "d":
 		if s.rows[s.cur].item >= 0 {
 			s.pendingD = true
@@ -539,7 +572,7 @@ func (ed *Editor) key(k tea.KeyPressMsg) tea.Cmd {
 			}
 		}
 	case "?":
-		s.help = true
+		s.help = helpFor(s.rows[s.cur].kind)
 	case "ctrl+s":
 		return ed.save()
 	case "esc", "q":
@@ -621,10 +654,13 @@ func (ed *Editor) editRow() tea.Cmd {
 		row := s.cur
 		p.onChoose = func(values []string) tea.Cmd {
 			rr := &ed.s.rows[row]
-			v := rr.target(ed.s.t.body())
 			if rr.kind == rowEnum {
-				v.SetString(values[0])
-			} else if len(values) == 0 {
+				rr.write(ed.s.t.body(), func(v reflect.Value) { v.SetString(values[0]) })
+				ed.refresh()
+				return nil
+			}
+			v := rr.target(ed.s.t.body())
+			if len(values) == 0 {
 				v.Set(reflect.Zero(v.Type()))
 			} else {
 				v.Set(reflect.ValueOf(values))
@@ -635,9 +671,13 @@ func (ed *Editor) editRow() tea.Cmd {
 		s.pick = p
 	case rowRefs:
 		ed.pickRefs(s.cur)
-	case rowEntries, rowJSON, rowBlock:
+	case rowEntries, rowJSON, rowBlock, rowScript:
 		if r.oneLine() {
 			s.input, s.inputErr = newLineInput(r.text(b)), ""
+			return nil
+		}
+		if r.kind == rowScript {
+			ed.openScript(r.editText(b))
 			return nil
 		}
 		s.area = newTextArea(r.editText(b))
@@ -728,6 +768,8 @@ func (ed *Editor) openEditor(i int) tea.Cmd {
 	ext := ".json"
 	if r.kind == rowEntries || r.kind == rowText || r.kind == rowMarkup || r.block != nil {
 		ext = ".txt"
+	} else if r.kind == rowScript {
+		ext = ".lua"
 	}
 	f, err := os.CreateTemp("", "tntui-edit-*"+ext)
 	if err != nil {
@@ -889,7 +931,11 @@ func (ed *Editor) formView(w, h int) string {
 		label := mark + pad + r.label
 		label += strings.Repeat(" ", max(labelW-ansi.StringWidth(label), 0))
 		val := r.display(b)
-		if n := s.t.note(ed, r.path); n != "" && r.pending == "" {
+		n := s.t.note(ed, r.path)
+		if n == "" {
+			n = s.notes[r.path]
+		}
+		if n != "" && r.pending == "" {
 			if val != "" {
 				val += "  "
 			}
@@ -917,8 +963,12 @@ func (ed *Editor) formView(w, h int) string {
 		}
 		lines = append(lines, line)
 		if i == s.cur && s.area != nil {
-			areaH := max(min(len(s.area.segments(max(w-2, 4)))+1, h-8-len(s.doubts[r.path])), 3)
-			lines = append(lines, s.area.View(w, areaH, r.errLines)...)
+			areaH := max(min(len(s.area.segments(max(w-s.area.gutter(), 4)))+1, h-8-len(s.doubts[r.path])), 3)
+			bad, odd := r.errLines, map[int]bool(nil)
+			if r.kind == rowScript {
+				bad, odd = ed.scriptMarks(i)
+			}
+			lines = append(lines, s.area.View(w, areaH, bad, odd)...)
 			curLine = len(lines) - 1
 		}
 		for _, p := range ed.rowProblems(i) {
@@ -1011,8 +1061,10 @@ func (ed *Editor) Overlay(w, h int) string {
 	switch {
 	case s.confirm != nil:
 		return boxStyle.Render(s.confirm.question)
-	case s.help:
-		return boxStyle.Render(markupHelp(min(w-6, 76), h-4))
+	case s.help != nil:
+		return boxStyle.Render(s.help.view(min(w-6, 90), h-4))
+	case s.onChar != nil:
+		return boxStyle.Render(s.onChar.view(min(w-6, 90), h-4))
 	case s.pick != nil:
 		return boxStyle.Render(s.pick.view(min(w-6, 80), h-4))
 	}
@@ -1078,8 +1130,16 @@ func (ed *Editor) areaKey(k tea.KeyPressMsg) tea.Cmd {
 		s.area = nil
 		return ed.save()
 	case "ctrl+g":
-		s.help = true
+		s.help = helpFor(s.rows[s.cur].kind)
 		return nil
+	}
+	if s.area.code {
+		switch k.String() {
+		case "ctrl+o":
+			return ed.addSnippet()
+		case "ctrl+t":
+			return ed.tryScript()
+		}
 	}
 	if s.area.Update(k) {
 		ed.readArea()
@@ -1098,6 +1158,8 @@ func (ed *Editor) keyHints() string {
 		return `enter done · \goblin isn't linked · ctrl+s save`
 	case s.area != nil && s.rows[s.cur].kind == rowBlock:
 		return "esc done · a line each · ctrl+g markup help · ctrl+s save"
+	case s.area != nil && s.rows[s.cur].kind == rowScript:
+		return "esc done · ctrl+o add a piece · ctrl+t try it · ctrl+g help · ctrl+s save"
 	case s.area != nil:
 		return "esc done · ctrl+g markup help · ctrl+s save"
 	case s.input != nil && s.inputErr != "":
@@ -1111,6 +1173,8 @@ func (ed *Editor) keyHints() string {
 	switch {
 	case r.item >= 0 && r.kind == rowRefs && r.ref.kind == model.KindMonster:
 		return "enter pick · v other printing · o add · dd delete · J/K move · ctrl+s save"
+	case r.kind == rowScript:
+		return "enter edit · t try on a character · o add a piece · s write it from the text · x clear · E $EDITOR · ? help"
 	case r.item >= 0:
 		return "o/O add · dd delete · J/K move · { } skip · enter edit · ctrl+s save · esc close"
 	case r.inItems() && r.block != nil:

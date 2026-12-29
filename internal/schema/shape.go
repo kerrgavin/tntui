@@ -54,7 +54,7 @@ func shape(t reflect.Type, prefix string, seen map[reflect.Type]bool, out *[]Fie
 		if name == "" {
 			name = f.Name
 		}
-		field(t, name, f.Type, prefix+name, strings.Contains(opts, "omitempty"), seen, out)
+		field(t, name, f.Type, prefix+name, strings.Contains(opts, "omit"), seen, out)
 	}
 }
 

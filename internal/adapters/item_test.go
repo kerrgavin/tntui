@@ -243,9 +243,7 @@ func TestItemOracle(t *testing.T) {
 		t.Skip("oracle comparison is slow")
 	}
 	data := testutil.DataDir(t)
-	if _, err := exec.LookPath("node"); err != nil {
-		t.Skip("node not installed")
-	}
+	testutil.NeedOracle(t)
 	ad := &Items{}
 	b := &builder.Builder{DataDir: data, Adapters: []builder.Adapter{ad}}
 	res, err := b.Build(t.TempDir())

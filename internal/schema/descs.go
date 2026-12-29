@@ -516,3 +516,8 @@ func describeOther() {
 		f("images", "Pictures", "How many pictures the source has, which aren't kept."),
 	)
 }
+
+// scriptF describes the script of the entries a character can have.
+func scriptF() Desc {
+	return f("script", "Script", "Lua that says what it does to a character sheet and in play; see scripts.md. In homebrew without one, it's read from the text.", as(Lua))
+}

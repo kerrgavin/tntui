@@ -6,7 +6,7 @@ entry's card beside it. A `:` command switches between screens, and the rest wor
 `tntui` opens on the home screen: a menu of the screens, with how many entries each holds in the
 books in use and, beside it, what the chosen one is for and how to search it.
 - `Enter` (or the screen's letter: `m` monsters, `s` spells, `i` items, `c` classes, `f` feats,
-  `p` species, `b` backgrounds, `o` options, `n` conditions, `r` rules, `E` your encounters,
+  `p` species, `b` backgrounds, `o` options, `n` conditions, `r` rules, `C` your characters, `E` your encounters,
   `t` encounter tables, `l` loot tables, `d` DM screen) opens it.
   `/` filters the menu. Under Tools, "New homebrew" starts `:new` and "Sources" opens `:sources`.
 - `:home` comes back from anywhere, on the screen you last chose; `Ctrl-o` also goes back.
@@ -22,6 +22,7 @@ In a screen such as monsters:
 
 | Key | Action |
 | --- | --- |
+| `:roll 2d6+3` | Roll dice: also `1d20+5 adv`, `4d6kh3`; `:roll` alone rolls the same again |
 | `:` | Command bar: type a context or command and press `Enter`. `Tab` completes; repeated `Tab` cycles the matches. `Esc` cancels. |
 | `Tab` / `Shift-Tab`, `1`–`9` | Move focus between panes |
 | `z` | Full screen: the focused pane alone, through followed links and back. `z` again shows every pane |
@@ -34,7 +35,8 @@ In a screen such as monsters:
 **Contexts:** `:monsters` (`:mon`), `:spells` (`:sp`), `:items` (`:it`), `:classes` (`:cl`), `:feats`
 (`:ft`), `:species` (`:race`, `:spc`), `:backgrounds` (`:bg`), `:options` (`:opt`: invocations,
 maneuvers, metamagic, …), `:conditions` (`:co`), `:rules` (`:ru`), `:encounters` (`:enc`), `:tables` (`:tab`: encounter tables),
-`:loot` (`:treasure`, `:hoard`: loot tables), `:screen` (`:dm`) and `:home` (`:welcome`).
+`:loot` (`:treasure`, `:hoard`: loot tables), `:screen` (`:dm`), `:characters`
+(`:char`, `:pc`: see [Characters](characters.md)) and `:home` (`:welcome`).
 A unique prefix also works (`:cond`, `:spec`). Each context keeps its state while you are elsewhere.
 
 **Commands:**
@@ -45,6 +47,32 @@ A unique prefix also works (`:cond`, `:spec`). Each context keeps its state whil
   - `/` filters, and `Esc`, `Enter` or `q` closes.
   - `m` switches between your versions first and the books' versions first.
 - `:jumps` (`:ju`) lists the jump history.
+
+## Rolling for a creature
+
+`r` on a monster, in `:monsters` or an encounter, opens a box with everything its stat block can roll. On an encounter table's row
+it's `R`.
+- Type to find a roll, `Enter` rolls it, `Esc` closes the box.
+- **An attack** goes on to its damage, then back for the next one. Types that hit together are rolled together:
+  `Rend damage: 18 = 13 slashing [3 4 + 6] + 5 acid`. Damage that's instead of another, or only sometimes, is a line of its own.
+  Its condition shows under the list.
+- **`Tab`** gives a check advantage, then disadvantage, and makes damage a critical hit. A natural 20 to hit does that by itself.
+- **Recharge** says whether the ability is back, and **Hit points** rolls them from the stat block's dice.
+
+It only rolls: nothing is taken off anyone's hit points. It reads your homebrew monsters too, where their dice are tags such as
+`{@hit 5}`, `{@damage 1d8 + 3}` and `{@recharge 5}`.
+
+## Rolling for a spell
+
+`r` on a spell in `:spells` opens the same box for its attack, damage, healing and other dice.
+- **`←` / `→`** goes through the slot levels, and the dice with them: `Fireball damage  10d6 fire` at level 5. For a cantrip it's the
+  caster's level.
+- What the caster adds, such as a spell attack bonus, shows as a note, as nobody in particular is casting. Casting from a character's
+  sheet (`C` in `:characters`) adds it.
+- One row is one roll: each of Scorching Ray's rays, or Magic Missile's darts, is another `Enter`.
+- A few spells word their higher slots in a way it can't work out. A note then says to see the spell.
+
+In homebrew, the dice are tags: `{@damage 8d6}` in the text, and `{@scaledamage 8d6|3-9|1d6}` for what each slot level adds.
 
 ## Lists
 

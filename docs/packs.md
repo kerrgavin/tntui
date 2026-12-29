@@ -59,6 +59,7 @@ make install     # install them
 ```
 
 - It expects the data in `5etools-src/data`; `make packs DATA=DIR` reads it from elsewhere.
+- It works out what features do to a character sheet, and puts that in the packs as [scripts](scripts.md).
 - It takes a few seconds, and writes `packs/build-report.md` (anything the builder couldn't handle, and links that don't
   resolve) and `packs/.catalog-cache`, which makes launch fast.
 - Run `make packs install` again after updating the data. Homebrew packs are left alone.
@@ -78,6 +79,7 @@ each source in its `_meta.sources`. It reads the file with the same code as the 
   `5etools-src/data`). Without the data, they're reported and skipped, and the rest is imported.
 - **Edition:** a source's rules edition is the one the file gives, or follows its release date.
   With neither, it's 2014 unless `--edition 2024`.
+- **[Scripts](scripts.md)**, for what entries do to a character, are made as for the books.
 - **Problems** in the file are listed, as for a book build. Each entry is also checked against the
   content schema.
 
@@ -97,6 +99,8 @@ versions or share a pack:
     field (`spells.yaml:25: spell Spark Ward: level: want a whole number`), and with any problem
     nothing is imported.
   - Locked packs are refused.
+  - If entries have [scripts](scripts.md), it says how many. Scripts can't reach your files or the network, and
+    `tntui -no-scripts` runs without any.
 
 ```yaml
 spell:

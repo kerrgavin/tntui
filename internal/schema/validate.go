@@ -11,6 +11,7 @@ import (
 	"tntui/internal/entries"
 	"tntui/internal/markup"
 	"tntui/internal/model"
+	"tntui/internal/script"
 )
 
 // Problem is one thing wrong with a body: Path names the field
@@ -157,6 +158,10 @@ func (c *checker) value(s, path string, d Desc) {
 	case CR:
 		if !crRe.MatchString(s) && s != "Unknown" && s != "None" {
 			c.add(path, "%q isn't a challenge rating (0, 1/8, 1/4, 1/2, 1–30)", s)
+		}
+	case Lua:
+		if err := script.Check(s); err != nil {
+			c.add(path, "%v", err)
 		}
 	case RefString:
 		if name, _, _ := strings.Cut(s, "|"); strings.TrimSpace(name) == "" {

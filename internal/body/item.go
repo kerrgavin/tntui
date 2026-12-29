@@ -1,6 +1,8 @@
 package body
 
-import "tntui/internal/entries"
+import (
+	"tntui/internal/entries"
+)
 
 // Item is the body of an item, a base (mundane) item or an item group.
 //
@@ -54,8 +56,10 @@ type Item struct {
 	// copies them into the fields above; nothing else reads them.
 	BaseItem string `json:"baseItem,omitempty"`
 	Variant  string `json:"variant,omitempty"`
-
-	Tags []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
+	// Script is Lua that says what it does to a character (docs/scripts.md).
+	// Empty in homebrew, it's read from the text.
+	Script string   `json:"script,omitempty"`
+	Tags   []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
 }
 
 // ItemProperty is a weapon property ("Versatile") or other item property.

@@ -1,7 +1,7 @@
 # Encounters and treasure
 
 Prepare an encounter with every stat block it needs on one screen, and look up what you rolled on an encounter or
-treasure table. The app is a reference: dice, initiative and hit points stay at your table.
+treasure table. The app is a reference: initiative and hit points stay at your table.
 
 - [Encounters](#encounters) are your own.
 - [Encounter tables](#encounter-tables) and [loot tables](#loot-tables) come from the books, or are your own. The SRD has
@@ -24,7 +24,8 @@ Your own are kept in a [homebrew pack](homebrew.md): `:new pack` makes one.
 
 Press `Enter` on it. The stat block beside the notes is the highlighted creature's: `j`/`k` move
 between them, and past the last one scroll the setup, tactics and treasure. `Enter` moves to the stat block
-to scroll it. From either pane `n` / `N` show the next / previous creature, around the ends, `v` shows another printing, and `Esc` goes back one pane.
+to scroll it. `r` rolls for the highlighted creature (see [Rolling for a creature](navigation.md#rolling-for-a-creature)).
+From either pane `n` / `N` show the next / previous creature, around the ends, `v` shows another printing, and `Esc` goes back one pane.
 `Ctrl-e` edits the encounter.
 
 ### Filling one while you browse
@@ -46,14 +47,14 @@ tables, "Individual" the individual treasure table for its challenge, and "Any" 
 ## Encounter tables
 
 `:tables` holds the books' random encounter tables (Xanathar's, the DMG, Sigil, the Forgotten Realms
-and more). You roll; the app finds the row and shows the stat block of every creature in it, once per
+and more). Type what you rolled, or let the app roll; it finds the row and shows the stat block of every creature in it, once per
 kind of creature.
 1. Pick a table. `/forest level:5` finds the forest table for level 5 characters.
 2. `Enter` moves to the table. **Type the number you rolled** (`8`, `73`, or `00` for 100) and the row
-   holding it is chosen. A pause of two seconds, or `r`, starts a new roll. `j`/`k` also move.
+   holding it is chosen. A pause of two seconds, or `r`, starts a new roll. `r` then `Enter` rolls the table's dice. `j`/`k` also move.
 3. The stat blocks are beside it. `n` / `N` goes to the next / previous creature, and `Enter` moves
    there to scroll and follow links. `Esc` goes back one pane, or, on a table you reached by a link,
-   back to where the link was.
+   back to where the link was. `R` rolls for the creature shown; `r` is for the table itself.
 
 As in `:classes`, two columns show at a time and slide as you go deeper.
 
@@ -82,7 +83,7 @@ on a book's table makes your version of it, and `:copy` a new one from it.
 objects by value, Fizban's dragon hoards, and the trinket tables. It works like `:tables`:
 1. Pick a table. The list runs hoards first, then individual treasure, magic items, gems, art objects,
    trinkets; `/table b` or `/hoard cr:7` finds one.
-2. `Enter`, then **type the number you rolled.** A hoard starts with what comes every time (its
+2. `Enter`, then **type the number you rolled,** or `r` then `Enter` to roll it. A hoard starts with what comes every time (its
    coins), then its rows.
 3. The card of every item in the row is beside it, under a bar with its name, and so is every table
    the row sends you to; `n` / `N` moves between them, `v` shows another printing. A table with nothing
@@ -93,7 +94,7 @@ objects by value, Fizban's dragon hoards, and the trinket tables. It works like 
 - **"Found On:"** on an item's card opens the table with the item's row chosen.
 - `a` adds the row (or, on the cards, the item) to an encounter's treasure; see Encounters.
 - The 2014 and 2024 versions of a table are one entry, as monsters are: `v` in the list swaps them, `e`
-  switches the edition. The app rolls nothing.
+  switches the edition.
 
 **Your own loot tables** are made with `:new loot`, in a homebrew pack. They're entered as encounter tables are
 (above): `Enter` on "Rows" adds a row, its roll is filled in, and you can paste a whole table or edit it in

@@ -1,6 +1,8 @@
 package body
 
-import "tntui/internal/entries"
+import (
+	"tntui/internal/entries"
+)
 
 // Feat is a feat as its card shows it. The adapter writes every field in
 // the feat's edition wording, as 5etools does for its style.
@@ -28,6 +30,8 @@ type Feat struct {
 	Requires      []string `json:"requires,omitempty"`
 	Abilities     []string `json:"abilities,omitempty"`
 	Repeats       bool     `json:"repeats,omitempty"`
-
-	Tags []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
+	// Script is Lua that says what it does to a character (docs/scripts.md).
+	// Empty in homebrew, it's read from the text.
+	Script string   `json:"script,omitempty"`
+	Tags   []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
 }

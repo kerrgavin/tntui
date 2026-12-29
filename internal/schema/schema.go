@@ -22,7 +22,8 @@ import (
 //	1  T61
 //	2  T86: encounters and encounter tables
 //	3  T93: loot tables
-const Version = 3
+//	4  scripts in place of effects
+const Version = 4
 
 // ErrNewer is returned for a pack whose content is newer than this build
 // understands.

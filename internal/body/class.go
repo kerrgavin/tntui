@@ -76,6 +76,9 @@ type ClassFeature struct {
 	ClassSource string        `json:"classSource"`
 	Level       int           `json:"level"`
 	Entries     entries.Nodes `json:"entries,omitempty"`
+	// Script is Lua that says what it does to a character (docs/scripts.md).
+	// Empty in homebrew, it's read from the text.
+	Script string `json:"script,omitempty"`
 }
 
 // Subclass is a subclass of ClassName|ClassSource. Feature text lives in

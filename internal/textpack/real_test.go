@@ -2,12 +2,14 @@ package textpack
 
 import (
 	"bytes"
+	"encoding/json"
 	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
 
 	"tntui/internal/pack"
+	"tntui/internal/schema"
 	"tntui/internal/store"
 	"tntui/internal/testutil"
 )
@@ -18,7 +20,7 @@ func TestRealRoundTrip(t *testing.T) {
 	if testing.Short() {
 		t.Skip("slow")
 	}
-	paths, _ := filepath.Glob(filepath.Join(testutil.RepoRoot(t), "packs", "*.pack"))
+	paths, _ := filepath.Glob(filepath.Join(testutil.PacksDir(t), "*.pack"))
 	if len(paths) == 0 {
 		t.Skip("no built packs; run make packs")
 	}
@@ -60,6 +62,34 @@ func TestRealRoundTrip(t *testing.T) {
 	t.Logf("%d packs, %d entities, %d MB of YAML, in %v", len(paths), n, size>>20, time.Since(start))
 }
 
+// current is two bodies as this version writes them, if a's pack is from
+// before it: such bodies are migrated when they're read.
+func current(t *testing.T, r *pack.Reader, row pack.IndexRow, a, b []byte) ([]byte, []byte) {
+	t.Helper()
+	m, err := r.Manifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	from := schema.Of(m)
+	if from == schema.Version {
+		return a, b
+	}
+	if a, err = schema.Migrate(from, row.Kind, a); err != nil {
+		t.Fatal(err)
+	}
+	out := [][]byte{a, b}
+	for i, raw := range out {
+		body := schema.NewBody(row.Kind)
+		if err := json.Unmarshal(raw, body); err != nil {
+			t.Fatal(err)
+		}
+		if out[i], err = json.Marshal(body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return out[0], out[1]
+}
+
 // compare checks two packs hold the same entities.
 func compare(t *testing.T, a, b string) {
 	t.Helper()
@@ -87,6 +117,7 @@ func compare(t *testing.T, a, b string) {
 		} else {
 			bx, _ := ra.BodyRaw(x)
 			by, _ := rb.BodyRaw(y)
+			bx, by = current(t, ra, x, bx, by)
 			if !bytes.Equal(bx, by) {
 				t.Errorf("%s %v: body differs\n%s\n%s", filepath.Base(a), x.Ref(), bx, by)
 				bad++

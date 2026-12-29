@@ -1,6 +1,8 @@
 package body
 
-import "tntui/internal/entries"
+import (
+	"tntui/internal/entries"
+)
 
 // Background is a character background as its card shows it (T48). Its
 // entries start with the data's own summary list (ability scores, feat,
@@ -20,6 +22,8 @@ type Background struct {
 	Tools     []string `json:"tools,omitempty"`
 	Feats     []string `json:"feats,omitempty"`
 	Abilities []string `json:"abilities,omitempty"`
-
-	Tags []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
+	// Script is Lua that says what it does to a character (docs/scripts.md).
+	// Empty in homebrew, it's read from the text.
+	Script string   `json:"script,omitempty"`
+	Tags   []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
 }

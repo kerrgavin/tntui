@@ -14,7 +14,7 @@ import (
 // realPacks returns the built book packs; tests skip without them.
 func realPacks(tb testing.TB) []string {
 	tb.Helper()
-	ps, _ := filepath.Glob(filepath.Join(testutil.RepoRoot(tb), "packs", "*.pack"))
+	ps, _ := filepath.Glob(filepath.Join(testutil.PacksDir(tb), "*.pack"))
 	if len(ps) == 0 {
 		tb.Skip("no packs; run make packs")
 	}

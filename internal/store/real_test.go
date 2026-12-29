@@ -2,6 +2,7 @@ package store
 
 import (
 	"bytes"
+	"encoding/json"
 	"io"
 	"os"
 	"path/filepath"
@@ -10,13 +11,14 @@ import (
 	"time"
 
 	"tntui/internal/pack"
+	"tntui/internal/schema"
 	"tntui/internal/testutil"
 )
 
 // T66 acceptance: every official pack, copied and unlocked, opens and
 // saves with no changes to its entities: rows, bodies and lore.
 func TestRealOpenSave(t *testing.T) {
-	src := filepath.Join(testutil.RepoRoot(t), "packs")
+	src := testutil.PacksDir(t)
 	paths, _ := filepath.Glob(filepath.Join(src, "*.pack"))
 	if len(paths) == 0 {
 		t.Skip("no built packs; run make packs")
@@ -59,6 +61,34 @@ func copyTo(t *testing.T, from, to string) {
 	out.Close()
 }
 
+// current is two bodies as this version writes them, if a's pack is from
+// before it: such bodies are migrated when they're read.
+func current(t *testing.T, r *pack.Reader, row pack.IndexRow, a, b []byte) ([]byte, []byte) {
+	t.Helper()
+	m, err := r.Manifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	from := schema.Of(m)
+	if from == schema.Version {
+		return a, b
+	}
+	if a, err = schema.Migrate(from, row.Kind, a); err != nil {
+		t.Fatal(err)
+	}
+	out := [][]byte{a, b}
+	for i, raw := range out {
+		body := schema.NewBody(row.Kind)
+		if err := json.Unmarshal(raw, body); err != nil {
+			t.Fatal(err)
+		}
+		if out[i], err = json.Marshal(body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return out[0], out[1]
+}
+
 // compare checks two packs hold the same entities.
 func compare(t *testing.T, a, b string) {
 	t.Helper()
@@ -85,6 +115,7 @@ func compare(t *testing.T, a, b string) {
 		}
 		bx, _ := ra.BodyRaw(x)
 		by, _ := rb.BodyRaw(y)
+		bx, by = current(t, ra, x, bx, by)
 		if !bytes.Equal(bx, by) {
 			t.Errorf("%s %v: body differs", filepath.Base(a), x.Ref())
 		}

@@ -9,13 +9,14 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
+	"tntui/internal/dice"
 	"tntui/internal/render"
 	"tntui/internal/tui"
 )
 
 // rowPicker is a table's rows on a screen where the DM types what they
 // rolled (T88, T95): the chosen row, kept in view, and the roll being
-// typed. The app rolls nothing (PLAN D26).
+// typed, or rolled here.
 type rowPicker struct {
 	ranges [][2]int // each row's rolls, from–to
 	moved  func()   // after the chosen row changes
@@ -104,12 +105,29 @@ func (p *rowPicker) typeRoll(d string) {
 		p.roll = p.roll[1:]
 		n = rollNumber(p.roll, last)
 	}
+	p.goRoll(n)
+}
+
+// goRoll goes to the row holding a roll.
+func (p *rowPicker) goRoll(n int) {
 	for i, r := range p.ranges {
 		if n >= r[0] && n <= max(r[1], r[0]) {
 			p.setRow(i)
 			return
 		}
 	}
+}
+
+// rollTable rolls a table's dice, when enter comes on the prompt with
+// nothing typed.
+func (p *rowPicker) rollTable(env *Env, text string) tea.Cmd {
+	d, err := dice.Parse(text)
+	if err != nil {
+		return tui.Status(err.Error())
+	}
+	r, line := env.rolls.roll(d.String(), d)
+	p.goRoll(r.Total)
+	return tui.Status(line)
 }
 
 func rollNumber(s string, last int) int {
@@ -125,6 +143,9 @@ func rollNumber(s string, last int) int {
 func (p *rowPicker) rowsView(d rowsDoc, head string, w, h int, focused bool) string {
 	if p.asking {
 		head = filterOn.Render("Roll " + p.roll + "█")
+		if p.roll == "" {
+			head += filterLabel.Render(" enter rolls it")
+		}
 	}
 	lines := []string{ansi.Truncate(head, w, "…")}
 	n := max(h-1, 1)

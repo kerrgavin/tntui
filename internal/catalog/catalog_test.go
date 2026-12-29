@@ -162,7 +162,7 @@ func TestLoadMissingDir(t *testing.T) {
 // realPacks returns the repo's built packs directory, skipping if absent.
 func realPacks(tb testing.TB) string {
 	tb.Helper()
-	dir := filepath.Join(testutil.RepoRoot(tb), "packs")
+	dir := testutil.PacksDir(tb)
 	if d := os.Getenv("TNTUI_PACKS"); d != "" {
 		dir = d
 	}

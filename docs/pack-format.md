@@ -63,7 +63,7 @@ section is read in pieces, so each body block has its own CRC instead.
   ],
   "builderVersion": "3ddb210",
   "dataVersion": "2.42.0",
-  "schemaVersion": 1,
+  "schemaVersion": 4,
   "license": "…",
   "srdOf": ["DMG", "MM", "PHB"],
   "origin": "official",

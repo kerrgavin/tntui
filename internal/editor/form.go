@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"tntui/internal/entries"
 	"tntui/internal/model"
@@ -34,6 +35,7 @@ const (
 	rowGroup                  // an object: its fields follow
 	rowItems                  // a list of objects: its items follow
 	rowItem                   // one item of a list of objects, when there are several
+	rowScript                 // Lua: a text area, or $EDITOR
 	rowJSON                   // anything else: $EDITOR as JSON
 	rowBlock                  // text with a form of its own: a table row's roll (T91)
 	rowRefs                   // other entries, or one: a search picker (T79, T72)
@@ -196,6 +198,8 @@ func walk(t reflect.Type, cur reflect.Value, prefix, labelPrefix string, depth i
 			r.kind = rowEntries
 		case ft.Kind() == reflect.String && len(d.Enum) > 0:
 			r.kind = rowEnum
+		case ft.Kind() == reflect.String && d.As == schema.Lua:
+			r.kind = rowScript
 		case ft.Kind() == reflect.String && d.As == schema.Markup:
 			r.kind = rowMarkup
 		case ft.Kind() == reflect.String:
@@ -507,12 +511,9 @@ func (r *row) display(body any) string {
 		if len(ns) == 0 {
 			return ""
 		}
-		text := entries.Print(ns)
-		first, _, _ := strings.Cut(text, "\n")
-		if n := strings.Count(strings.TrimRight(text, "\n"), "\n"); n > 0 {
-			first += fmt.Sprintf("  (+%d lines)", n)
-		}
-		return first
+		return firstLine(entries.Print(ns))
+	case rowScript:
+		return firstLine(strings.TrimLeft(v.String(), "\n"))
 	case rowGroup, rowItem:
 		return ""
 	case rowItems:
@@ -659,6 +660,14 @@ func (r *row) setText(body any, s string) error {
 	return nil
 }
 
+func firstLine(text string) string {
+	first, _, _ := strings.Cut(text, "\n")
+	if n := strings.Count(strings.TrimRight(text, "\n"), "\n"); n > 0 {
+		first += fmt.Sprintf("  (+%d lines)", n)
+	}
+	return first
+}
+
 // editText is what $EDITOR starts with: the entries text form, or JSON.
 func (r *row) editText(body any) string {
 	if r.pending != "" {
@@ -674,6 +683,11 @@ func (r *row) editText(body any) string {
 			return ""
 		}
 		return entries.Print(v.Interface().(entries.Nodes))
+	case rowScript:
+		if !v.IsValid() {
+			return ""
+		}
+		return v.String()
 	case rowText, rowMarkup:
 		if !v.IsValid() || v.String() == "" {
 			return ""
@@ -718,6 +732,14 @@ func (r *row) setEditText(body any, text string) {
 			ns = nil
 		}
 		r.write(body, func(v reflect.Value) { v.Set(reflect.ValueOf(ns)) })
+		return
+	}
+	if r.kind == rowScript {
+		// Blank lines before it stay, so that its lines keep their numbers.
+		if text = strings.TrimRightFunc(strings.ReplaceAll(text, "\r", ""), unicode.IsSpace); text != "" {
+			text += "\n"
+		}
+		r.write(body, func(v reflect.Value) { v.SetString(text) })
 		return
 	}
 	if r.kind == rowText || r.kind == rowMarkup { // one line: lines join

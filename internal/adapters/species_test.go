@@ -143,9 +143,7 @@ func TestSpeciesOracle(t *testing.T) {
 		t.Skip("oracle comparison is slow")
 	}
 	data := testutil.DataDir(t)
-	if _, err := exec.LookPath("node"); err != nil {
-		t.Skip("node not installed")
-	}
+	testutil.NeedOracle(t)
 	res, _, _ := buildSpecies(t)
 	byRef := map[string]*builder.RawEntity{}
 	for _, e := range res.Store.All() {

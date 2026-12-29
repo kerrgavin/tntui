@@ -264,6 +264,7 @@ cursed bool omitempty
 aliases []string omitempty
 baseItem string omitempty
 variant string omitempty
+script string omitempty
 tags []string omitempty
 ## body.Feat [feat]
 name string
@@ -278,6 +279,7 @@ prereqLevels []int omitempty
 requires []string omitempty
 abilities []string omitempty
 repeats bool omitempty
+script string omitempty
 tags []string omitempty
 ## body.Condition [condition disease status]
 name string
@@ -365,6 +367,7 @@ className string
 classSource string
 level int
 entries entries omitempty
+script string omitempty
 ## body.SubclassFeature [subclassfeature]
 name string
 source string
@@ -373,6 +376,7 @@ className string
 classSource string
 level int
 entries entries omitempty
+script string omitempty
 subclassShortName string
 subclassSource string
 ## body.ItemProperty [itemproperty]
@@ -402,6 +406,7 @@ level int omitempty
 prereqClasses []string omitempty
 consumes string omitempty
 prereqSummary string omitempty
+script string omitempty
 tags []string omitempty
 ## body.Species [species]
 name string
@@ -422,6 +427,7 @@ creatureTypes []string omitempty
 lineage bool omitempty
 base bool omitempty
 subrace bool omitempty
+script string omitempty
 tags []string omitempty
 ## body.Background [background]
 name string
@@ -434,6 +440,7 @@ skills []string omitempty
 tools []string omitempty
 feats []string omitempty
 abilities []string omitempty
+script string omitempty
 tags []string omitempty
 ## body.Reference [reference]
 name string

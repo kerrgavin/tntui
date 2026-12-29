@@ -11,6 +11,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/builder/sources"
+	"tntui/internal/effect"
 	"tntui/internal/model"
 	"tntui/internal/pack"
 	"tntui/internal/schema"
@@ -73,6 +74,7 @@ type Result struct {
 	Problems []Problem
 	Timings  []StageTiming
 	Store    *Store      // the resolved raw entities, for reports
+	Scripts  ScriptScan  // what entries do to a character
 	Text     TextScan    // links and unknown markup in the written bodies
 	SRD      *SRDSummary // SRD builds only (T54)
 	// Kept lists packs in the output directory that tntui-pack build didn't
@@ -243,8 +245,16 @@ func (b *Builder) Build(outDir string) (*Result, error) {
 	stage("lore", start)
 
 	start = time.Now()
-	groups, problems := b.convert(store, fluff)
+	hand, err := handScripts()
+	if err != nil {
+		return nil, err
+	}
+	scripts := &scriptSetter{hand: hand, used: map[string]bool{}, scan: &res.Scripts}
+	groups, problems := b.convert(store, fluff, scripts)
 	res.Problems = append(res.Problems, problems...)
+	if b.DataDir != "" && len(b.Homebrew) == 0 {
+		scripts.unused(store)
+	}
 	stage("convert", start)
 
 	if len(b.SRD) > 0 {
@@ -258,6 +268,8 @@ func (b *Builder) Build(outDir string) (*Result, error) {
 		res.SRD = &sum
 		stage("srd", start)
 	}
+
+	writeScripts(groups, len(b.Homebrew) > 0)
 
 	start = time.Now()
 	covers := map[string][]string{}
@@ -335,10 +347,12 @@ type converted struct {
 	body any
 	lore *body.Lore
 	raw  *RawEntity
+	// effects are what it does to a character, until writeScripts.
+	effects []effect.Effect
 }
 
 // convert converts every entity and groups the results by pack id.
-func (b *Builder) convert(store *Store, fluff *Fluff) (map[string][]converted, []Problem) {
+func (b *Builder) convert(store *Store, fluff *Fluff, scripts *scriptSetter) (map[string][]converted, []Problem) {
 	groups := map[string][]converted{}
 	var problems []Problem
 	unknownSources := map[string]bool{}
@@ -371,12 +385,13 @@ func (b *Builder) convert(store *Store, fluff *Fluff) (map[string][]converted, [
 		if row.UpdatedAs == nil {
 			row.UpdatedAs = e.UpdatedAs
 		}
+		effects := scripts.does(e, body)
 		schema.Index(&row, body) // page, aliases and facets come from the body (T63)
 		if info, ok := b.Sources.Lookup(row.Source); !ok || info.Kind == model.SourceUnknown {
 			unknownSources[row.Source] = true
 		}
 		id := b.Sources.PackID(row.Source)
-		groups[id] = append(groups[id], converted{row, body, fluff.For(e, store), e})
+		groups[id] = append(groups[id], converted{row, body, fluff.For(e, store), e, effects})
 	}
 	for _, src := range sortedKeys(unknownSources) {
 		problems = append(problems, Problem{Stage: "sources", Msg: "unclassified source " + src})

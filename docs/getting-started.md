@@ -40,7 +40,9 @@ yourself.
 3. `3`, the number on the stat block's pane, moves to it. `]` selects the next link in it and `Enter` follows it. `Esc` comes back.
 4. `v` swaps the 2024 version for the 2014 one. `e` limits everything to one edition.
 5. `:spells` goes to the spells, and `Ctrl-o` jumps back.
-6. `?` shows the keys of the screen you're on, and `q` quits.
+6. `r` on a monster or spell rolls its attacks, damage and saves. `:roll 2d6+3` rolls anything, on any screen.
+7. `:new character` makes a character, step by step. See [Characters](characters.md).
+8. `?` shows the keys of the screen you're on, and `q` quits.
 
 Then read [Finding your way around](navigation.md) and [Search](search.md).
 
@@ -73,6 +75,8 @@ Your edition, the books you turned off and whose versions come first are remembe
 | Option | Meaning |
 | --- | --- |
 | `-packs DIR` | Read packs from this folder |
+| `-characters DIR` | Keep characters in this folder (as with `$TNTUI_CHARACTERS`) |
+| `-no-scripts` | Don't run the [scripts](scripts.md) in packs, the books' included. Character sheets then leave out what features do |
 | `-no-color` | No colours, only bold and italic (as with `$NO_COLOR`) |
 | `-debug` | Show load and first-frame times in the bottom bar, then the handling and drawing time of every key |
 | `-reset-settings` | Forget the remembered edition and sources |

@@ -63,9 +63,7 @@ func TestFeatOracle(t *testing.T) {
 		t.Skip("oracle comparison is slow")
 	}
 	data := testutil.DataDir(t)
-	if _, err := exec.LookPath("node"); err != nil {
-		t.Skip("node not installed")
-	}
+	testutil.NeedOracle(t)
 	files := []string{"feats.json", "optionalfeatures.json", "backgrounds.json", "bastions.json"}
 	roots, err := builder.ReadJSONFiles(data, files)
 	if err != nil {

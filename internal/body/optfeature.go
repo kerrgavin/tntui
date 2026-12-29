@@ -1,6 +1,8 @@
 package body
 
-import "tntui/internal/entries"
+import (
+	"tntui/internal/entries"
+)
 
 // OptionalFeature is an invocation, maneuver, metamagic option and the
 // like (T49), laid out as 5etools does: the prerequisite and cost lines,
@@ -26,6 +28,8 @@ type OptionalFeature struct {
 	PrereqClasses []string `json:"prereqClasses,omitempty"`
 	Consumes      string   `json:"consumes,omitempty"`
 	PrereqSummary string   `json:"prereqSummary,omitempty"`
-
-	Tags []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
+	// Script is Lua that says what it does to a character (docs/scripts.md).
+	// Empty in homebrew, it's read from the text.
+	Script string   `json:"script,omitempty"`
+	Tags   []string `json:"tags,omitempty"` // the user's own labels, for filters: "curse" (T74)
 }
