@@ -1,7 +1,9 @@
 package editor
 
 import (
+	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -15,9 +17,10 @@ type textArea struct {
 	lines [][]rune
 	row   int // cursor: line and rune within it
 	col   int
-	goal  int // the column up/down aim for; -1 none
-	top   int // first screen line drawn
-	width int // as last drawn
+	goal  int  // the column up/down aim for; -1 none
+	top   int  // first screen line drawn
+	width int  // as last drawn
+	code  bool // a script: see code.go
 }
 
 func newTextArea(s string) *textArea {
@@ -102,6 +105,9 @@ func (t *textArea) Update(k tea.KeyPressMsg) bool {
 			indent++
 		}
 		indent = min(indent, t.col)
+		if t.code && opensRe.MatchString(withoutComment(line[:t.col])) {
+			indent += codeIndent
+		}
 		rest := append([]rune(strings.Repeat(" ", indent)), line[t.col:]...)
 		t.lines[t.row] = append([]rune(nil), line[:t.col]...)
 		t.lines = append(t.lines[:t.row+1], append([][]rune{rest}, t.lines[t.row+1:]...)...)
@@ -109,8 +115,16 @@ func (t *textArea) Update(k tea.KeyPressMsg) bool {
 		t.col = indent
 	case "tab":
 		t.insert([]rune("  "))
+	case "shift+tab":
+		n := min(indentOf(line), codeIndent)
+		t.lines[t.row] = line[n:]
+		t.col = max(t.col-n, 0)
+		changed = n > 0
 	case "backspace", "ctrl+h":
 		switch {
+		case t.code && t.col > 0 && t.col%codeIndent == 0 && indentOf(line) >= t.col:
+			t.lines[t.row] = append(line[:t.col-codeIndent], line[t.col:]...)
+			t.col -= codeIndent
 		case t.col > 0:
 			t.lines[t.row] = append(line[:t.col-1], line[t.col:]...)
 			t.col--
@@ -156,6 +170,9 @@ func (t *textArea) Update(k tea.KeyPressMsg) bool {
 			return false
 		}
 		t.insert([]rune(k.Text))
+		if t.code {
+			t.reindent()
+		}
 	}
 	if !keepGoal {
 		t.goal = -1
@@ -173,7 +190,11 @@ func (t *textArea) insert(rs []rune) {
 
 // paste inserts text that may have several lines at the cursor.
 func (t *textArea) paste(s string) {
-	s = strings.ReplaceAll(s, "\t", " ")
+	tab := " "
+	if t.code {
+		tab = "  "
+	}
+	s = strings.ReplaceAll(s, "\t", tab)
 	for i, l := range strings.Split(s, "\n") {
 		if i > 0 { // no indentation added, as enter does
 			line := t.lines[t.row]
@@ -266,10 +287,26 @@ func (t *textArea) vertical(dir int) {
 	}
 }
 
+// gutter is how wide what's left of the text is: a mark, and in a script
+// the line's number.
+func (t *textArea) gutter() int {
+	if t.code {
+		return 3 + len(strconv.Itoa(len(t.lines)))
+	}
+	return 2
+}
+
+// goTo puts the cursor on a line, from 0, after its indentation.
+func (t *textArea) goTo(line int) {
+	t.row = max(min(line, len(t.lines)-1), 0)
+	t.col, t.goal = indentOf(t.lines[t.row]), -1
+}
+
 // View draws the area in w cells by h lines. marks holds text lines (from
-// 1) to flag in the gutter, with parse problems.
-func (t *textArea) View(w, h int, marks map[int]bool) []string {
-	w = max(w-2, 4) // the gutter
+// 1) to flag in the gutter, with parse problems, and doubts those with
+// something odd.
+func (t *textArea) View(w, h int, marks, doubts map[int]bool) []string {
+	w = max(w-t.gutter(), 4)
 	t.width = w
 	segs := t.segments(w)
 	cur := cursorSeg(segs, t.row, t.col)
@@ -286,8 +323,23 @@ func (t *textArea) View(w, h int, marks map[int]bool) []string {
 		gutter := "  "
 		if s.start == 0 && marks[s.line+1] {
 			gutter = problem.Render("⚠ ")
+		} else if s.start == 0 && doubts[s.line+1] {
+			gutter = doubt.Render("? ")
 		}
 		text := t.lines[s.line][s.start:s.end]
+		if t.code {
+			n := ""
+			if s.start == 0 {
+				n = strconv.Itoa(s.line + 1)
+			}
+			gutter += dim.Render(fmt.Sprintf("%*s ", t.gutter()-3, n))
+			at := -1
+			if i == cur {
+				at = t.col - s.start
+			}
+			out = append(out, gutter+drawCode(text, codeStyles(t.lines[s.line])[s.start:s.end], at))
+			continue
+		}
 		if i != cur {
 			out = append(out, gutter+string(text))
 			continue

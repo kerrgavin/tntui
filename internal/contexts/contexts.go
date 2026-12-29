@@ -11,6 +11,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/character"
 	"tntui/internal/editor"
 	"tntui/internal/model"
 	"tntui/internal/render"
@@ -69,7 +70,19 @@ func (env *Env) tagsOf(kinds ...model.Kind) []string {
 // NewEnv builds the search index and renderer for a catalog.
 func NewEnv(c *catalog.Catalog) *Env {
 	r := render.NewRenderer()
-	return &Env{Catalog: c, Index: search.New(c), Renderer: r, Editor: editor.New(c, r)}
+	env := &Env{Catalog: c, Index: search.New(c), Renderer: r, Editor: editor.New(c, r)}
+	env.Editor.Characters = func() []*character.Character {
+		st := character.Store{Dir: env.CharacterDir}
+		st.Sync()
+		var out []*character.Character
+		for _, e := range st.Entries {
+			if e.C != nil {
+				out = append(out, e.C)
+			}
+		}
+		return out
+	}
+	return env
 }
 
 // Registry returns every context, home first: the app opens on it (T84).

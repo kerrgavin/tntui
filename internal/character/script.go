@@ -81,6 +81,9 @@ type scripted struct {
 // level, one in seen, adds only what it gives or lets the player choose: the
 // rest grows with the level by itself.
 func (s *Sheet) takeScript(x source, seen map[string]bool, classes []loadedClass) {
+	if s.trial != nil && s.trial.is(x) {
+		x.script, s.trial.had = s.trial.Script, true
+	}
 	if x.script == "" {
 		return
 	}

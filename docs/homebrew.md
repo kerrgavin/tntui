@@ -75,6 +75,7 @@ will look.
 | `o` / `O` | Add an item to a list after / before this one (on the list's own row: at the end / start) |
 | `dd` | Delete the list item |
 | `s` | On Script: write what's read from the text |
+| `t` | On Script: try it on one of your characters |
 | `J` / `K` | Move the list item down / up |
 | `{` / `}` | Skip to the previous / next list item |
 | `?` | Markup help: the card text syntax and the tags |
@@ -152,7 +153,7 @@ skill's subtitle its ability.
 
 Feats, features, options, species, backgrounds and items have a Script: what they do to a character sheet and in play, in Lua.
 Left empty, it's read from the text, and the row says what's understood. `s` writes that as a script to check and change; `o` adds
-a ready-made piece. See [scripts.md](scripts.md).
+a ready-made piece, and `t` shows what it changes for one of your characters. See [scripts.md](scripts.md).
 
 ## Tags
 

@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"tntui/internal/entries"
 	"tntui/internal/model"
@@ -512,7 +513,7 @@ func (r *row) display(body any) string {
 		}
 		return firstLine(entries.Print(ns))
 	case rowScript:
-		return firstLine(v.String())
+		return firstLine(strings.TrimLeft(v.String(), "\n"))
 	case rowGroup, rowItem:
 		return ""
 	case rowItems:
@@ -734,7 +735,8 @@ func (r *row) setEditText(body any, text string) {
 		return
 	}
 	if r.kind == rowScript {
-		if text = strings.TrimSpace(strings.ReplaceAll(text, "\r", "")); text != "" {
+		// Blank lines before it stay, so that its lines keep their numbers.
+		if text = strings.TrimRightFunc(strings.ReplaceAll(text, "\r", ""), unicode.IsSpace); text != "" {
 			text += "\n"
 		}
 		r.write(body, func(v reflect.Value) { v.SetString(text) })

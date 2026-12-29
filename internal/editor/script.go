@@ -2,7 +2,9 @@ package editor
 
 import (
 	"fmt"
+	"maps"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -90,7 +92,7 @@ func (ed *Editor) scriptNotes() (notes map[string]string, doubts map[string][]st
 		}
 		found, ok := s.tried[src]
 		if !ok && !ed.hasProblem(r.path) {
-			found = character.Try(src)
+			found = append(definedTwice(src), character.Try(src)...)
 		}
 		tried[src] = found
 		if len(found) > 0 {
@@ -181,21 +183,58 @@ end`},
 	{Label: "Nothing the sheet counts", Value: strings.TrimSpace(tolua.Nothing)},
 }
 
-// addSnippet offers the snippets, for the end of the script.
+// scriptMarks are the lines of the script at a row that something is wrong
+// with, and that something is odd about.
+func (ed *Editor) scriptMarks(i int) (bad, odd map[int]bool) {
+	src := ed.s.rows[i].editText(ed.s.t.body())
+	lines := func(msgs []string) map[int]bool {
+		out := map[int]bool{}
+		for _, m := range msgs {
+			for _, n := range problemLines(m, src) {
+				out[n] = true
+			}
+		}
+		return out
+	}
+	return lines(ed.rowProblems(i)), lines(ed.s.doubts[ed.s.rows[i].path])
+}
+
+// openScript opens the row's script at the first line that needs a look.
+func (ed *Editor) openScript(src string) {
+	s := ed.s
+	s.area = newTextArea(src)
+	s.area.code = true
+	bad, odd := ed.scriptMarks(s.cur)
+	for _, marks := range []map[int]bool{bad, odd} {
+		if len(marks) > 0 {
+			s.area.goTo(slices.Min(slices.Collect(maps.Keys(marks))) - 1)
+			return
+		}
+	}
+}
+
+// addSnippet offers the snippets. What one does in a function the script
+// has already goes into that.
 func (ed *Editor) addSnippet() tea.Cmd {
+	if ed.s.area != nil {
+		ed.readArea()
+	}
 	row := ed.s.cur
 	p := newPicker("Add to the script", snippets, false, false)
 	p.onChoose = func(values []string) tea.Cmd {
 		r := &ed.s.rows[row]
+		line := 0
 		r.write(ed.s.t.body(), func(v reflect.Value) {
-			src := strings.TrimSpace(v.String())
-			if src != "" {
-				src += "\n\n"
-			}
-			v.SetString(src + values[0] + "\n")
+			var src string
+			src, line = joinPiece(v.String(), values[0])
+			v.SetString(src)
 		})
 		ed.refresh()
-		return ed.editRow()
+		cmd := ed.editRow()
+		if ed.s.area != nil {
+			ed.s.area.goTo(line)
+		}
+		return cmd
 	}
 	ed.s.pick = p
 	return nil

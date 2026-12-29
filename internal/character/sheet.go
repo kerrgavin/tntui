@@ -75,6 +75,7 @@ type Sheet struct {
 
 	effects     []active
 	scripts     []*scripted
+	trial       *Trial   // a script being tried in place of an entry's
 	replaced    []string // the ids of features that others stand in for
 	taken       int      // how many entries' scripts it has
 	events      []Event  // since it was worked out
@@ -182,8 +183,10 @@ func Lookup[T any](cat *catalog.Catalog, r model.Ref) (*T, bool) {
 
 // Compute works out the sheet. Whatever isn't in the packs loaded is left
 // out and listed in Report; it never fails.
-func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
-	s := &Sheet{cat: cat, C: c, Edition: c.Edition(), Level: c.TotalLevel(), Report: c.Check(cat)}
+func (c *Character) Compute(cat *catalog.Catalog) *Sheet { return c.compute(cat, nil) }
+
+func (c *Character) compute(cat *catalog.Catalog, t *Trial) *Sheet {
+	s := &Sheet{cat: cat, trial: t, C: c, Edition: c.Edition(), Level: c.TotalLevel(), Report: c.Check(cat)}
 	s.PB = 2 + max(s.Level-1, 0)/4
 	s.engine = engines.Get().(*engine)
 	s.engine.vm.StartTurn()
@@ -218,6 +221,8 @@ func (c *Character) Compute(cat *catalog.Catalog) *Sheet {
 	s.features(cat, classes)
 	s.gather(classes)
 	items := s.items(cat)
+	s.takeTrial(classes)
+	s.dropReplaced()
 	s.runScripts(hookScores)
 	s.scores() // with what raises them
 	s.worn = s.wearing(items)

@@ -30,6 +30,24 @@ function character.on.zero_hp(c, e)
 end
 ```
 
+## What `c` is
+
+`c` is the character who has the entry. The app calls your functions and hands it to them, so you never make it yourself: keep it in
+the brackets on the `function` line.
+
+- **A dot looks something up:** `c.level`, `c.pb`, `c.armor`. These can be read, not set.
+- **A colon asks or does something:** `c:has("Rage")`, `c:bonus("ac", 1)`.
+
+So this is "if they aren't wearing armor, they get +1 AC":
+
+```lua
+function character.sheet(c)
+  if not c.armor then c:bonus("ac", 1) end
+end
+```
+
+Some functions get a second thing: `a` is the attack being worked out, `s` the spell being cast, and `e` what just happened.
+
 ## Hooks
 
 | Function | When it runs |
@@ -47,12 +65,17 @@ The sheet is worked out again after every change, so nothing before the events m
 ## In your own packs
 
 **In the editor,** the Script field says what's read from the text while it's empty.
-- `Enter` edits it in place, `E` in your own editor. `Ctrl-g` lists the functions and calls there are.
+- `Enter` edits it in place, `E` in your own editor. In place, lines are numbered and indented for you across the whole screen, and
+  `Ctrl-g` lists the functions and calls there are.
 - `s` writes what's read from the text as a script, for you to check and change.
-- `o` adds a ready-made piece: a bonus, limited uses, a switch, an action, and so on.
+- `o` (`Ctrl-o` while editing) adds a ready-made piece: a bonus, limited uses, a switch, an action, and so on. What it does in a
+  function the script has already goes at the end of that one.
+- `t` (`Ctrl-t` while editing) tries it on one of your characters, saved or not, and lists what changes on the sheet, and what else
+  does with its switches on. If they don't have the entry, it's as if they did; a choice they haven't made gets its first options.
+  The character's file isn't touched, and actions and events aren't run.
 - `x` clears it, so the text is read again.
 - ⚠ marks a script that can't load; the entry isn't saved until it's fixed. `?` marks what goes wrong when it's tried on sample
-  characters of several levels, which doesn't stop you saving.
+  characters of several levels, which doesn't stop you saving. While editing, they're beside the line, and the cursor starts there.
 
 **In YAML,** put it beside the entry's text, and `tntui-pack import` checks it:
 

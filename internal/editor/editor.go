@@ -21,6 +21,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/character"
 	"tntui/internal/encounter"
 	"tntui/internal/model"
 	"tntui/internal/pack"
@@ -46,6 +47,10 @@ type Editor struct {
 
 	chooser *picker // over another screen (T90)
 	fill    *fill   // the encounter monsters are added to (T90)
+
+	// Characters are the player's, to try scripts on; nil for none.
+	Characters func() []*character.Character
+	lastTried  string // the name of the one last tried on
 }
 
 // New returns the editor for a catalog.
@@ -68,6 +73,7 @@ type session struct {
 	pendingD bool                // d was pressed: dd deletes an item
 	notes    map[string]string   // beside a row, by its path
 	tried    map[string][]string // what character.Try said, by script
+	onChar   *triedView          // a script tried on a character
 	problems []schema.Problem    // live validation
 	saveErr  string
 	preview  tui.Pager
@@ -135,6 +141,9 @@ func (ed *Editor) Layout() tui.Node {
 		if ed.s.t.modified() {
 			title += " ●"
 		}
+	}
+	if ed.s != nil && ed.s.area != nil && ed.s.area.code { // its lines need the room
+		return tui.Pane{ID: "form", Title: title}
 	}
 	return tui.Row(
 		tui.Item{Size: tui.Size{Weight: 2, Min: 36}, Node: tui.Pane{ID: "form", Title: title}},
@@ -471,6 +480,11 @@ func (ed *Editor) key(k tea.KeyPressMsg) tea.Cmd {
 		}
 		s.help = false
 		return nil
+	case s.onChar != nil:
+		if !s.onChar.key(k) {
+			s.onChar = nil
+		}
+		return nil
 	}
 	if (s.pick != nil || s.input != nil || s.area != nil) && k.Mod&tea.ModAlt != 0 {
 		// Esc and a key typed quickly after it can arrive as Alt+key: leave
@@ -536,6 +550,8 @@ func (ed *Editor) key(k tea.KeyPressMsg) tea.Cmd {
 		ed.nextPrinting()
 	case "s":
 		return ed.scriptFromText()
+	case "t":
+		return ed.tryScript()
 	case "d":
 		if s.rows[s.cur].item >= 0 {
 			s.pendingD = true
@@ -656,6 +672,10 @@ func (ed *Editor) editRow() tea.Cmd {
 	case rowEntries, rowJSON, rowBlock, rowScript:
 		if r.oneLine() {
 			s.input, s.inputErr = newLineInput(r.text(b)), ""
+			return nil
+		}
+		if r.kind == rowScript {
+			ed.openScript(r.editText(b))
 			return nil
 		}
 		s.area = newTextArea(r.editText(b))
@@ -941,8 +961,12 @@ func (ed *Editor) formView(w, h int) string {
 		}
 		lines = append(lines, line)
 		if i == s.cur && s.area != nil {
-			areaH := max(min(len(s.area.segments(max(w-2, 4)))+1, h-8-len(s.doubts[r.path])), 3)
-			lines = append(lines, s.area.View(w, areaH, r.errLines)...)
+			areaH := max(min(len(s.area.segments(max(w-s.area.gutter(), 4)))+1, h-8-len(s.doubts[r.path])), 3)
+			bad, odd := r.errLines, map[int]bool(nil)
+			if r.kind == rowScript {
+				bad, odd = ed.scriptMarks(i)
+			}
+			lines = append(lines, s.area.View(w, areaH, bad, odd)...)
 			curLine = len(lines) - 1
 		}
 		for _, p := range ed.rowProblems(i) {
@@ -1040,6 +1064,8 @@ func (ed *Editor) Overlay(w, h int) string {
 			return boxStyle.Render(scriptHelp(h - 4))
 		}
 		return boxStyle.Render(markupHelp(min(w-6, 76), h-4))
+	case s.onChar != nil:
+		return boxStyle.Render(s.onChar.view(min(w-6, 90), h-4))
 	case s.pick != nil:
 		return boxStyle.Render(s.pick.view(min(w-6, 80), h-4))
 	}
@@ -1108,6 +1134,14 @@ func (ed *Editor) areaKey(k tea.KeyPressMsg) tea.Cmd {
 		s.help = true
 		return nil
 	}
+	if s.area.code {
+		switch k.String() {
+		case "ctrl+o":
+			return ed.addSnippet()
+		case "ctrl+t":
+			return ed.tryScript()
+		}
+	}
 	if s.area.Update(k) {
 		ed.readArea()
 	}
@@ -1126,7 +1160,7 @@ func (ed *Editor) keyHints() string {
 	case s.area != nil && s.rows[s.cur].kind == rowBlock:
 		return "esc done · a line each · ctrl+g markup help · ctrl+s save"
 	case s.area != nil && s.rows[s.cur].kind == rowScript:
-		return "esc done · ctrl+g script help · ctrl+s save"
+		return "esc done · ctrl+o add a piece · ctrl+t try it · ctrl+g help · ctrl+s save"
 	case s.area != nil:
 		return "esc done · ctrl+g markup help · ctrl+s save"
 	case s.input != nil && s.inputErr != "":
@@ -1141,7 +1175,7 @@ func (ed *Editor) keyHints() string {
 	case r.item >= 0 && r.kind == rowRefs && r.ref.kind == model.KindMonster:
 		return "enter pick · v other printing · o add · dd delete · J/K move · ctrl+s save"
 	case r.kind == rowScript:
-		return "enter edit · o add a piece · s write it from the text · x leave it to the text · E $EDITOR · ? help"
+		return "enter edit · t try on a character · o add a piece · s write it from the text · x clear · E $EDITOR · ? help"
 	case r.item >= 0:
 		return "o/O add · dd delete · J/K move · { } skip · enter edit · ctrl+s save · esc close"
 	case r.inItems() && r.block != nil:

@@ -11,6 +11,11 @@ import (
 // scriptHelp is the help over a script: what docs/scripts.md has more of.
 func scriptHelp(h int) string {
 	lines := []string{
+		boxTitle.Render("What c is"),
+		"The character who has this entry. The app hands it to your functions.",
+		"A dot looks something up: c.level   A colon does it: c:bonus(\"ac\", 1)",
+		"Likewise a is the attack, s the spell, and e what just happened.",
+		"",
 		boxTitle.Render("Functions a script can define"),
 		"character.choices(c)   what the player picks: c:choose{what=…, from={…}}",
 		"character.scores(c)    c:raise(\"str\", 2)   c:set_score(\"str\", 19)",
@@ -34,6 +39,10 @@ func scriptHelp(h int) string {
 		"c:roll(\"1d8 + 2\")   c:save(\"con\", dc)   c:confirm(text)   c:pick(text, {…})   c:ask_number(text)",
 		"c:spend(use, n)   c:regain(use, n)   c:heal(n)   c:hurt(n)   c:set_hp(n)",
 		"c:turn_on(switch)   c:add_condition(name)   c:remember(name, value)   c:tell(text)",
+		"",
+		boxTitle.Render("While editing"),
+		"ctrl+o adds a ready-made piece   ctrl+t shows what it does to one of your characters",
+		"⚠ is a line that can't load, ? one that goes wrong when it's tried",
 		"", dim.Render("docs/scripts.md has them all · any key closes"),
 	}
 	if len(lines) > h {

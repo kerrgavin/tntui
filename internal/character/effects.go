@@ -278,6 +278,10 @@ func (s *Sheet) gather(classes []loadedClass) {
 			}
 		}
 	}
+}
+
+// dropReplaced drops the scripts of features that others stand in for.
+func (s *Sheet) dropReplaced() {
 	s.scripts = slices.DeleteFunc(s.scripts, func(sc *scripted) bool { return slices.Contains(s.replaced, strings.ToLower(sc.id())) })
 }
 
