@@ -411,6 +411,8 @@ func (b *builder) view(pane string, w, h int, focused bool) string {
 				b.choices.Columns = []tui.Column{{Width: 1}, {Min: 4}, {Width: 5, Right: true}, {Width: 6, Right: true}, {Width: 6, Right: true}, {Width: 9, Right: true}}
 			} else if st.key == "details" || st.key == "hp" {
 				b.choices.Columns = []tui.Column{{Width: 1}, {Width: 20}, {Min: 8}}
+			} else if st.key == "start-option" {
+				b.choices.Columns = []tui.Column{{Width: 1}, {Min: 14}}
 			} else if st.key == "level" {
 				b.choices.Columns = []tui.Column{{Width: 1}, {Width: 8}, {Min: 8}}
 			}

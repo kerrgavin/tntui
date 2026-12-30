@@ -49,6 +49,7 @@ func (Backgrounds) Convert(e *builder.RawEntity) (pack.IndexRow, any, error) {
 	bg.Tools = proficiencyNames(e.Data["toolProficiencies"])
 	bg.Feats = featNames(e.Data["feats"])
 	bg.Abilities = raceAbilities(list(e.Data["ability"]))
+	bg.StartingEquipment = gearLines(list(e.Data["startingEquipment"]))
 	return pack.IndexRow{}, bg, nil
 }
 

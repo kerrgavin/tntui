@@ -59,6 +59,7 @@ func (a *Classes) Convert(e *builder.RawEntity) (pack.IndexRow, any, error) {
 			return pack.IndexRow{}, nil, err
 		}
 		classFilters(e.Data, cls)
+		cls.StartingEquipment = gearLines(list(obj(e.Data["startingEquipment"])["defaultData"]))
 		return pack.IndexRow{}, cls, nil
 	case model.KindClassFeature:
 		d := e.Data

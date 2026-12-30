@@ -34,6 +34,10 @@ weapon a Hexblade's Hex Warrior is for. `n` passes over it when there's nothing 
 In the Abilities step, `r` rolls 4d6 for each score and drops the lowest die, highest score first; the message says what order they
 were rolled in. `J`/`K` then move them to where you want them. `r` and `a` ask before replacing scores you rolled or typed.
 
+The Equipment step starts with what the class and the background give: `Enter` on "Fighter's equipment…" asks about each choice
+there is, then adds it all, coins too, with armor and weapons equipped. `Esc` on the way adds nothing. The card on the right lists it
+first. A character that starts at a higher level gets the same.
+
 In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip; on a proficiency it lists what there is to choose.
 
 - **Every choice is saved when you make it.** There's no save key. Opening the builder on an existing character, or levelling
@@ -132,7 +136,7 @@ These still need you:
   lets you choose the ability, it's in the Features step.
 - **Spells of your choice** from feats and species are yours to add. The ones they name are added.
 - **Subclass spells** are added, except where the subclass offers several lists (Circle of the Land).
-- **Starting equipment** isn't added; the class's and background's cards list it.
+- **Starting gold** in place of equipment, for 2014 classes, isn't offered: roll it, and type it on the Coins line of the Details step.
 - **Multiclassing** isn't in the builder yet. The file holds several classes, and the sheet adds them up.
 
 ## Files and sharing

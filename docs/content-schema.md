@@ -51,6 +51,10 @@ so older packs are read as they are.
 species, backgrounds, items, base items and magic variants (see [scripts.md](scripts.md)). The migration writes an older pack's
 effects as a script.
 
+**Optional fields added since:**
+- `startingEquipment` on classes and backgrounds: a line for each choice, as [homebrew.md](homebrew.md#starting-equipment)
+  describes. Packs built without it don't offer any.
+
 **Optional fields added to version 1:**
 - `body.Item` `baseItem` and `variant`: what an item made in the app was built from, as
   `Name|Source`. The editor copies the base item's stats and the variant's rarity and text into the
@@ -634,6 +638,7 @@ Kinds: `class`.
 | `options[].types` | []string | yes | **Feature types.** Optional feature type codes: EI, MV:B. |
 | `options[].known` | []int |  | **Known by level.** How many are known at each level, 1 to 20. |
 | `options[].inTable` | bool |  | **In the table.** The class table already has a column for it. |
+| `startingEquipment` | []markup |  | **Starting equipment.** What a new character gets, a line for each choice: "Chain Mail / Leather Armor; Longbow; 20 Arrow". Options are separated by " / ", things by ";". A kind to choose from is "any martial weapon", coins "15 gp". |
 | `hitDie` | int |  | **Hit die.** The hit die's faces: 10 for d10. 0–20. |
 | `caster` | string |  | **Caster progression.** How it gains spell slots. Usually: `full`, `1/2`, `1/3`, `artificer`, `pact`. |
 | `primary` | []string |  | **Primary abilities.** Its primary abilities. One of: `str` Strength, `dex` Dexterity, `con` Constitution, `int` Intelligence, `wis` Wisdom, `cha` Charisma. |
@@ -794,6 +799,7 @@ Kinds: `background`.
 | `page` | int |  | **Page.** The page in the source; 0 if unknown. |
 | `prerequisite` | markup |  | **Prerequisite.** The prerequisite line: "Prerequisite: Planescape Campaign". |
 | `entries` | entries |  | **Text.** The summary list (ability scores, feat, skills, tools, equipment), then the text. |
+| `startingEquipment` | []markup |  | **Starting equipment.** What a new character gets, a line for each choice: "Chain Mail / Leather Armor; Longbow; 20 Arrow". Options are separated by " / ", things by ";". A kind to choose from is "any martial weapon", coins "15 gp". |
 | `aliases` | []string |  | **Aliases.** Other names search finds it by. |
 | `skills` | []string |  | **Skills.** Skill proficiencies it grants, for filters. |
 | `tools` | []string |  | **Tools.** Tool proficiencies it grants, for filters. |

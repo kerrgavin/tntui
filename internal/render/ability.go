@@ -51,3 +51,20 @@ func (r *Renderer) AbilityCard(s *character.Sheet, i, width int) Doc {
 	}
 	return Finish(out, r.theme())
 }
+
+// TextCard is a title over plain lines, which wrap.
+func (r *Renderer) TextCard(title string, lines []string, width int) Doc {
+	if width < 1 {
+		return Doc{}
+	}
+	out := Wrap([]Seg{{Text: title, Style: Accent | Bold}}, width)
+	out = append(out, TextLine(strings.Repeat("─", width), Border))
+	for _, l := range lines {
+		if l == "" {
+			out = append(out, Line{})
+			continue
+		}
+		out = append(out, prefixed(Wrap([]Seg{{Text: l}}, max(width-2, 1)), Line{}, TextLine("  ", 0))...)
+	}
+	return Finish(out, r.theme())
+}

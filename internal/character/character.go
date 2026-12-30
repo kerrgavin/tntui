@@ -79,6 +79,9 @@ type Character struct {
 	Spells    []Spell             `yaml:"spells,omitempty"`
 	Equipment []Item              `yaml:"equipment,omitempty"`
 	Coins     Coins               `yaml:"coins,omitempty"`
+	// Started names the class and background whose starting equipment was
+	// added, so it isn't offered as new.
+	Started []string `yaml:"starting-equipment-of,omitempty,flow"`
 
 	Companions []Companion `yaml:"companions,omitempty"`
 

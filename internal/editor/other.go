@@ -162,7 +162,7 @@ var otherKinds = map[model.Kind]kindSpec{
 	model.KindSense:       ruleSpec(model.KindSense, "sense", "Sense"),
 	model.KindSkill:       ruleSpec(model.KindSkill, "skill", "Skill"),
 	model.KindBackground: {context: "backgrounds", label: "background",
-		hint: hint{order: []string{"name", "prerequisite", "entries", "abilities", "skills", "tools", "feats", "aliases"},
+		hint: hint{order: []string{"name", "prerequisite", "entries", "startingEquipment", "abilities", "skills", "tools", "feats", "aliases"},
 			hidden: plainHidden, enums: map[string][]schema.Option{"skills": skillOptions()}},
 		blank: func(name, source string, ed model.Edition) any {
 			item := func(label, value string) entries.Node {

@@ -35,6 +35,7 @@ type classForm struct {
 	Caster        string             `json:"caster,omitempty"`
 	SubclassTitle string             `json:"subclassTitle"`
 	Sidebar       entries.Nodes      `json:"sidebar,omitempty"`
+	Gear          []string           `json:"startingEquipment,omitempty"`
 	Table         []tableGroupForm   `json:"table,omitempty"`
 	Features      []classFeatureForm `json:"features"`
 }
@@ -90,6 +91,7 @@ var classDescs = func() []schema.Desc {
 		pick("caster", "How it gains spell slots: full, 1/2, 1/3, artificer or pact; empty for none. Spell slot columns go in the table."),
 		pick("subclassTitle", "What its subclasses are called: Barbarian Subclass, Martial Archetype."),
 		pick("sidebar", "The overview: Core Traits (hit points, proficiencies, equipment) and Multiclassing."),
+		pick("startingEquipment", ""),
 		{Name: "table", Label: "Table columns", Help: "The class table's own columns, in groups; the level, proficiency bonus and features come from Features."},
 		{Name: "features", Label: "Features", Help: "Its features, each at the level it's gained. Mark the levels its subclass gives a feature at."},
 	}
@@ -247,7 +249,7 @@ func (ed *Editor) copyClass(id catalog.EntityID, p *catalog.Pack, from string, v
 func (t *classTarget) load(cb *body.Class, feature func(model.Ref) (*body.ClassFeature, bool)) {
 	t.rest = *cb
 	t.f = classForm{Name: cb.Name, Tags: cb.Tags, HitDie: cb.HitDie, Primary: cb.Primary, Caster: cb.Caster,
-		SubclassTitle: cb.SubclassTitle, Sidebar: cb.Sidebar}
+		SubclassTitle: cb.SubclassTitle, Sidebar: cb.Sidebar, Gear: cb.StartingEquipment}
 	t.cells = map[cellKey]entries.Node{}
 	for _, g := range cb.Table {
 		gf := tableGroupForm{Title: g.Title}
@@ -290,7 +292,7 @@ func (t *classTarget) title() string {
 func (t *classTarget) body() any        { return &t.f }
 func (t *classTarget) descs() descsFunc { return classDescsOf }
 func (t *classTarget) hint() hint {
-	return hint{enums: map[string][]schema.Option{"tags": t.tags}}
+	return hint{enums: map[string][]schema.Option{"tags": t.tags}, blocks: map[string]*blockForm{"startingEquipment": gearForm(&t.f.Gear)}}
 }
 
 func (t *classTarget) modified() bool {
@@ -372,6 +374,7 @@ func (t *classTarget) built() (model.Ref, *body.Class, []store.Entity) {
 	cb := t.rest
 	cb.Name, cb.Source, cb.Tags, cb.HitDie, cb.Primary = ref.Name, t.source, t.f.Tags, t.f.HitDie, t.f.Primary
 	cb.Caster, cb.SubclassTitle, cb.Sidebar = strings.TrimSpace(t.f.Caster), strings.TrimSpace(t.f.SubclassTitle), t.f.Sidebar
+	cb.StartingEquipment = t.f.Gear
 	if len(t.sameAs) == 0 && t.old == nil {
 		cb.Page = 0
 	}

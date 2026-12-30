@@ -323,6 +323,8 @@ func describeItem() {
 	describe[body.ItemMastery](nameF(), sourceF(), pageF(), entriesF("What the mastery does."))
 }
 
+const gearHelp = "What a new character gets, a line for each choice: \"Chain Mail / Leather Armor; Longbow; 20 Arrow\". Options are separated by \" / \", things by \";\". A kind to choose from is \"any martial weapon\", coins \"15 gp\"."
+
 func describeClass() {
 	describe[body.Class](nameF(), sourceF(), pageF(),
 		f("subclassTitle", "Subclass title", "What its subclasses are called: Martial Archetype."),
@@ -330,6 +332,7 @@ func describeClass() {
 		f("table", "Table columns", "The class table's own column groups; level, proficiency bonus and features come from Features."),
 		f("features", "Features", "The features by level, in order."),
 		f("options", "Option choices", "Optional features it chooses from as it levels."),
+		f("startingEquipment", "Starting equipment", gearHelp, as(Markup)),
 		f("hitDie", "Hit die", "The hit die's faces: 10 for d10.", rng(0, 20)),
 		f("caster", "Caster progression", "How it gains spell slots.", suggest("full", "1/2", "1/3", "artificer", "pact")),
 		f("primary", "Primary abilities", "Its primary abilities.", enum(abilities...)),
@@ -441,6 +444,7 @@ func describeOther() {
 	describe[body.Background](nameF(), sourceF(), pageF(),
 		f("prerequisite", "Prerequisite", "The prerequisite line: \"Prerequisite: Planescape Campaign\".", as(Markup)),
 		entriesF("The summary list (ability scores, feat, skills, tools, equipment), then the text."),
+		f("startingEquipment", "Starting equipment", gearHelp, as(Markup)),
 		f("aliases", "Aliases", "Other names search finds it by."),
 		f("skills", "Skills", "Skill proficiencies it grants, for filters."),
 		f("tools", "Tools", "Tool proficiencies it grants, for filters."),
