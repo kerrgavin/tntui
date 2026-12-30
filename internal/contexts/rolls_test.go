@@ -1,6 +1,7 @@
 package contexts
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -70,6 +71,30 @@ func TestRollAbilities(t *testing.T) {
 	typeKeys(a, "a", "enter")
 	if got := onlyChar(t, c).Abilities; got != standardArray {
 		t.Fatalf("the array %v", got)
+	}
+}
+
+// R in the Hit points step rolls the levels that have the average, and
+// leaves the first and those rolled before.
+func TestRollHitPoints(t *testing.T) {
+	a, c := playedChar(t, func(c *character.Character) {
+		c.Classes = []character.Class{{Class: "Fighter|XPHB", Level: 5, HP: []int{0, 0, 9}}, {Class: "Wizard|XPHB", Level: 2}}
+	})
+	typeKeys(a, ":edit", "enter")
+	c.build.goTo(slices.IndexFunc(buildSteps, func(s buildStep) bool { return s.key == "hp" }))
+	theDice(t, 3, 10, 1, 6, 2) // fighter 2, 4 and 5, wizard 1 and 2
+	typeKeys(a, "n", "N", "R")
+	screenHas(t, screen(a), "Rolled 5 levels, lowest first: 3, 10, 1, 6, 2")
+	hp := func() string { return fmt.Sprint(c.entry.C.Classes[0].HP, c.entry.C.Classes[1].HP) }
+	if hp() != "[0 3 9 10 1] [6 2]" {
+		t.Fatalf("rolled %s", hp())
+	}
+	if want := 10 + 3 + 9 + 10 + 1 + 6 + 2; c.sheet.MaxHP-7*c.sheet.Mods[character.Con] != want {
+		t.Errorf("max %d with Con %+d", c.sheet.MaxHP, c.sheet.Mods[character.Con])
+	}
+	typeKeys(a, "R") // rolls nothing again
+	if screenHas(t, screen(a), "no level has the average"); hp() != "[0 3 9 10 1] [6 2]" {
+		t.Errorf("rolled again: %s", hp())
 	}
 }
 

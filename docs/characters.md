@@ -18,6 +18,7 @@ character has already is listed first, even if it's from the other edition or a 
 | `+` | Feats and options: take one again, where the rules allow it |
 | `o` | Also list the other edition's entries |
 | `p`, `a` | Spells: prepared or not; list every class's spells. `◆` spells come from the subclass and are always ready |
+| `Enter`, `R`, `x` | Hit points: roll a level or type its roll, roll every level that still has the average, take the average |
 | `h` `l`, `-` `+`, `J` `K` | Abilities: pick a column, change a score, swap two scores |
 | `r` / `a` | Abilities: roll all six scores / fill in the standard array (15, 14, 13, 12, 10, 8) |
 | `f`, `-` `+`, `t`, `x` | Equipment: show only armor, weapons and so on; how many, attuned, remove. `Enter` equips |
