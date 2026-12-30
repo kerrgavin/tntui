@@ -23,6 +23,10 @@ type Class struct {
 	Features []FeatureRef      `json:"features,omitempty"`
 	// Options are the optional features it chooses from (T50).
 	Options []OptionProgression `json:"options,omitempty"`
+	// StartingEquipment is what a new character gets: a line for each
+	// choice, its options separated by " / " and the things in one by "; "
+	// (character.ReadGear).
+	StartingEquipment []string `json:"startingEquipment,omitempty"`
 
 	// For filters (T63): the hit die's faces, the caster progression
 	// ("full", "1/2", …), the primary abilities, and sidekick or hero

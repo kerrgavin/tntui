@@ -270,13 +270,43 @@ func equipmentHelp(b *builder) string {
 	return t + " Armor and weapons count while they're equipped (●)."
 }
 
+// carry adds n of an item to the equipment, with a name of its own if it
+// has one. It's worn or wielded at once, unless a suit or shield is already.
+func (b *builder) carry(id catalog.EntityID, n int, name string) (equipped bool) {
+	c, ref := b.ch(), b.ref(id)
+	if i := slices.IndexFunc(c.Equipment, func(it character.Item) bool { return it.Item == ref && it.Name == name }); i >= 0 {
+		c.Equipment[i].Count = c.Equipment[i].Quantity() + n
+		return c.Equipment[i].Equipped
+	}
+	it := character.Item{Item: ref, Name: name}
+	if n > 1 {
+		it.Count = n
+	}
+	switch b.gearSort(id) {
+	case 1:
+		shield := b.facetHas(id, "type", "shield")
+		it.Equipped = !slices.ContainsFunc(c.Equipment, func(x character.Item) bool {
+			o, ok := b.resolve(model.KindItem, x.Item)
+			return ok && x.Equipped && b.gearSort(o) == 1 && b.facetHas(o, "type", "shield") == shield
+		})
+	case 2:
+		it.Equipped = true
+	}
+	c.Equipment = append(c.Equipment, it)
+	return it.Equipped
+}
+
 func equipmentRows(b *builder) []buildRow {
 	c, cat := b.ch(), b.cat()
 	only := b.sort
 	if only == 4 {
 		only = 0
 	}
-	out := b.carried(only)
+	var out []buildRow
+	if b.sort == 0 {
+		out = b.startRows()
+	}
+	out = append(out, b.carried(only)...)
 	out = append(out, buildRow{head: "Add", cells: []string{"+", "Something not in the books…"}, pick: func() tea.Cmd {
 		b.c.prompt = &linePrompt{title: "Item", then: func(s string) tea.Cmd {
 			if s == "" {
@@ -301,21 +331,8 @@ func equipmentRows(b *builder) []buildRow {
 				c.Equipment[i].Count = c.Equipment[i].Quantity() + 1
 				return tea.Batch(b.commit(), tui.Status(fmt.Sprintf("%s: %d now", row.Name, c.Equipment[i].Count)))
 			}
-			// Worn or wielded at once, unless a suit or shield is already.
-			it := character.Item{Item: ref}
-			switch b.gearSort(id) {
-			case 1:
-				shield := b.facetHas(id, "type", "shield")
-				it.Equipped = !slices.ContainsFunc(c.Equipment, func(x character.Item) bool {
-					o, ok := b.resolve(model.KindItem, x.Item)
-					return ok && x.Equipped && b.gearSort(o) == 1 && b.facetHas(o, "type", "shield") == shield
-				})
-			case 2:
-				it.Equipped = true
-			}
-			c.Equipment = append(c.Equipment, it)
 			t := "added " + row.Name
-			if it.Equipped {
+			if b.carry(id, 1, "") {
 				t += ", equipped"
 			}
 			return tea.Batch(b.commit(), tui.Status(t))

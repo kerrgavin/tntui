@@ -323,6 +323,7 @@ options[].name string
 options[].types []string
 options[].known []int
 options[].inTable bool omitempty
+startingEquipment []string omitempty
 hitDie int omitempty
 caster string omitempty
 primary []string omitempty
@@ -435,6 +436,7 @@ source string
 page int omitempty
 prerequisite string omitempty
 entries entries omitempty
+startingEquipment []string omitempty
 aliases []string omitempty
 skills []string omitempty
 tools []string omitempty

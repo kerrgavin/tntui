@@ -149,6 +149,25 @@ Fields you've changed keep your value. Other kinds have lines that follow in the
 header follows its category and prerequisite, an optional feature's type its type codes, and a
 skill's subtitle its ability.
 
+## Starting equipment
+
+Classes and backgrounds have **Starting equipment**, which the character builder offers. It's a line for each choice:
+
+```
+Chain Mail / Leather Armor; Longbow; 20 Arrow
+any martial weapon; Shield / any 2 martial weapons
+Explorer's Pack; 5 lamp wicks; 15 gp
+```
+
+- **` / `** separates the options to choose from, and **`;`** the things in one. A line with no ` / ` is simply given.
+- **A name** is looked up among the items, in the character's edition; a link such as `{@item Longbow|XPHB}` names one exactly.
+  Anything else, such as lamp wicks, is added by name.
+- **A number** in front is how many. **Coins** are `15 gp`, also in `cp`, `sp`, `ep` and `pp`.
+- **`any`** leaves it to the player: `any simple weapon`, `martial weapon` (either also `melee` or `ranged`), `musical instrument`,
+  `gaming set`, `artisan's tools`, `arcane focus`, `druidic focus` or `holy symbol`. `any gaming set or musical instrument` works too.
+
+It's separate from the card's text, so describe it there as well.
+
 ## Scripts
 
 Feats, features, options, species, backgrounds and items have a Script: what they do to a character sheet and in play, in Lua.

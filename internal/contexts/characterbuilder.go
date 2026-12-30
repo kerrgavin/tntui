@@ -13,6 +13,7 @@ import (
 	"tntui/internal/body"
 	"tntui/internal/catalog"
 	"tntui/internal/character"
+	"tntui/internal/dice"
 	"tntui/internal/model"
 	"tntui/internal/render"
 	"tntui/internal/tui"
@@ -75,8 +76,9 @@ func builderKeys() []key.Binding {
 	b := func(k, help string) key.Binding { return key.NewBinding(key.WithKeys(k), key.WithHelp(k, help)) }
 	return []key.Binding{b("n / N", "next / previous step"), b("enter", "choose (and go on, where there's one answer)"),
 		b("space", "turn a choice on or off"), b("/", "search the choices"), b("o", "also list the other edition's entries"),
-		b("a", "spells: every class's · abilities: the standard array"), b("h / l, - / +", "abilities: which column, and change it"),
-		b("p", "spells: prepared or not"), b("x", "clear, or remove an item"),
+		b("a", "spells: every class's · abilities: the standard array"), b("r", "abilities: roll 4d6 six times, without the lowest die"), b("h / l, - / +", "abilities: which column, and change it"),
+		b("p", "spells: prepared or not"), b("R", "hit points: roll every level that has the average"),
+		b("x", "clear, or remove an item"),
 		b("esc", "back to the steps, then to the sheet; everything is saved already")}
 }
 
@@ -409,6 +411,8 @@ func (b *builder) view(pane string, w, h int, focused bool) string {
 				b.choices.Columns = []tui.Column{{Width: 1}, {Min: 4}, {Width: 5, Right: true}, {Width: 6, Right: true}, {Width: 6, Right: true}, {Width: 9, Right: true}}
 			} else if st.key == "details" || st.key == "hp" {
 				b.choices.Columns = []tui.Column{{Width: 1}, {Width: 20}, {Min: 8}}
+			} else if st.key == "start-option" {
+				b.choices.Columns = []tui.Column{{Width: 1}, {Min: 14}}
 			} else if st.key == "level" {
 				b.choices.Columns = []tui.Column{{Width: 1}, {Width: 8}, {Min: 8}}
 			}
@@ -573,8 +577,8 @@ func init() { // the steps refer to the builder, which lists them
 			}
 			return ""
 		}, rows: levelRows},
-		{key: "hp", title: "Hit points", hint: "enter rolls, or types a roll · x takes the average", help: func(b *builder) string {
-			t := "Each level gives the average unless you type what you rolled. Constitution is added for you."
+		{key: "hp", title: "Hit points", hint: "R rolls all · enter one · x average", help: func(b *builder) string {
+			t := "Each level gives the average unless you roll, or type what you rolled. Constitution is added for you."
 			if g := b.gains(); g != "" {
 				t += fmt.Sprintf(" Level %d brings: %s.", b.ch().Classes[0].Level, g)
 			}
@@ -602,7 +606,7 @@ func init() { // the steps refer to the builder, which lists them
 			return "Its skills, tools and feat are added for you."
 		}, value: func(b *builder) string { return character.RefName(b.ch().Background) }, rows: grouped("background", backgroundRows)},
 		{key: "features", title: "Features", hint: "space picks · / searches", help: featureHelp, value: featureValue, rows: featureRows},
-		{key: "abilities", title: "Abilities", hint: "h/l column · -/+ change · enter types · a standard array · J/K swap", help: abilityHelp,
+		{key: "abilities", title: "Abilities", hint: "r roll · a array · J/K swap · -/+ change · h/l column · enter types", help: abilityHelp,
 			value: func(b *builder) string {
 				if b.ch().Abilities == (character.Scores{10, 10, 10, 10, 10, 10}) {
 					return ""
@@ -753,24 +757,61 @@ func levelRows(b *builder) []buildRow {
 	return out
 }
 
+// hitDie is the faces of a class's hit die.
+func (b *builder) hitDie(cl *character.Class) int {
+	if cl.HitDie > 0 {
+		return cl.HitDie
+	}
+	if r, err := model.ParseRef(model.KindClass, cl.Class); err == nil { // a file that doesn't say
+		if cb, ok := character.Lookup[body.Class](b.cat(), r); ok && cb.HitDie > 0 {
+			return cb.HitDie
+		}
+	}
+	return 8
+}
+
+// rollHP rolls every level that still has the average.
+func (b *builder) rollHP() tea.Cmd {
+	c := b.ch()
+	var rolled []string
+	for i := range c.Classes {
+		cl := &c.Classes[i]
+		die := b.hitDie(cl)
+		for lv := 1; lv <= cl.Level; lv++ {
+			if i == 0 && lv == 1 || lv <= len(cl.HP) && cl.HP[lv-1] > 0 {
+				continue
+			}
+			for len(cl.HP) < lv {
+				cl.HP = append(cl.HP, 0)
+			}
+			r, _ := b.c.env.rolls.roll(character.RefName(cl.Class)+" "+strconv.Itoa(lv)+" hit points",
+				dice.Dice{Terms: []dice.Term{{N: 1, Faces: die}}})
+			cl.HP[lv-1] = r.Total
+			rolled = append(rolled, strconv.Itoa(r.Total))
+		}
+	}
+	switch len(rolled) {
+	case 0:
+		return tui.Status("no level has the average to roll for · x on one takes it back")
+	case 1:
+		b.c.tell("Rolled 1 level: " + rolled[0])
+	default:
+		b.c.tell(fmt.Sprintf("Rolled %d levels, lowest first: %s", len(rolled), strings.Join(rolled, ", ")))
+	}
+	return b.commit()
+}
+
 func hpRows(b *builder) []buildRow {
 	c := b.ch()
 	var out []buildRow
 	for i := range c.Classes {
 		cl := &c.Classes[i]
-		die := cl.HitDie
-		if r, err := model.ParseRef(model.KindClass, cl.Class); die == 0 && err == nil { // a file that doesn't say
-			if cb, ok := character.Lookup[body.Class](b.cat(), r); ok {
-				die = cb.HitDie
-			}
-		}
-		if die == 0 {
-			die = 8
-		}
+		die := b.hitDie(cl)
 		for lv := 1; lv <= cl.Level; lv++ {
 			label := character.RefName(cl.Class) + " " + strconv.Itoa(lv)
 			if i == 0 && lv == 1 {
-				out = append(out, buildRow{card: b.levelCard(*cl, lv), cells: []string{markOn, label, fmt.Sprintf("%d (all of the d%d)", die, die)}})
+				out = append(out, buildRow{card: b.levelCard(*cl, lv), cells: []string{markOn, label, fmt.Sprintf("%d (all of the d%d)", die, die)},
+					keys: map[string]func() tea.Cmd{"R": b.rollHP}})
 				continue
 			}
 			text, rolled := fmt.Sprintf("%d (average)", die/2+1), false
@@ -788,7 +829,7 @@ func hpRows(b *builder) []buildRow {
 				return b.commit()
 			}
 			out = append(out, buildRow{card: b.levelCard(*cl, lv), cells: []string{mark(rolled), label, text},
-				keys: map[string]func() tea.Cmd{"x": func() tea.Cmd { return set(0) }},
+				keys: map[string]func() tea.Cmd{"x": func() tea.Cmd { return set(0) }, "R": b.rollHP},
 				pick: func() tea.Cmd {
 					d := "1d" + strconv.Itoa(die)
 					b.c.prompt = &linePrompt{title: label + ": rolled on the d" + strconv.Itoa(die), help: rollHelp(d, "x on the list takes the average"), number: true, dice: d, then: func(s string) tea.Cmd {
@@ -1020,6 +1061,43 @@ func abilityHelp(b *builder) string {
 	return strings.Join(out, " ")
 }
 
+// standardArray is for who'd rather not roll: 27 points of point buy.
+var standardArray = character.Scores{15, 14, 13, 12, 10, 8}
+
+// rollAbilities rolls the six scores, 4d6 without the lowest die each, and
+// puts the highest first, to swap from there.
+func (b *builder) rollAbilities() tea.Cmd {
+	d, err := dice.Parse("4d6kh3")
+	if err != nil {
+		return tui.Status(err.Error())
+	}
+	var got character.Scores
+	var rolled []string
+	for i := range got {
+		r, _ := b.c.env.rolls.roll("Ability score", d)
+		got[i] = r.Total
+		rolled = append(rolled, strconv.Itoa(r.Total))
+	}
+	slices.SortFunc(got[:], func(x, y int) int { return y - x })
+	b.ch().Abilities = got
+	b.c.tell("Rolled " + strings.Join(rolled, ", ") + " (4d6 each, lowest dropped) · J/K swap")
+	return b.commit()
+}
+
+// replaceScores runs do, which sets all six scores. It asks first if that
+// loses some that were rolled or typed.
+func (b *builder) replaceScores(what string, do func() tea.Cmd) tea.Cmd {
+	now := b.ch().Abilities
+	sorted := now
+	slices.SortFunc(sorted[:], func(x, y int) int { return y - x })
+	if now == (character.Scores{10, 10, 10, 10, 10, 10}) || sorted == standardArray {
+		return do()
+	}
+	b.c.prompt = &linePrompt{title: what, help: fmt.Sprintf("enter replaces %s · esc keeps them", strings.Trim(fmt.Sprint(now), "[]")),
+		then: func(string) tea.Cmd { return do() }}
+	return nil
+}
+
 func abilityRows(b *builder) []buildRow {
 	c := b.ch()
 	cols := []*character.Scores{&c.Abilities, &c.Origin, &c.Increases}
@@ -1062,7 +1140,10 @@ func abilityRows(b *builder) []buildRow {
 			"h": side(-1), "left": side(-1), "l": side(1), "right": side(1),
 			"-": func() tea.Cmd { return set(cols[b.col][i] - 1) }, "+": func() tea.Cmd { return set(cols[b.col][i] + 1) },
 			"J": swap(1), "K": swap(-1),
-			"a": func() tea.Cmd { c.Abilities = character.Scores{15, 14, 13, 12, 10, 8}; return b.commit() },
+			"a": func() tea.Cmd {
+				return b.replaceScores("Use the standard array?", func() tea.Cmd { c.Abilities = standardArray; return b.commit() })
+			},
+			"r": func() tea.Cmd { return b.replaceScores("Roll all six scores again?", b.rollAbilities) },
 		}, pick: func() tea.Cmd {
 			b.c.prompt = &linePrompt{title: name, then: func(s string) tea.Cmd {
 				n, err := strconv.Atoi(strings.TrimPrefix(s, "+"))

@@ -10,6 +10,7 @@ import (
 
 	"tntui/internal/body"
 	"tntui/internal/catalog"
+	"tntui/internal/character"
 	"tntui/internal/encounter"
 	"tntui/internal/model"
 	"tntui/internal/render"
@@ -128,6 +129,9 @@ func (t *entityTarget) rolled() (b *body.EncounterTable, put func()) {
 
 // tableForm is how a table's rows and footnotes are edited.
 func (t *entityTarget) tableForm() (map[string]*blockForm, map[string]func(row, reflect.Value) []row) {
+	if bg, ok := t.b.(*body.Background); ok {
+		return map[string]*blockForm{"startingEquipment": gearForm(&bg.StartingEquipment)}, nil
+	}
 	b, put := t.rolled()
 	if b == nil || t.names == nil {
 		return nil, nil
@@ -178,6 +182,29 @@ func linesForm(list *[]string, print, read func(string) string) *blockForm {
 			return nil
 		},
 	}
+}
+
+// gearForm edits starting equipment, a line for each choice.
+func gearForm(list *[]string) *blockForm {
+	f := linesForm(list, nil, nil)
+	read := f.read
+	f.read = func(text string) []lineError {
+		var errs []lineError
+		for i, l := range strings.Split(text, "\n") {
+			for _, option := range character.ReadGear(l) {
+				for _, g := range option {
+					if s := g.Text(); g.Kinds == nil && g.Item == "" && strings.HasPrefix(s, "any ") {
+						errs = append(errs, lineError{i + 1, "line " + strconv.Itoa(i+1) + ": no such kind as \"" + s + "\" (docs/homebrew.md lists them)"})
+					}
+				}
+			}
+		}
+		if len(errs) > 0 {
+			return errs[:min(len(errs), 3)]
+		}
+		return read(text)
+	}
+	return f
 }
 
 // keepWords is the table's ordinary words after an edit that held back

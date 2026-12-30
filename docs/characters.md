@@ -18,7 +18,9 @@ character has already is listed first, even if it's from the other edition or a 
 | `+` | Feats and options: take one again, where the rules allow it |
 | `o` | Also list the other edition's entries |
 | `p`, `a` | Spells: prepared or not; list every class's spells. `◆` spells come from the subclass and are always ready |
-| `h` `l`, `-` `+`, `J` `K`, `a` | Abilities: pick a column, change a score, swap two scores, fill in the standard array |
+| `Enter`, `R`, `x` | Hit points: roll a level or type its roll, roll every level that still has the average, take the average |
+| `h` `l`, `-` `+`, `J` `K` | Abilities: pick a column, change a score, swap two scores |
+| `r` / `a` | Abilities: roll all six scores / fill in the standard array (15, 14, 13, 12, 10, 8) |
 | `f`, `-` `+`, `t`, `x` | Equipment: show only armor, weapons and so on; how many, attuned, remove. `Enter` equips |
 | `h`, `l`, `x` | Companions: set its hit points, the level its spell was cast at, remove. `Enter` names it |
 | `Esc`, `q` | Back to the steps, then the sheet |
@@ -28,6 +30,13 @@ them all.
 
 The Features step lists what the character's features let you pick: a cleric's Divine Order, weapons for Weapon Mastery, or which
 weapon a Hexblade's Hex Warrior is for. `n` passes over it when there's nothing to pick.
+
+In the Abilities step, `r` rolls 4d6 for each score and drops the lowest die, highest score first; the message says what order they
+were rolled in. `J`/`K` then move them to where you want them. `r` and `a` ask before replacing scores you rolled or typed.
+
+The Equipment step starts with what the class and the background give: `Enter` on "Fighter's equipment…" asks about each choice
+there is, then adds it all, coins too, with armor and weapons equipped. `Esc` on the way adds nothing. The card on the right lists it
+first. A character that starts at a higher level gets the same.
 
 In the Details step, `Enter` on Armor or Weapons lists what's carried, to equip; on a proficiency it lists what there is to choose.
 
@@ -127,7 +136,7 @@ These still need you:
   lets you choose the ability, it's in the Features step.
 - **Spells of your choice** from feats and species are yours to add. The ones they name are added.
 - **Subclass spells** are added, except where the subclass offers several lists (Circle of the Land).
-- **Starting equipment** isn't added; the class's and background's cards list it.
+- **Starting gold** in place of equipment, for 2014 classes, isn't offered: roll it, and type it on the Coins line of the Details step.
 - **Multiclassing** isn't in the builder yet. The file holds several classes, and the sheet adds them up.
 
 ## Files and sharing
